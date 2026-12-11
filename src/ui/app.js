@@ -14,6 +14,7 @@ import { createPhone } from './phone.js';
 import { createEffects } from './effects.js';
 import { createScreens } from './results.js';
 import { createAudio } from './audio.js';
+import { track } from './analytics.js';
 import { createDebug } from './debug.js';
 
 export function createApp(root, content, { debug = false, seed = null, manual = false } = {}) {
@@ -34,7 +35,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
       </div>
       <nav class="toolbar" data-toolbar aria-label="${U.toolbar.label}"></nav>
     </main>
-    <footer class="footer"><p class="credit">${U.credit}</p><p class="fiction-notice">${U.fictionNotice}</p></footer>
+    <footer class="footer"><p class="credit">${U.credit}</p><p class="fiction-notice">${U.fictionNotice} ${U.analyticsNotice || ''}</p></footer>
     </div>
     <div class="effects-layer" data-effects></div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>
@@ -152,6 +153,9 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
         case 'flood':
         case 'flood_recede':
         case 'stage':
+          audio.play('stage');
+          track('level_up', { level_name: content.difficulty.stages[state.difficulty.stageIndex]?.label, level: state.difficulty.stageIndex + 1 });
+          break;
         case 'escalate':
         case 'arrive':
           audio.play(ev.type);
@@ -161,6 +165,14 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
           chatLoop = null;
           audio.stopLoops();
           audio.play('gameover');
+          {
+            const sum = summarize(state, content);
+            track('game_over', {
+              score: sum.score, rank: sum.rank.title,
+              level_name: content.difficulty.stages[state.difficulty.stageIndex]?.label, level: state.difficulty.stageIndex + 1,
+              duration_s: Math.round(state.elapsedMs / 1000), resolved: state.stats.resolved, failed: state.stats.failed,
+            });
+          }
           break;
         default:
           break;
@@ -192,6 +204,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   function startGame(nextSeed = seed ?? ((Math.random() * 2 ** 32) >>> 0)) {
     clock.stop();
     state = newGame(content, { seed: nextSeed, debug });
+    track('game_start');
     resultsShown = false;
     board.reset();
     effects.clear();

@@ -404,3 +404,20 @@ test('board: a lost incident leaves a grey "Perdido" ghost on its cell', () => {
   app.render();
   assert(fixture.querySelector('.incident.is-lost .incident__lost'), 'ghost marker shown');
 });
+
+test('analytics: off in tests/localhost; events carry only game numbers', async () => {
+  const { track } = await import('../src/ui/analytics.js');
+  assert(!window.__analyticsOn, 'tag not loaded on localhost');
+  const sent = [];
+  const saved = window.gtag;
+  window.gtag = (...a) => sent.push(a);
+  track('game_start');
+  eq(sent.length, 0, 'nothing sent while off');
+  window.__analyticsOn = true;
+  track('game_over', { score: 10, rank: 'x' });
+  window.__analyticsOn = false;
+  window.gtag = saved;
+  eq(sent[0][0], 'event');
+  eq(sent[0][1], 'game_over');
+  assert(!('nickname' in sent[0][2]) && !('email' in sent[0][2]), 'no personal data');
+});

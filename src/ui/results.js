@@ -1,5 +1,6 @@
 // Start screen, results screen, local best score and the 1080×1920 (Instagram Story) share card.
 import { esc, fmtTime } from './dom.js';
+import { track } from './analytics.js';
 import { load, save } from './storage.js';
 
 export function createScreens(el, content, ctx) {
@@ -51,10 +52,12 @@ export function createScreens(el, content, ctx) {
     const nick = () => el.querySelector('[data-nick]').value.trim().slice(0, 24);
     el.querySelector('[data-again]').addEventListener('click', () => ctx.startGame());
     el.querySelector('[data-download]').addEventListener('click', async () => {
+      track('share', { method: 'download', score: summary.score });
       const blob = await makeShareCard(content, summary, { nickname: nick(), url: gameUrl(content) });
       if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
     });
     el.querySelector('[data-share]').addEventListener('click', async () => {
+      track('share', { method: 'share', score: summary.score });
       const url = gameUrl(content);
       const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
       const blob = await makeShareCard(content, summary, { nickname: nick(), url });
