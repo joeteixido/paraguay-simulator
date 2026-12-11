@@ -22,6 +22,13 @@ export function runCommand(state, content, cmd) {
     if (state.status !== 'running') return fail('game_over');
     if (state.activeInterruption) return fail('blocked');
   }
+  const r = execute(state, content, cmd);
+  // Remember the last real action: passive service points only count while the player is playing.
+  if (r.ok && (OPERATIONAL.has(cmd.type) || cmd.type === 'chooseInterruption')) state.lastActionAt = state.elapsedMs;
+  return r;
+}
+
+function execute(state, content, cmd) {
   switch (cmd.type) {
     case 'dispatch': return dispatch(state, content, cmd.unitType, cmd.incidentId);
     case 'dispatchToSector': return dispatchToSector(state, content, cmd.unitType, cmd.sectorId);

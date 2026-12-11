@@ -152,7 +152,7 @@ export function validateContent(c) {
   for (let i = 1; i < st.length; i++) if (st[i].fromMs <= st[i - 1].fromMs) err('etapas de dificultad fuera de orden');
 
   const ranks = c.results.ranks;
-  if (ranks.length !== 10) err(`results.json debe tener 10 rangos (tiene ${ranks.length})`);
+  if (ranks.length < 10) err(`results.json debe tener al menos 10 rangos (tiene ${ranks.length})`);
   for (let i = 0; i < ranks.length; i++) {
     if ((ranks[i].messages || []).length < 3) err(`rango ${ranks[i].id}: menos de 3 mensajes`);
     if (i && ranks[i].minScore <= ranks[i - 1].minScore) err('rangos fuera de orden');

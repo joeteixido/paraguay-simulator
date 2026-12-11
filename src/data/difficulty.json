@@ -115,6 +115,101 @@
       "riverRisePerMin": 14,
       "interruptionPressure": 1.3,
       "folklore": true
+    },
+    {
+      "id": "mbaeiko",
+      "label": "Mba'éiko la ko'ã",
+      "fromMs": 420000,
+      "spawnIntervalMs": [
+        1600,
+        2300
+      ],
+      "maxActive": 16,
+      "cascadeMult": 1.6,
+      "stormGapMs": [
+        13500,
+        27500
+      ],
+      "stormIntensity": 2.0,
+      "riverRisePerMin": 16,
+      "interruptionPressure": 1.4,
+      "folklore": true
+    },
+    {
+      "id": "nembyasy",
+      "label": "Ñembyasy",
+      "fromMs": 480000,
+      "spawnIntervalMs": [
+        1400,
+        2000
+      ],
+      "maxActive": 18,
+      "cascadeMult": 1.7,
+      "stormGapMs": [
+        12000,
+        25000
+      ],
+      "stormIntensity": 2.2,
+      "riverRisePerMin": 18,
+      "interruptionPressure": 1.5,
+      "folklore": true
+    },
+    {
+      "id": "tavyrai",
+      "label": "Tavyrai",
+      "fromMs": 540000,
+      "spawnIntervalMs": [
+        1200,
+        1700
+      ],
+      "maxActive": 20,
+      "cascadeMult": 1.8,
+      "stormGapMs": [
+        10500,
+        22500
+      ],
+      "stormIntensity": 2.4,
+      "riverRisePerMin": 20,
+      "interruptionPressure": 1.6,
+      "folklore": true
+    },
+    {
+      "id": "apocalipsis",
+      "label": "Apocalipsis Py",
+      "fromMs": 600000,
+      "spawnIntervalMs": [
+        1000,
+        1500
+      ],
+      "maxActive": 22,
+      "cascadeMult": 1.9,
+      "stormGapMs": [
+        9000,
+        20000
+      ],
+      "stormIntensity": 2.6,
+      "riverRisePerMin": 22,
+      "interruptionPressure": 1.7,
+      "folklore": true
+    },
+    {
+      "id": "opa",
+      "label": "Opa ko'ã",
+      "fromMs": 660000,
+      "spawnIntervalMs": [
+        850,
+        1250
+      ],
+      "maxActive": 24,
+      "cascadeMult": 2.0,
+      "stormGapMs": [
+        8000,
+        18000
+      ],
+      "stormIntensity": 2.8,
+      "riverRisePerMin": 24,
+      "interruptionPressure": 1.8,
+      "folklore": true
     }
   ],
   "tuning": {
@@ -223,7 +318,8 @@
       "preventedCascade": 40,
       "evacuated": 150,
       "serviceIntervalMs": 10000,
-      "servicePerHealthySector": 1
+      "servicePerHealthySector": 1,
+      "activeWindowMs": 30000
     },
     "ui": {
       "maxMarkersPerSector": 3,

@@ -238,7 +238,7 @@ test('ui: tomato splat appears on protest event and clears on tap', () => {
 
 test('ui: game over shows results; PNG export 1080×1920 (Story); restart resets cleanly', async () => {
   const s = quiet();
-  s.score = 2600;
+  s.score = 10500;
   s.stability = 0;
   for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
   app.tick(40);
@@ -392,4 +392,15 @@ test('audio: character sounds fall back to the generic beep and loops stop clean
   a.incident('protest');
   a.stopLoops();
   assert(content.sounds.characters.monsenor.loopWhileOpen, 'Monseñor sound plays in the background');
+});
+
+test('board: a lost incident leaves a grey "Perdido" ghost on its cell', () => {
+  const s = quiet();
+  const inc = spawnIncident(s, content, 'fire', 'nemby_este', { ignoreCap: true });
+  inc.ageMs = inc.deadlineMs - 50;
+  app.tick?.(1);
+  for (let k = 0; k < 5 && inc.status === 'open'; k++) app.tick?.(1);
+  assert(inc.status === 'failed', 'incident expired');
+  app.render();
+  assert(fixture.querySelector('.incident.is-lost .incident__lost'), 'ghost marker shown');
 });

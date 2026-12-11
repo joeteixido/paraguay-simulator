@@ -15,7 +15,7 @@
     },
     {
       "id": "nde_tavy",
-      "minScore": 300,
+      "minScore": 1000,
       "title": "Nde tavy",
       "messages": [
         "Te duró más el tereré que la gestión.",
@@ -25,7 +25,7 @@
     },
     {
       "id": "reunion",
-      "minScore": 700,
+      "minScore": 2500,
       "title": "Presidente de reunión",
       "messages": [
         "Solucionaste poco, pero articulaste muchísimo.",
@@ -35,7 +35,7 @@
     },
     {
       "id": "aguante",
-      "minScore": 1200,
+      "minScore": 4500,
       "title": "Mediocre pero con aguante",
       "messages": [
         "Al menos no pediste otro feriado.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "hendy",
-      "minScore": 1800,
+      "minScore": 7000,
       "title": "Hendy pero oiko",
       "messages": [
         "Con dos móviles y una motosierra hiciste lo que pudiste.",
@@ -55,7 +55,7 @@
     },
     {
       "id": "guapo",
-      "minScore": 2500,
+      "minScore": 10000,
       "title": "Presidente guapo",
       "messages": [
         "Hasta la ANDE te devolvió una llamada.",
@@ -65,7 +65,7 @@
     },
     {
       "id": "purete",
-      "minScore": 3500,
+      "minScore": 14000,
       "title": "Purete",
       "messages": [
         "¡Nde bárbaro! La gente ya guardó sus tomates.",
@@ -75,7 +75,7 @@
     },
     {
       "id": "mburuvicha",
-      "minScore": 4800,
+      "minScore": 19000,
       "title": "Mburuvicha nivel pro",
       "messages": [
         "Hasta Massivo Bro recuperó la electricidad.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "karai_guasu",
-      "minScore": 6500,
+      "minScore": 25000,
       "title": "Karai Guasu",
       "messages": [
         "ESSAP consiguió un generador. Increíble.",
@@ -95,12 +95,32 @@
     },
     {
       "id": "nandejara",
-      "minScore": 8500,
+      "minScore": 32000,
       "title": "Ñandejára Simulator",
       "messages": [
         "Ni el próximo temporal se anima a venir.",
         "Massivo Bro te pide consejos de gestión.",
         "Paraguay dejó de estar en modo beta. Por cinco segundos."
+      ]
+    },
+    {
+      "id": "tupa",
+      "minScore": 40000,
+      "title": "Tupã Simulator",
+      "messages": [
+        "Hasta el río te pidió permiso para crecer.",
+        "Monseñor ahora te llama a vos para rezar.",
+        "La ANDE te quiere de gerente. Dijiste que no."
+      ]
+    },
+    {
+      "id": "leyenda",
+      "minScore": 50000,
+      "title": "Leyenda del Palacio de López",
+      "messages": [
+        "Te van a poner una estatua. Sin bache alrededor, por primera vez.",
+        "El chipero te regaló la chipa. Gratis. Histórico.",
+        "Los 12 concejales votaron a favor. Unanimidad. Nadie lo puede creer."
       ]
     }
   ],

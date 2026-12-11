@@ -18,7 +18,7 @@ export function spawnGroup(state, content, sectorId, zoneId) {
   const g = {
     id: state.nextIds.group++, sectorId, zoneId, size: randInt(state, E.groupSize[0], E.groupSize[1]),
     status: 'waiting', waitMs: 0, deadlineMs: E.groupDeadlineMs,
-    x: s.x + (rand(state) - 0.5) * cw * 0.4, y: s.y + ch * 0.2,
+    x: s.x + (rand(state) - 0.5) * cw * 0.4, y: s.y + ch * 0.1,
     shelterId: null, unitId: null, returnAt: null,
   };
   state.evacuationGroups.push(g);

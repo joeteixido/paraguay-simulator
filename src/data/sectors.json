@@ -11,8 +11,8 @@
     { "id": "luque_norte", "label": "Luque Norte", "row": 0, "col": 4, "tags": ["urban"] },
     { "id": "luque_noreste", "label": "Luque Noreste", "row": 0, "col": 5, "tags": ["suburban"] },
 
-    { "id": "banado_norte", "label": "Bañado Norte", "row": 1, "col": 1, "tags": ["riverfront", "lowland", "urban"], "anchor": [345, 305] },
-    { "id": "mra", "label": "Mariano Roque Alonso", "row": 1, "col": 2, "tags": ["urban"], "anchor": [500, 300] },
+    { "id": "banado_norte", "label": "Bañado Norte", "row": 1, "col": 1, "tags": ["riverfront", "lowland", "urban"], "anchor": [345, 262] },
+    { "id": "mra", "label": "Mariano Roque Alonso", "row": 1, "col": 2, "tags": ["urban"], "anchor": [535, 262] },
     { "id": "aeropuerto", "label": "Aeropuerto", "row": 1, "col": 3, "tags": ["airport"] },
     { "id": "luque", "label": "Luque Centro", "row": 1, "col": 4, "tags": ["urban"] },
     { "id": "luque_este", "label": "Luque Este", "row": 1, "col": 5, "tags": ["suburban"] },

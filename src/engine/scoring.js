@@ -10,6 +10,8 @@ export function updateScoring(state, content, dt) {
   state.serviceAccumMs += dt;
   while (state.serviceAccumMs >= S.serviceIntervalMs) {
     state.serviceAccumMs -= S.serviceIntervalMs;
+    // No points for an untouched city: only while the player acted recently.
+    if (state.elapsedMs - (state.lastActionAt ?? -Infinity) > (S.activeWindowMs ?? Infinity)) continue;
     let healthy = 0;
     for (const id of state.sectorOrder) {
       const sv = state.sectors[id].services;

@@ -71,6 +71,7 @@ export function createState(content, { seed = 1, debug = false } = {}) {
     activeInterruption: null,
     communiques: T.communique.start,
     communiqueRechargeAt: T.communique.rechargeMs,
+    lastActionAt: -Infinity,
     log: [],
     events: [],
     signals: [],
@@ -92,7 +93,7 @@ export function basePosition(state, content, type) {
   const idx = list.findIndex((r) => r.id === type);
   const s = state.sectors[list[idx].baseSectorId];
   const { cw, ch } = cellSize(content);
-  return { x: s.x + ((idx % 3) - 1) * cw * 0.22, y: s.y + ch * 0.3 };
+  return { x: s.x + ((idx % 3) - 1) * cw * 0.22, y: s.y + ch * 0.22 };
 }
 
 export function makeUnit(state, content, resDef, temporary, expiresAt = 0) {

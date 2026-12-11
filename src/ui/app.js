@@ -137,6 +137,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
           break;
         case 'failed':
         case 'stranded':
+          if (ev.type === 'failed') board.lost(ev);
           board.floatText(ev.x, ev.y, '✖', 'is-bad');
           audio.play(ev.type === 'stranded' ? 'stranded' : 'fail');
           break;

@@ -5,7 +5,7 @@
     { "id": "sole_flood", "mode": "mandatory", "characterId": "sole", "title": "Pedido por inundación",
       "trigger": { "type": "signal", "name": "flood" }, "cooldownMs": 30000,
       "lines": [
-        { "text": "Presidente, necesito dos móviles SEM más, dale na.", "choices": [
+        { "text": "Presidente, necesito dos móviles de la SEN más, dale na.", "choices": [
           { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
             { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
             { "type": "discontent", "scope": "all", "amount": -10 } ] },

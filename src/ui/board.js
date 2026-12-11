@@ -18,7 +18,11 @@ export function createBoard(el, content) {
     if (!playable.has(`${r},${c}`)) masked += `<div class="cell cell--masked" style="left:${c * cw}px;top:${r * ch}px;width:${cw}px;height:${ch}px"></div>`;
   }
   const sectorsHTML = content.sectors.sectors.map((s) => `
-    <div class="cell" data-sector="${s.id}" style="left:${s.col * cw}px;top:${s.row * ch}px;width:${cw}px;height:${ch}px">
+    <div class="cell" data-sector="${s.id}" style="left:${s.col * cw}px;top:${s.row * ch}px;width:${cw}px;height:${ch}px"></div>`).join('');
+  // Sector names and service icons sit above the markers so they are never covered,
+  // and each one is drawn at the top of its own cell.
+  const tagsHTML = content.sectors.sectors.map((s) => `
+    <div class="cell-tag" data-tag="${s.id}" style="left:${s.col * cw}px;top:${s.row * ch}px;width:${cw}px;height:${ch}px">
       <span class="cell__label">${esc(s.label)}</span>
       <span class="cell__svc"></span>
       <span class="cell__more"></span>
@@ -40,6 +44,7 @@ export function createBoard(el, content) {
         <div class="lightning"></div>
       </div>
       <div class="layer layer--entities"></div>
+      <div class="layer layer--tags">${tagsHTML}</div>
     </div>`;
 
   const world = el.querySelector('.world');
@@ -47,6 +52,7 @@ export function createBoard(el, content) {
   const rain = el.querySelector('.rain');
   const lightning = el.querySelector('.lightning');
   const cellEls = Object.fromEntries([...el.querySelectorAll('[data-sector]')].map((n) => [n.dataset.sector, n]));
+  const tagEls = Object.fromEntries([...el.querySelectorAll('[data-tag]')].map((n) => [n.dataset.tag, n]));
   const floodEls = Object.fromEntries([...el.querySelectorAll('[data-zone]')].map((n) => [n.dataset.zone, n]));
   const pools = { incident: new Map(), unit: new Map(), group: new Map(), shelter: new Map() };
 
@@ -113,6 +119,18 @@ export function createBoard(el, content) {
       entities.appendChild(n);
       setTimeout(() => n.remove(), 1400);
     },
+    // A lost incident leaves a grey ghost for a few seconds, so the player sees why
+    // the sector just turned red (it may have expired under the open phone).
+    lost(ev) {
+      const tpl = content.idx.templates[ev.templateId];
+      if (!tpl) return;
+      const n = document.createElement('div');
+      n.className = 'marker incident is-lost';
+      n.innerHTML = `<i class="incident__ring"></i>${assetHTML(content, tpl.asset)}<span class="incident__lost">${esc(content.ui.lostLabel || 'Perdido')}</span>`;
+      n.style.transform = `translate(${ev.x.toFixed(1)}px, ${ev.y.toFixed(1)}px)`;
+      entities.appendChild(n);
+      setTimeout(() => n.remove(), 6000);
+    },
     render(state, source, selectedSector) {
       renderSectors(state, source, selectedSector);
       renderIncidents(state, source);
@@ -151,9 +169,12 @@ export function createBoard(el, content) {
       if (n._d !== d) { n._d = d; n.style.setProperty('--d', (d / 100).toFixed(2)); }
       const cls = `cell${s.flooded ? ' is-flooded' : ''}${targets.has(id) ? ' is-target' : ''}${source ? ' is-picking' : ''}${selectedSector === id ? ' is-selected' : ''}${d >= 72 ? ' is-angry' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
+      const tag = tagEls[id];
+      const tcls = `cell-tag${s.flooded ? ' is-flooded' : ''}${d >= 72 ? ' is-angry' : ''}`;
+      if (tag._cls !== tcls) { tag._cls = tcls; tag.className = tcls; }
       const down = Object.keys(SVC_ICON).filter((k) => !s.services[k]).map((k) => `<b title="${k}">${SVC_ICON[k]}</b>`).join('');
-      setHTML(n.children[1], down);
-      setHTML(n.children[2], hidden[id] ? `+${hidden[id]}` : '');
+      setHTML(tag.children[1], down);
+      setHTML(tag.children[2], hidden[id] ? `+${hidden[id]}` : '');
     }
   }
 

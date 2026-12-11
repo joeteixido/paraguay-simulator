@@ -275,7 +275,7 @@ test('soft-lock check: bot sessions end, invariants hold every tick, units never
   for (const seed of [11, 22, 33, 44, 55]) {
     const s = newGame(content, { seed });
     playSession(s, content, {
-      maxMs: 1200000,
+      maxMs: 1800000,
       onTick: (st) => {
         const seen = new Set();
         for (const inc of st.incidents) for (const sl of inc.slots) if (sl.unitId) { assert(!seen.has(sl.unitId), 'unit double-booked'); seen.add(sl.unitId); }
@@ -307,15 +307,15 @@ test('balance: idle player loses clearly faster than an active one', () => {
   return Object.entries(runs).map(([k, r]) => `${k.padEnd(6)} avg ${avg(r, (x) => x.t).toFixed(0)}s (min ${Math.min(...r.map((x) => x.t)).toFixed(0)}, max ${Math.max(...r.map((x) => x.t)).toFixed(0)}) score avg ${avg(r, (x) => x.score).toFixed(0)} → ${rankFor(content.results, avg(r, (x) => x.score)).title}`).join('\n      ');
 });
 
-test('ranks: all ten tiers reachable and summary is consistent', () => {
+test('ranks: every tier reachable and summary is consistent', () => {
   const ids = new Set();
   for (const r of content.results.ranks) {
     ids.add(rankFor(content.results, r.minScore).id);
     ids.add(rankFor(content.results, r.minScore + 1).id);
   }
-  eq(ids.size, 10, 'ten tiers');
+  eq(ids.size, content.results.ranks.length, 'all tiers');
   const s = quietGame();
-  s.score = 5000;
+  s.score = 20000;
   const sum = summarize(s, content);
   eq(sum.rank.id, 'mburuvicha');
   assert(sum.rank.messages.includes(sum.message));
@@ -630,4 +630,33 @@ test('interruptions: Monseñor calls when stability drops below 30', () => {
   s.stability = 29;
   evaluateTriggers(s, content);
   assert(s.interruptions.queue.some((q) => q.defId === 'monsenor_call'), 'calls at 29');
+});
+
+test('board geometry: every incident marker (124 px + vehicle pill) stays inside its own cell', () => {
+  const s = quietGame();
+  const ch = content.sectors.world.height / content.sectors.world.rows;
+  const cw = content.sectors.world.width / content.sectors.world.cols;
+  for (let k = 0; k < 20; k++) for (const id of s.sectorOrder) {
+    s.incidents = [];
+    const inc = spawnIncident(s, content, 'fallen_tree', id, { ignoreCap: true });
+    const sec = content.idx.sectors[id];
+    const top = sec.row * ch, bottom = (sec.row + 1) * ch;
+    assert(inc.y + 62 + 30 <= bottom + 1, `${id}: marker spills into the row below (${(inc.y + 92 - bottom).toFixed(0)} px)`);
+    assert(inc.y - 62 >= top - 5, `${id}: marker spills into the row above`);
+    assert(inc.x >= sec.col * cw && inc.x <= (sec.col + 1) * cw, `${id}: marker center inside its column`);
+  }
+});
+
+test('scoring: an untouched city earns no passive points; playing does', () => {
+  const idle = newGame(content, { seed: 5 });
+  idle.nextSpawnAt = Infinity; idle.storm.nextStormAt = Infinity;
+  Object.assign(idle.storm, { active: false, intensity: 0, recedeUntil: 0 }); idle.incidents = [];
+  ticks(idle, 60000);
+  eq(idle.score, 0, 'no points without playing');
+  const s = quietGame();
+  const inc = spawnIncident(s, content, 'fallen_tree', 'recoleta', { ignoreCap: true });
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'muni', incidentId: inc.id }).ok);
+  const before = s.score;
+  ticks(s, 20000);
+  assert(s.score > before, 'passive points while active');
 });

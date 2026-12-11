@@ -45,7 +45,8 @@ export function spawnIncident(state, content, templateId, sectorId, { depth = 0,
     deadlineMs: tpl.deadlineMs ?? null, nextEscalationMs: tpl.escalateEveryMs ?? null,
     slots: buildSlots(tpl, 1), status: 'open', workDoneMs: 0, depth, escalated: false, managed: false, ref,
     x: sector.x + (rand(state) - 0.5) * cw * 0.45,
-    y: sector.y + (rand(state) - 0.5) * ch * 0.3 + ch * 0.04,
+    // Kept inside the sector's own cell: marker (124 px) plus its vehicle pill must not spill into the row below.
+    y: sector.y + (rand(state) - 0.5) * ch * 0.1 - ch * 0.1,
     nextTomatoMs: tpl.tomatoes ? randRange(state, tpl.tomatoes.everyMs) : null,
   };
   state.incidents.push(inc);
