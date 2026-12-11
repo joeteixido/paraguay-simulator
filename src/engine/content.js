@@ -1,7 +1,7 @@
 // Loads and validates the JSON content. URLs are resolved relative to this
 // module, so the game works from any static hosting subpath.
 
-export const CONTENT_FILES = ['sectors', 'resources', 'incidents', 'interruptions', 'characters', 'difficulty', 'assets', 'ui', 'results'];
+export const CONTENT_FILES = ['sectors', 'resources', 'incidents', 'interruptions', 'characters', 'difficulty', 'assets', 'ui', 'results', 'sounds'];
 
 export async function loadContent(base = new URL('../data/', import.meta.url)) {
   const entries = await Promise.all(
@@ -110,6 +110,22 @@ export function validateContent(c) {
       if (e.effects) checkEffects(e.effects, where);
     }
   };
+  if (c.sounds) {
+    const sids = new Set();
+    for (const s of c.sounds.sounds || []) {
+      if (sids.has(s.id)) err(`sonido duplicado: ${s.id}`);
+      sids.add(s.id);
+      if (s.path && !/^assets\/audio\/.+\.(mp3|ogg|wav|m4a)$/.test(s.path)) err(`sonido ${s.id}: ruta inválida ${s.path}`);
+    }
+    for (const [cid, v] of Object.entries(c.sounds.characters || {})) {
+      if (!chars.has(cid)) err(`sonido de personaje inexistente: ${cid}`);
+      if (!sids.has(v.sound)) err(`personaje ${cid}: sonido ${v.sound} inexistente`);
+    }
+    for (const [tid, sid] of Object.entries(c.sounds.incidents || {})) {
+      if (!c.idx.templates[tid]) err(`sonido de incidente inexistente: ${tid}`);
+      if (!sids.has(sid)) err(`incidente ${tid}: sonido ${sid} inexistente`);
+    }
+  }
   for (const d of c.interruptions.interruptions) {
     if (!chars.has(d.characterId)) err(`interrupción ${d.id}: personaje ${d.characterId} inexistente`);
     if (!['log_only', 'pending', 'mandatory'].includes(d.mode)) err(`interrupción ${d.id}: modo inválido`);

@@ -382,3 +382,14 @@ test('board: a shelter shows its free places and drops by the group size when a 
   app.render();
   eq(label(), 'Lleno', 'full');
 });
+
+test('audio: character sounds fall back to the generic beep and loops stop cleanly', async () => {
+  const { createAudio } = await import('../src/ui/audio.js');
+  const a = createAudio(content);
+  a.unlock();
+  eq(a.character('monsenor', 'modal'), null, 'no file yet: generic sound, no loop handle');
+  eq(a.character('sole', 'message'), null, 'character without own sound');
+  a.incident('protest');
+  a.stopLoops();
+  assert(content.sounds.characters.monsenor.loopWhileOpen, 'Monseñor sound plays in the background');
+});

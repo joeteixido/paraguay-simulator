@@ -46,7 +46,7 @@ test('content: JSON validates (ids, required units, assets, ranks)', () => {
 });
 
 test('content: asset manifest paths resolve over HTTP', async () => {
-  const paths = content.assets.assets.filter((a) => a.path).map((a) => a.path);
+  const paths = [...content.assets.assets, ...content.sounds.sounds].filter((a) => a.path).map((a) => a.path);
   for (const p of paths) {
     const r = await fetch(new URL(`../${p}`, location.href));
     assert(r.ok, `missing asset ${p}`);

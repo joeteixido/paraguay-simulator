@@ -48,7 +48,8 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   let state = null;
   let resultsShown = false;
   let pausedByVisibility = false;
-  const audio = createAudio();
+  const audio = createAudio(content);
+  let chatLoop = null; // background sound while a chat is open (e.g. Monseñor's aleluya)
 
   const ctx = {
     content,
@@ -70,7 +71,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
     openInfo(sectorId) { info.open(sectorId); },
     startGame: () => startGame(),
     toast: (t, tone) => effects.toast(t, tone),
-    onModalOpen: () => audio.play('modal'),
+    onModalOpen: () => {},
   };
 
   function feedback(r) {
@@ -101,13 +102,27 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   function processEvents() {
     for (const ev of state.events) {
       switch (ev.type) {
-        case 'interruption_start':
+        case 'interruption_start': {
           // Mandatory invariant (UI side): cancel any drag and selection immediately.
           input.cancelAll();
+          chatLoop?.stop();
+          const def = content.idx.interruptions[ev.defId];
+          chatLoop = audio.character(def?.characterId, 'modal');
           break;
+        }
         case 'interruption_end':
+          chatLoop?.stop();
+          chatLoop = null;
           phone.ended(ev, state);
           break;
+        case 'pending':
+          audio.character(content.idx.interruptions[ev.defId]?.characterId, 'message');
+          break;
+        case 'notice': {
+          const def = content.idx.interruptions[ev.defId];
+          if (def && content.sounds?.characters?.[def.characterId]) audio.character(def.characterId, null);
+          break;
+        }
         case 'tomato':
           effects.tomato(board.criticalScreenPoints(state));
           audio.play('tomato');
@@ -123,15 +138,27 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
         case 'failed':
         case 'stranded':
           board.floatText(ev.x, ev.y, '✖', 'is-bad');
-          audio.play('fail');
+          audio.play(ev.type === 'stranded' ? 'stranded' : 'fail');
           break;
         case 'incident':
           if (ev.critical) audio.play('alert');
+          audio.incident(ev.templateId);
           break;
         case 'storm_start':
           audio.play('storm');
           break;
+        case 'storm_end':
+        case 'flood':
+        case 'flood_recede':
+        case 'stage':
+        case 'escalate':
+        case 'arrive':
+          audio.play(ev.type);
+          break;
         case 'gameover':
+          chatLoop?.stop();
+          chatLoop = null;
+          audio.stopLoops();
           audio.play('gameover');
           break;
         default:

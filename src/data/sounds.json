@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "notes": "Sound effects. path: file under assets/audio/ (MP3, mono). null = use the built-in synthesized beep (if one exists for that id) until the file is delivered. volume 0..1. characters: sound played when that character's message lands (pending), opens (mandatory) or shows on the radio; loopWhileOpen keeps it playing in the background while the chat is open. incidents: sound when that incident type appears.",
+  "masterVolume": 0.8,
+  "sounds": [
+    { "id": "dispatch", "path": null, "volume": 0.5 },
+    { "id": "arrive", "path": null, "volume": 0.4 },
+    { "id": "resolve", "path": null, "volume": 0.6 },
+    { "id": "fail", "path": null, "volume": 0.6 },
+    { "id": "alert", "path": null, "volume": 0.6 },
+    { "id": "escalate", "path": null, "volume": 0.5 },
+    { "id": "reject", "path": null, "volume": 0.5 },
+    { "id": "message", "path": null, "volume": 0.7 },
+    { "id": "modal", "path": null, "volume": 0.7 },
+    { "id": "tomato", "path": null, "volume": 0.7 },
+    { "id": "storm", "path": null, "volume": 0.6 },
+    { "id": "storm_end", "path": null, "volume": 0.5 },
+    { "id": "flood", "path": null, "volume": 0.6 },
+    { "id": "flood_recede", "path": null, "volume": 0.5 },
+    { "id": "stranded", "path": null, "volume": 0.6 },
+    { "id": "stage", "path": null, "volume": 0.6 },
+    { "id": "gameover", "path": null, "volume": 0.7 },
+    { "id": "protest", "path": null, "volume": 0.7 },
+    { "id": "aleluya", "path": null, "volume": 0.5 },
+    { "id": "chipa", "path": null, "volume": 0.7 },
+    { "id": "massivo", "path": null, "volume": 0.7 },
+    { "id": "jasy_jatere", "path": null, "volume": 0.6 }
+  ],
+  "characters": {
+    "monsenor": { "sound": "aleluya", "loopWhileOpen": true },
+    "chipero": { "sound": "chipa" },
+    "massivo_bro": { "sound": "massivo" },
+    "jasy_jatere": { "sound": "jasy_jatere" }
+  },
+  "incidents": {
+    "protest": "protest"
+  }
+}
