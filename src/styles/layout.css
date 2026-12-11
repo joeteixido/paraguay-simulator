@@ -35,6 +35,14 @@ body {
 .toolbar { grid-area: toolbar; }
 .radio { grid-area: log; min-height: 0; }
 .tray { grid-area: tray; }
+/* Mobile: radio and phone keep their own grid rows; desktop stacks them in the side column. */
+.side { display: contents; }
+/* Mobile: compact chat list (one row visible, scrolls) so the radio keeps its lines. */
+.tray .phone-list__rows { max-height: 54px; }
+.tray .phone-list__head { padding: 3px 10px; font-size: 13px; }
+.tray .chat-row { padding: 4px 10px; }
+.tray .chat-row .portrait { width: 34px; height: 34px; }
+.tray .phone-list__empty, .tray .phone-list__queued { padding: 4px 12px; }
 
 .board {
   position: relative;

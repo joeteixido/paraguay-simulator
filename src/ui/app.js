@@ -9,8 +9,8 @@ import { format } from '../engine/state.js';
 import { installImageFallback } from './dom.js';
 import { createBoard } from './board.js';
 import { createInput } from './input.js';
-import { createHud, createToolbar, createLog, createTray, createInfo } from './panels.js';
-import { createModal } from './modal.js';
+import { createHud, createToolbar, createLog, createInfo } from './panels.js';
+import { createPhone } from './phone.js';
 import { createEffects } from './effects.js';
 import { createScreens } from './results.js';
 import { createAudio } from './audio.js';
@@ -28,16 +28,18 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
         <div class="board" data-board></div>
         <div class="info" data-info hidden></div>
       </section>
-      <aside class="radio" data-log aria-label="${U.logTitle}"></aside>
+      <div class="side">
+        <aside class="radio" data-log aria-label="${U.logTitle}"></aside>
+        <section class="tray" data-tray aria-label="${U.phone.appName}"></section>
+      </div>
       <nav class="toolbar" data-toolbar aria-label="${U.toolbar.label}"></nav>
-      <section class="tray" data-tray aria-label="${U.tray.title}"></section>
     </main>
     <footer class="footer"><p class="credit">${U.credit}</p><p class="fiction-notice">${U.fictionNotice}</p></footer>
     </div>
     <div class="effects-layer" data-effects></div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>
     <div class="drag-ghost" data-ghost hidden></div>
-    <div class="modal-root" data-modal hidden></div>
+    <div class="modal-root phone-root" data-modal hidden></div>
     <div class="screen" data-screen hidden></div>
     <div class="pause-banner" data-pause hidden>⏸ ${U.hud.paused}</div>
     ${debug ? '<div class="debug" data-debug></div>' : ''}`;
@@ -81,9 +83,8 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   const hud = createHud($('[data-hud]'), content, ctx);
   const toolbar = createToolbar($('[data-toolbar]'), content);
   const log = createLog($('[data-log]'), content);
-  const tray = createTray($('[data-tray]'), content, ctx);
   const info = createInfo($('[data-info]'), content, ctx);
-  const modal = createModal($('[data-modal]'), content, ctx);
+  const phone = createPhone($('[data-tray]'), $('[data-modal]'), content, ctx);
   const effects = createEffects($('[data-effects]'), $('[data-toast]'), content);
   const screens = createScreens($('[data-screen]'), content, ctx);
   const input = createInput({ ctx, board, toolbarEl: $('[data-toolbar]'), ghostEl: $('[data-ghost]'), onChange: () => {} });
@@ -103,6 +104,9 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
         case 'interruption_start':
           // Mandatory invariant (UI side): cancel any drag and selection immediately.
           input.cancelAll();
+          break;
+        case 'interruption_end':
+          phone.ended(ev, state);
           break;
         case 'tomato':
           effects.tomato(board.criticalScreenPoints(state));
@@ -147,9 +151,8 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
     hud.render(state);
     toolbar.render(state, input.selection, blocked);
     log.render(state);
-    tray.render(state);
     info.render(state);
-    modal.render(state);
+    phone.render(state);
     if (state.status === 'over' && !resultsShown) {
       resultsShown = true;
       clock.stop();
@@ -166,7 +169,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
     effects.clear();
     log.reset();
     hud.reset();
-    modal.reset();
+    phone.reset();
     input.cancelAll();
     info.open(null);
     screens.hide();

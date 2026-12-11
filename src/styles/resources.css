@@ -11,7 +11,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
+  min-height: 58px;
   padding: 3px 1px;
   border: 2px solid var(--c-ink);
   border-radius: 8px;
@@ -21,8 +21,9 @@
   -webkit-touch-callout: none;
 }
 .res__icon { font-size: 22px; }
-img.res__icon { width: 30px; height: 30px; flex: none; }
-.res__label { font-size: 9px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Side-view art (2:1) fills the button width. */
+img.res__icon { width: 100%; max-width: 64px; height: auto; aspect-ratio: 2 / 1; flex: none; margin: 2px 0 0; }
+.res__label { font-size: 8px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .res__count { font-size: 11px; font-weight: 900; }
 .res.is-empty { opacity: 0.45; }
 .res.is-selected { background: var(--c-ink); color: var(--c-paper-2); transform: translateY(-2px); }
@@ -49,4 +50,5 @@ img.res__icon { width: 30px; height: 30px; flex: none; }
   pointer-events: none;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
 }
-.drag-ghost > .sprite { width: 46px; height: 46px; }
+.drag-ghost:has(> .sprite) { width: 88px; height: 56px; margin: -28px 0 0 -44px; border-radius: 28px; }
+.drag-ghost > .sprite { width: 78px; height: 46px; }

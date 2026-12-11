@@ -32,7 +32,7 @@
   "logTitle": "Radio",
   "logExpand": "Ver todo",
   "logCollapse": "Ver menos",
-  "tray": { "title": "Pendientes", "empty": "Sin pendientes", "queued": "En espera: {count}", "open": "Atender", "typing": "está escribiendo…", "photo": "📷 Foto" },
+  "phone": { "appName": "Chats", "empty": "Sin mensajes nuevos", "queued": "{count} mensaje(s) más en camino…", "typing": "escribiendo…", "photo": "Foto", "online": "en línea", "today": "HOY", "cityRunning": "La ciudad sigue andando", "placeholder": "Elegí una respuesta", "wait": "Esperá que terminen…" },
   "info": {
     "close": "Cerrar",
     "discontent": "Malestar",

@@ -1,4 +1,4 @@
-/* Desktop: map left, chronological radio log right, toolbar below map, tray below both. */
+/* Desktop: map + toolbar left; radio log and the phone (chats) stacked on the right. */
 @media (min-width: 900px) {
   body { font-size: 15px; }
   .shell {
@@ -17,19 +17,28 @@
   .meter { max-width: 220px; }
   .stage {
     grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 380px);
-    grid-template-rows: auto auto auto;
-    grid-template-areas: "map log" "toolbar log" "tray tray";
+    grid-template-rows: auto auto;
+    grid-template-areas: "map side" "toolbar side";
     gap: 8px;
     padding: 8px 12px 6px;
     align-content: start;
   }
-  .board { width: min(100%, calc((100dvh - 270px) * 4 / 3)); margin-inline: auto; }
-  .toolbar { width: min(100%, calc((100dvh - 270px) * 4 / 3)); margin-inline: auto; gap: 6px; }
-  .res { min-height: 64px; }
+  .board { width: min(100%, calc((100dvh - 235px) * 4 / 3)); margin-inline: auto; }
+  .toolbar { width: min(100%, calc((100dvh - 235px) * 4 / 3)); margin-inline: auto; gap: 6px; }
+  .res { min-height: 78px; }
   .res__icon { font-size: 28px; }
-  .res__label { font-size: 12px; }
+  img.res__icon { max-width: 92px; }
+  .res__label { font-size: 10px; }
   .res__count { font-size: 13px; }
-  .radio { max-height: calc(100dvh - 200px); }
+  .side { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; max-height: calc(100dvh - 150px); }
+  .radio { flex: 1 1 40%; min-height: 120px; }
+  .tray { flex: 1 1 60%; min-height: 0; }
+  .tray .phone-list__rows { max-height: none; }
+  .tray .phone-list__head { padding: 6px 10px; font-size: 15px; }
+  .tray .chat-row { padding: 7px 10px; }
+  .tray .chat-row .portrait { width: 40px; height: 40px; }
+  .phone-root { justify-content: flex-end; align-items: center; padding: 16px max(16px, calc((100vw - 1320px) / 2 + 20px)) 16px 16px; }
+  .phone { margin: 0; }
   .radio__toggle { display: none; }
   .radio__list { max-height: none; flex: 1; font-size: 13px; }
   .radio__list li { display: block; }

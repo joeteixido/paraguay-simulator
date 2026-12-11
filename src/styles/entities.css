@@ -31,6 +31,8 @@
   border: 3px solid var(--c-ink);
 }
 .incident > .glyph, .incident > .sprite { position: relative; font-size: var(--w-glyph); }
+/* Art sits inside the inner circle of the ring. */
+.incident > .sprite { width: 84px; height: 84px; }
 .incident__sev {
   position: absolute;
   top: -18px;
@@ -52,7 +54,7 @@
   padding: 0 6px;
 }
 .incident__slots:empty { display: none; }
-.incident__slots .sprite { width: 34px; height: 34px; }
+.incident__slots .sprite { width: 48px; height: 26px; }
 .incident__slots .is-missing { opacity: 0.35; filter: grayscale(1); }
 .incident__slots .is-coming { opacity: 0.75; }
 .incident.sev-2 { --ring: #e07b2a; }
@@ -60,22 +62,25 @@
 .incident.is-critical .incident__ring::after { border-color: var(--c-bad); border-width: 6px; }
 .incident.is-critical { z-index: 2; }
 .incident.is-working { --ring: var(--c-good); }
-.incident.is-working > .glyph { animation: work 0.6s ease-in-out infinite alternate; }
+.incident.is-working > .glyph, .incident.is-working > .sprite { animation: work 0.6s ease-in-out infinite alternate; }
 .incident.is-passive .incident__ring { background: rgba(79, 143, 191, 0.6); }
 .incident.is-managed { opacity: 0.8; }
 .incident.is-target .incident__ring { box-shadow: 0 0 0 10px var(--c-good), 0 3px 0 rgba(43, 33, 24, 0.35); }
 
 .vehicle {
-  width: var(--w-vehicle);
+  /* Side-view art (2:1): a rounded pill instead of a circle. */
+  width: calc(var(--w-vehicle) * 1.6);
   height: var(--w-vehicle);
-  margin: calc(var(--w-vehicle) / -2) 0 0 calc(var(--w-vehicle) / -2);
+  margin: calc(var(--w-vehicle) / -2) 0 0 calc(var(--w-vehicle) * -0.8);
+  border-radius: calc(var(--w-vehicle) / 2);
   background: var(--c-paper-2);
   border: 4px solid var(--c-ink);
   transition: transform 0.1s linear;
   z-index: 3;
 }
 .vehicle > .glyph { font-size: 50px; }
-.vehicle > .sprite { width: 88%; height: 88%; }
+.vehicle > .sprite { width: 92%; height: 92%; }
+.vehicle.is-left > .sprite { transform: scaleX(-1); }
 .vehicle.is-returning { opacity: 0.55; }
 .vehicle.is-working { animation: bob 0.5s ease-in-out infinite alternate; }
 .vehicle.is-carrying::after { content: ""; position: absolute; right: -30px; top: -28px; width: 48px; height: 48px; background: url("../../assets/entities/group.png") center / contain no-repeat; }

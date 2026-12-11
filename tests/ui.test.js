@@ -147,7 +147,7 @@ test('ui: blocking interruption cancels an in-progress drag and selection; drop 
   assert(!fixture.querySelector('[data-modal]').hidden, 'modal visible');
 });
 
-test('ui: simulation advances while modal is open; modal button resolves it and restores controls', () => {
+test('ui: simulation advances while the phone chat is open; a reply resolves it and restores controls', async () => {
   const s = quiet();
   const inc = spawnIncident(s, content, 'fallen_tree', 'villa_morra', { ignoreCap: true });
   app.render();
@@ -164,8 +164,14 @@ test('ui: simulation advances while modal is open; modal button resolves it and 
   assert(choice && !choice.disabled, 'choice enabled after lock');
   choice.click();
   app.render();
-  assert(canOperate(s), 'controls restored');
-  assert(fixture.querySelector('[data-modal]').hidden, 'modal hidden');
+  assert(canOperate(s), 'controls restored at once');
+  const root = fixture.querySelector('[data-modal]');
+  assert(root.classList.contains('is-closing'), 'phone closing');
+  assert(!root.querySelector('[data-sent]').hidden && /patrullera/i.test(root.querySelector('[data-sent]').textContent), 'sent reply shown');
+  assert(getComputedStyle(root).pointerEvents === 'none', 'closing phone does not block the board');
+  await sleep(1000);
+  app.render();
+  assert(root.hidden, 'phone hidden after the reply');
   eq(s.units.filter((u) => u.type === 'police').length, 3, 'temporary patrol added');
 });
 
@@ -294,8 +300,8 @@ test('ui: interruption modal has no "diálogo ficticio" line', () => {
   s.interruptions.pending = [{ uid: 601, defId: 'rumor', line: 'x', expiresAt: Infinity }];
   app.ctx.command({ type: 'openPending', uid: 601 });
   app.render();
-  const modal = fixture.querySelector('.modal');
-  assert(modal, 'modal shown');
+  const modal = fixture.querySelector('.phone-chat');
+  assert(modal, 'phone chat shown');
   assert(!/ficticio/i.test(modal.textContent.replace(/Rumor en redes \(ficticio\)/, '')), 'no fiction line');
   assert(!modal.querySelector('.modal__fiction'));
   app.ctx.command({ type: 'chooseInterruption', choiceId: 'ignore' });
@@ -326,7 +332,29 @@ test('ui: chat dialog shows the message image', () => {
   app.render();
   fixture.querySelector('[data-uid="703"]').click();
   app.render();
-  assert(fixture.querySelector('.modal--chat .msg__image'), 'image in bubble');
+  assert(fixture.querySelector('.phone-chat .bubble--in .msg__image'), 'image in bubble');
   app.ctx.command({ type: 'chooseInterruption', choiceId: 'laugh' });
+  app.render();
+});
+
+test('ui: messages arrive on the phone: chat list rows, unread badge, mandatory chat opens by itself', () => {
+  const s = quiet();
+  s.interruptions.pending.push({ uid: 801, defId: 'police_request', line: 'Hendy la tránsito, jefe.', image: null, receivedAt: 0 });
+  app.render();
+  const list = fixture.querySelector('[data-tray]');
+  assert(list.classList.contains('phone-list'), 'tray is the phone chat list');
+  const row = list.querySelector('[data-uid="801"]');
+  assert(row?.classList.contains('chat-row'), 'chat row');
+  assert(row.textContent.includes(content.idx.characters.police_chief.name), 'sender name');
+  eq(list.querySelector('[data-unread]').textContent, '1', 'unread badge');
+  s.interruptions.pending = [];
+  app.ctx.command({ type: 'debugInterrupt', defId: 'council_session' });
+  app.render();
+  const chat = fixture.querySelector('.phone-chat');
+  assert(chat, 'mandatory message opens the phone');
+  assert(chat.textContent.includes(content.idx.characters.councilors.name), 'from the council');
+  assert(chat.querySelector('.bubble--in .bubble__text').textContent.length > 0, 'incoming bubble');
+  eq(canOperate(s), false, 'input blocked while the chat is open');
+  s.activeInterruption = null; s.interruptions.queue = [];
   app.render();
 });

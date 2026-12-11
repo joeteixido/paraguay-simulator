@@ -33,48 +33,6 @@
 .modal__choice:disabled { opacity: 0.45; cursor: wait; }
 .modal__choice.is-holding { opacity: 1; background: var(--c-warn); }
 
-/* Chat look: header bar with the sender, a conversation area with an incoming bubble,
-   quick-reply buttons. Own palette; no messaging-app names or logos. */
-.modal--chat { padding: 0; overflow: hidden; }
-.chat__head { background: var(--c-ink); color: var(--c-paper-2); padding: 8px 12px; }
-.chat__head h2 { font-size: 15px; }
-.chat__head .chat__from { color: #e8d9c0; font-size: 12px; }
-.chat__head .portrait { width: 48px; height: 48px; border-color: var(--c-paper-2); }
-.chat__body {
-  padding: 12px;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(43, 33, 24, 0.05) 2px, transparent 3px) 0 0 / 22px 22px,
-    #efe6d4;
-}
-.msg {
-  position: relative;
-  max-width: 88%;
-  padding: 8px 10px 16px;
-  border-radius: 4px 14px 14px 14px;
-  background: #fff;
-  border: 2px solid var(--c-ink);
-  box-shadow: 0 2px 0 rgba(43, 33, 24, 0.25);
-}
-.msg__text { margin: 0; }
-.msg__time { position: absolute; right: 8px; bottom: 2px; font-size: 10px; color: var(--c-ink-soft); }
-.msg__image {
-  display: grid;
-  place-items: center;
-  width: min(220px, 100%);
-  aspect-ratio: 4 / 3;
-  margin: 0 0 6px;
-  border-radius: 10px;
-  background: #f4e9d8;
-  border: 1px solid var(--c-line);
-  overflow: hidden;
-}
-.msg__image .glyph { font-size: 84px; }
-.msg__image .sprite { width: 100%; height: 100%; object-fit: cover; }
-.modal--chat .modal__timer { border-radius: 0; height: 6px; }
-.modal--chat .modal__running { margin: 4px 12px 6px; }
-.chat__replies { padding: 0 12px 12px; }
-.chat__replies .modal__choice { border-radius: 999px; }
-
 .screen {
   position: fixed;
   inset: 0;

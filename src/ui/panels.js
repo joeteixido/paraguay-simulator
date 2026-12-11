@@ -1,5 +1,5 @@
 // HUD, resource toolbar, radio log, interruption tray and sector info panel.
-import { esc, fmtTime, assetHTML, setHTML, portraitHTML } from './dom.js';
+import { esc, fmtTime, assetHTML, setHTML } from './dom.js';
 
 export function createHud(el, content, ctx) {
   const t = content.ui.hud;
@@ -82,61 +82,6 @@ export function createLog(el, content) {
       list.scrollTop = list.scrollHeight;
     },
     reset() { lastId = -1; },
-  };
-}
-
-export function createTray(el, content, ctx) {
-  // Keyed DOM: cards are created once and only their small texts change,
-  // so a tap can never be lost to a re-render between pointerdown and click.
-  // Pending messages never expire: they stay until the player opens them.
-  const T = content.ui.tray;
-  el.innerHTML = `<strong class="tray__title">${esc(T.title)}</strong><span class="tray__items"></span><span class="tray__empty">${esc(T.empty)}</span><span class="tray__queued"></span>`;
-  const itemsEl = el.querySelector('.tray__items');
-  const emptyEl = el.querySelector('.tray__empty');
-  const queuedEl = el.querySelector('.tray__queued');
-  const cards = new Map();
-  el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-uid]');
-    if (b && !b.classList.contains('is-typing')) ctx.command({ type: 'openPending', uid: Number(b.dataset.uid) });
-  });
-  function card(entry, typing) {
-    const def = content.idx.interruptions[entry.defId];
-    const ch = content.idx.characters[def.characterId];
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `pending msg-card${typing ? ' is-typing' : ''}`;
-    b.dataset.uid = entry.uid;
-    const preview = typing ? `<i class="msg-card__typing">${esc(T.typing)}</i>` : `${entry.image ? `<b class="msg-card__photo">${esc(T.photo)}</b> ` : ''}${esc(entry.line || def.title)}`;
-    b.innerHTML = `${portraitHTML(content, def.characterId, 'sm')}
-      <span class="msg-card__body"><strong class="msg-card__from">${esc(ch.name)}</strong><span class="msg-card__text">${preview}</span></span>
-      <span class="msg-card__meta"><time></time>${typing ? '' : '<b class="msg-card__dot" aria-hidden="true"></b>'}</span>`;
-    b.setAttribute('aria-label', `${ch.name}: ${typing ? T.typing : def.title}`);
-    return b;
-  }
-  return {
-    render(state) {
-      const I = state.interruptions;
-      const live = new Set();
-      const rows = [...I.pending.map((p) => [p, false]), ...I.incoming.map((p) => [p, true])];
-      for (const [entry, typing] of rows) {
-        const key = `${entry.uid}:${typing ? 't' : 'p'}`;
-        live.add(key);
-        let b = cards.get(key);
-        if (!b) {
-          cards.get(`${entry.uid}:t`)?.remove();
-          b = card(entry, typing);
-          cards.set(key, b);
-          itemsEl.appendChild(b);
-        }
-        const meta = typing ? `${Math.max(0, Math.ceil((entry.arriveAt - state.elapsedMs) / 1000))}s` : fmtTime(entry.receivedAt ?? state.elapsedMs);
-        const timeEl = b.querySelector('time');
-        if (timeEl.textContent !== meta) timeEl.textContent = meta;
-      }
-      for (const [key, b] of cards) if (!live.has(key)) { b.remove(); cards.delete(key); }
-      emptyEl.hidden = rows.length > 0;
-      const q = I.queue.length ? T.queued.replace('{count}', I.queue.length) : '';
-      if (queuedEl.textContent !== q) queuedEl.textContent = q;
-    },
   };
 }
 

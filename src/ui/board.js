@@ -212,7 +212,9 @@ export function createBoard(el, content) {
       return n;
     }, (n, u) => {
       const carrying = u.target?.kind === 'evacuation' && u.target.phase === 'transport';
-      const cls = `marker vehicle vehicle--${u.type} is-${u.state}${carrying ? ' is-carrying' : ''}${u.temporary ? ' is-temporary' : ''}`;
+      if (n._x != null && Math.abs(u.x - n._x) > 0.5) n._left = u.x < n._x;
+      n._x = u.x;
+      const cls = `marker vehicle vehicle--${u.type} is-${u.state}${carrying ? ' is-carrying' : ''}${u.temporary ? ' is-temporary' : ''}${n._left ? ' is-left' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       place(n, u.x, u.y);
     });
