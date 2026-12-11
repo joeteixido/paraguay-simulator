@@ -54,16 +54,6 @@
   color: rgba(43, 33, 24, 0.72);
   text-shadow: 0 0 6px var(--c-paper-2), 0 0 2px var(--c-paper-2);
 }
-.cell__svc {
-  position: absolute;
-  right: 6px;
-  top: 40px;
-  display: flex;
-  gap: 2px;
-  font-family: var(--font-emoji);
-  font-size: 30px;
-}
-.cell__svc b { filter: grayscale(0.2); opacity: 0.95; }
 .cell__more {
   position: absolute;
   right: 8px;

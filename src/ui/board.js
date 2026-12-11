@@ -24,7 +24,6 @@ export function createBoard(el, content) {
   const tagsHTML = content.sectors.sectors.map((s) => `
     <div class="cell-tag" data-tag="${s.id}" style="left:${s.col * cw}px;top:${s.row * ch}px;width:${cw}px;height:${ch}px">
       <span class="cell__label">${esc(s.label)}</span>
-      <span class="cell__svc"></span>
       <span class="cell__more"></span>
     </div>`).join('');
   const labels = [
@@ -157,7 +156,6 @@ export function createBoard(el, content) {
     return set;
   }
 
-  const SVC_ICON = { electricity: '⚡', water: '💧', telecom: '📶', access: '🚧' };
   function renderSectors(state, source, selectedSector) {
     const targets = targetSectors(state, source);
     const hidden = {};
@@ -172,9 +170,8 @@ export function createBoard(el, content) {
       const tag = tagEls[id];
       const tcls = `cell-tag${s.flooded ? ' is-flooded' : ''}${d >= 72 ? ' is-angry' : ''}`;
       if (tag._cls !== tcls) { tag._cls = tcls; tag.className = tcls; }
-      const down = Object.keys(SVC_ICON).filter((k) => !s.services[k]).map((k) => `<b title="${k}">${SVC_ICON[k]}</b>`).join('');
-      setHTML(tag.children[1], down);
-      setHTML(tag.children[2], hidden[id] ? `+${hidden[id]}` : '');
+      // Service icons (⚡💧📶🚧) are not drawn: the incident marker already tells what is wrong.
+      setHTML(tag.children[1], hidden[id] ? `+${hidden[id]}` : '');
     }
   }
 
