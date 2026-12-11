@@ -2,8 +2,8 @@
 import { esc, fmtTime } from './dom.js';
 import { track } from './analytics.js';
 import { load, save } from './storage.js';
-import { renderCardPng, cardObjectUrl, preparePhoto } from './sharecard.js';
-import { loadNewspaperTemplate, buildNewspaperSvg, loadRankPhoto } from './newspaper-card.js';
+import { renderCardPng, cardObjectUrl, preparePhoto, loadCardTemplate, buildCard } from './sharecard.js';
+import { newspaperSvgFor } from './newspaper-card.js';
 
 export function createScreens(el, content, ctx) {
   const R = content.results;
@@ -28,6 +28,8 @@ export function createScreens(el, content, ctx) {
     el.querySelector('[data-play]').addEventListener('click', () => ctx.startGame());
   }
 
+  // End-of-game modal: the newspaper front page is the main output; the credential
+  // card is a secondary preview. Both are built client-side from the real game data.
   function showResults(summary) {
     cleanup();
     current = 'results';
@@ -35,75 +37,100 @@ export function createScreens(el, content, ctx) {
     const isBest = !summary.debug && summary.score > best;
     if (isBest) save('best', summary.score);
     const RU = U.results;
+    const RI = R.ui;
     const stats = Object.entries(RU.stats).map(([k, label]) => `<div><dt>${esc(label)}</dt><dd>${summary.stats[k] ?? 0}</dd></div>`).join('');
     el.hidden = false;
+    el.classList.add('screen--modal');
     el.innerHTML = `
-      <div class="screen__card results">
-        <h1>${esc(R.ui.title)}</h1>
-        <p class="results__rank">${esc(summary.rank.title)}</p>
-        <p class="results__msg">${esc(summary.message)}</p>
-        <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span></p>
-        <dl class="results__stats"><div><dt>${esc(RU.time)}</dt><dd>${fmtTime(summary.timeMs)}</dd></div>${stats}</dl>
-        <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
-        <div class="results__share">
-          <img class="results__preview" alt="${esc(R.ui.cardPreview)}" width="1080" height="1920" data-card-preview hidden>
+      <div class="endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+        <figure class="endgame__paper">
+          <img class="endgame__paper-img" alt="${esc(RI.paperPreview)}" width="1080" height="1920" data-paper-preview hidden>
+          <figcaption class="endgame__loading" data-paper-loading>${esc(RI.generating)}</figcaption>
+        </figure>
+        <header class="endgame__head">
+          <h1 id="endgame-title">${esc(RI.endTitle)}</h1>
+          <p class="results__rank">${esc(summary.rank.title)}</p>
+          <p class="results__msg">${esc(summary.message)}</p>
+          <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span> · ${fmtTime(summary.timeMs)}</p>
+          <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
+        </header>
+        <div class="endgame__actions">
+          <button type="button" class="btn btn--primary" data-download-paper>${esc(RI.downloadPaper)}</button>
+          <button type="button" class="btn" data-download-card>${esc(RI.downloadCard)}</button>
+          <button type="button" class="btn" data-share>${esc(RI.share)}</button>
+          <button type="button" class="btn btn--dark" data-again>${esc(RI.playAgain)}</button>
+        </div>
+        <section class="endgame__card" aria-label="${esc(RI.cardTitle)}">
+          <img class="results__preview" alt="${esc(RI.cardPreview)}" width="1080" height="1920" data-card-preview hidden>
           <div class="results__share-controls">
-            <label class="results__nick">${esc(R.ui.nameLabel)} <input type="text" maxlength="24" autocomplete="nickname" placeholder="${esc(RU.nicknamePlaceholder)}" data-nick></label>
+            <p class="endgame__card-title">${esc(RI.cardTitle)}</p>
+            <label class="results__nick">${esc(RI.nameLabel)} <input type="text" maxlength="24" autocomplete="nickname" placeholder="${esc(RU.nicknamePlaceholder)}" data-nick></label>
             <div class="results__photo" data-photo-controls hidden>
-              <label class="btn btn--small results__photo-btn"><span data-photo-label>${esc(R.ui.photoAdd)}</span><input class="visually-hidden" type="file" accept="image/*" data-photo></label>
-              <button type="button" class="btn btn--small" data-photo-remove hidden>${esc(R.ui.photoRemove)}</button>
-              <p class="results__photo-note">${esc(R.ui.photoNote)}</p>
+              <label class="btn btn--small results__photo-btn"><span data-photo-label>${esc(RI.photoAdd)}</span><input class="visually-hidden" type="file" accept="image/*" data-photo></label>
+              <button type="button" class="btn btn--small" data-photo-remove hidden>${esc(RI.photoRemove)}</button>
+              <p class="results__photo-note">${esc(RI.photoNote)}</p>
             </div>
           </div>
-        </div>
-        <div class="results__actions">
-          <button type="button" class="btn" data-download>${esc(R.ui.downloadImage)}</button>
-          <button type="button" class="btn" data-share>${esc(R.ui.share)}</button>
-          <button type="button" class="btn btn--primary" data-again>${esc(R.ui.playAgain)}</button>
-        </div>
-        <p class="screen__fiction">${esc(R.ui.fictionNotice)}</p>
+        </section>
+        <dl class="results__stats endgame__stats">${stats}</dl>
+        <p class="screen__fiction endgame__fiction">${esc(RI.fictionNotice)}</p>
       </div>`;
     const nick = () => el.querySelector('[data-nick]').value.trim().slice(0, 24);
-    // Optional player photo: only in memory while this screen is open.
+    // Optional player photo (credential only): in memory while this modal is open.
     let photo = null;
-    let previewUrl = null;
-    let previewTimer = 0;
+    let paperUrl = null;
+    let cardUrl = null;
+    let cardTimer = 0;
     let alive = true;
-    const preview = el.querySelector('[data-card-preview]');
+    const paperImg = el.querySelector('[data-paper-preview]');
+    const cardImg = el.querySelector('[data-card-preview]');
     const photoInput = el.querySelector('[data-photo]');
     const removeBtn = el.querySelector('[data-photo-remove]');
     const cardOpts = () => ({ nickname: nick(), url: gameUrl(content), photo });
-    const refreshPreview = async () => {
+    const showPaper = async () => {
       try {
-        const [tpl, rankPhoto] = await Promise.all([loadNewspaperTemplate(content), loadRankPhoto(content, summary.rank.id)]);
+        const svg = await newspaperSvgFor(content, summary);
         if (!alive) return;
-        const next = cardObjectUrl(buildNewspaperSvg(tpl, content, summary, { ...cardOpts(), rankPhoto }));
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-        previewUrl = next;
-        preview.src = next;
-        preview.hidden = false;
+        paperUrl = cardObjectUrl(svg);
+        paperImg.src = paperUrl;
+        paperImg.hidden = false;
+        el.querySelector('[data-paper-loading]').hidden = true;
+      } catch {
+        el.querySelector('[data-paper-loading]').hidden = true;
+      }
+    };
+    const refreshCard = async () => {
+      try {
+        const tpl = await loadCardTemplate(content);
+        if (!alive) return;
+        const next = cardObjectUrl(buildCard(tpl, content, summary, cardOpts()));
+        if (cardUrl) URL.revokeObjectURL(cardUrl);
+        cardUrl = next;
+        cardImg.src = next;
+        cardImg.hidden = false;
         el.querySelector('[data-photo-controls]').hidden = false;
       } catch {
-        // Template unavailable: the classic card is used for download/share.
+        // Template unavailable: the classic card is used for download.
       }
     };
     cleanup = () => {
       alive = false;
-      clearTimeout(previewTimer);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
+      clearTimeout(cardTimer);
+      for (const u of [paperUrl, cardUrl]) if (u) URL.revokeObjectURL(u);
+      paperUrl = cardUrl = null;
       photo = null;
+      el.classList.remove('screen--modal');
       cleanup = () => {};
     };
     const setPhoto = (dataUrl) => {
       photo = dataUrl;
       removeBtn.hidden = !photo;
-      el.querySelector('[data-photo-label]').textContent = photo ? R.ui.photoChange : R.ui.photoAdd;
-      refreshPreview();
+      el.querySelector('[data-photo-label]').textContent = photo ? RI.photoChange : RI.photoAdd;
+      refreshCard();
     };
     el.querySelector('[data-nick]').addEventListener('input', () => {
-      clearTimeout(previewTimer);
-      previewTimer = setTimeout(refreshPreview, 250);
+      clearTimeout(cardTimer);
+      cardTimer = setTimeout(refreshCard, 250);
     });
     photoInput.addEventListener('change', async () => {
       const file = photoInput.files?.[0];
@@ -112,24 +139,39 @@ export function createScreens(el, content, ctx) {
       try {
         setPhoto(await preparePhoto(file));
       } catch {
-        ctx.toast(R.ui.photoInvalid, 'bad');
+        ctx.toast(RI.photoInvalid, 'bad');
       }
     });
     removeBtn.addEventListener('click', () => setPhoto(null));
-    refreshPreview();
+    showPaper();
+    refreshCard();
     el.querySelector('[data-again]').addEventListener('click', () => ctx.startGame());
-    el.querySelector('[data-download]').addEventListener('click', async () => {
-      track('share', { method: 'download', score: summary.score });
-      const blob = await makeShareCard(content, summary, cardOpts());
-      if (blob) downloadBlob(blob, `presidencia-simulator-${summary.score}.png`);
-    });
-    el.querySelector('[data-share]').addEventListener('click', async () => {
+    // Buttons stay usable while an export is being generated, but never run twice at once.
+    const busy = (btn, job) => async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try { await job(); } finally { btn.disabled = false; }
+    };
+    const paperBtn = el.querySelector('[data-download-paper]');
+    paperBtn.addEventListener('click', busy(paperBtn, async () => {
+      track('share', { method: 'download_paper', score: summary.score });
+      const blob = await makeShareCard(content, summary);
+      if (blob) downloadBlob(blob, `presidencia-simulator-diario-${summary.score}.png`);
+    }));
+    const cardBtn = el.querySelector('[data-download-card]');
+    cardBtn.addEventListener('click', busy(cardBtn, async () => {
+      track('share', { method: 'download_card', score: summary.score });
+      const blob = await makeCredential(content, summary, cardOpts());
+      if (blob) downloadBlob(blob, `presidencia-simulator-credencial-${summary.score}.png`);
+    }));
+    const shareBtn = el.querySelector('[data-share]');
+    shareBtn.addEventListener('click', busy(shareBtn, async () => {
       track('share', { method: 'share', score: summary.score });
       const url = gameUrl(content);
       const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
-      const blob = await makeShareCard(content, summary, { ...cardOpts(), url });
+      const blob = await makeShareCard(content, summary);
       try {
-        const file = blob ? new File([blob], `presidencia-simulator-${summary.score}.png`, { type: 'image/png' }) : null;
+        const file = blob ? new File([blob], `presidencia-simulator-diario-${summary.score}.png`, { type: 'image/png' }) : null;
         if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
         if (navigator.share) { await navigator.share({ text, url }); return; }
       } catch (e) {
@@ -139,9 +181,10 @@ export function createScreens(el, content, ctx) {
         await navigator.clipboard.writeText(text);
         ctx.toast(RU.copied, 'good');
       } catch {
-        if (blob) downloadBlob(blob, `presidencia-simulator-${summary.score}.png`);
+        if (blob) downloadBlob(blob, `presidencia-simulator-diario-${summary.score}.png`);
       }
-    });
+    }));
+    paperBtn.focus({ preventScroll: true });
   }
 
   return { showStart, showResults, hide, get current() { return current; } };
@@ -256,11 +299,20 @@ export function drawShareCard(canvas, content, summary, { nickname = '', url = '
   return canvas;
 }
 
-// Newspaper front page first; the classic canvas card stays as fallback.
-export async function makeShareCard(content, summary, opts = {}) {
+// Newspaper front page (main share image); the classic canvas card stays as fallback.
+export async function makeShareCard(content, summary) {
   try {
-    const [tpl, rankPhoto] = await Promise.all([loadNewspaperTemplate(content), loadRankPhoto(content, summary.rank.id)]);
-    return await renderCardPng(buildNewspaperSvg(tpl, content, summary, { ...opts, rankPhoto }));
+    return await renderCardPng(await newspaperSvgFor(content, summary));
+  } catch {
+    return makeClassicCard(content, summary, {});
+  }
+}
+
+// Credential card (secondary download) from assets/ui/result-card.svg.
+export async function makeCredential(content, summary, opts = {}) {
+  try {
+    const tpl = await loadCardTemplate(content);
+    return await renderCardPng(buildCard(tpl, content, summary, opts));
   } catch {
     return makeClassicCard(content, summary, opts);
   }

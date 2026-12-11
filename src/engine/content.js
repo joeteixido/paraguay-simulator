@@ -1,7 +1,7 @@
 // Loads and validates the JSON content. URLs are resolved relative to this
 // module, so the game works from any static hosting subpath.
 
-export const CONTENT_FILES = ['sectors', 'resources', 'incidents', 'interruptions', 'characters', 'difficulty', 'assets', 'ui', 'results', 'sounds'];
+export const CONTENT_FILES = ['sectors', 'resources', 'incidents', 'interruptions', 'characters', 'difficulty', 'assets', 'ui', 'results', 'sounds', 'newspaper'];
 
 export async function loadContent(base = new URL('../data/', import.meta.url)) {
   const entries = await Promise.all(
@@ -156,6 +156,17 @@ export function validateContent(c) {
   for (let i = 0; i < ranks.length; i++) {
     if ((ranks[i].messages || []).length < 3) err(`rango ${ranks[i].id}: menos de 3 mensajes`);
     if (i && ranks[i].minScore <= ranks[i - 1].minScore) err('rangos fuera de orden');
+  }
+
+  // newspaper.json: one front page per rank (ranks without an entry reuse the closest lower one).
+  const paper = c.newspaper || {};
+  const rankIds = new Set(ranks.map((r) => r.id));
+  if (!paper[ranks[0].id]) err(`newspaper.json: falta la tapa del rango ${ranks[0].id}`);
+  for (const [id, p] of Object.entries(paper)) {
+    if (!rankIds.has(id)) err(`newspaper.json: rango desconocido ${id}`);
+    for (const k of ['headline', 'deck', 'quote']) if (typeof p[k] !== 'string' || !p[k]) err(`newspaper.json ${id}: falta ${k}`);
+    if (p.image != null && (!/^assets\/.+\.(png|jpe?g|webp)$/i.test(p.image))) err(`newspaper.json ${id}: ruta de imagen inválida ${p.image}`);
+    if (p.briefs && (!Array.isArray(p.briefs) || p.briefs.length < 2)) err(`newspaper.json ${id}: briefs necesita 2 títulos`);
   }
   return errors;
 }

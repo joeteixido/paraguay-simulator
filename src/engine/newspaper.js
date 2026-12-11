@@ -1,12 +1,12 @@
-// Final newspaper front page: turns the game journal (what the player did and what
-// happened) into headline, main works and two short stories. Pure and deterministic;
-// all texts come from results.json → newspaper.
+// Final newspaper front page data. Per-rank texts and photo come from
+// newspaper.json; numbers and the two short stories come from the actual game
+// (stats + journal). Pure and deterministic.
 
 const fill = (text, params = {}) => String(text ?? '').replace(/\{(\w+)\}/g, (_, k) => (params[k] ?? ''));
 
-function fmtClock(ms) {
+export function fmtClock(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
 // Share of incidents solved over solved + lost; 50% when nothing happened yet.
@@ -16,13 +16,14 @@ export function approvalOf(stats) {
   return total ? Math.round((done / total) * 100) : 50;
 }
 
-function matches(entry, m) {
-  if (entry.type !== m.type) return false;
-  if (m.templates && !m.templates.includes(entry.tpl)) return false;
-  if (m.def && entry.def !== m.def) return false;
-  if (m.choice && entry.choice !== m.choice) return false;
-  if (m.type === 'choice' && entry.auto) return false; // only what the player chose
-  return true;
+// The rank's own page, or the closest lower rank that has one (e.g. new top ranks).
+export function paperEntry(content, rankId) {
+  const P = content.newspaper || {};
+  const ranks = content.results.ranks;
+  let i = ranks.findIndex((r) => r.id === rankId);
+  if (i < 0) i = 0;
+  for (; i >= 0; i--) if (P[ranks[i].id]) return P[ranks[i].id];
+  return P[ranks[0].id];
 }
 
 function topSector(entries) {
@@ -33,76 +34,46 @@ function topSector(entries) {
   return best;
 }
 
-export function buildNewspaper(content, summary, { nickname = '' } = {}) {
+// "Vecinos de X aprueban su gestión": the neighbourhood where most problems were solved.
+export function neighborsTitle(content, journal) {
   const N = content.results.newspaper;
-  const journal = summary.journal || [];
-  const seed = summary.seed >>> 0;
-  const pick = (list, salt) => list[(seed + salt) % list.length];
-  const label = (id) => content.idx.sectors[id]?.label || N.place;
-  const stage = content.difficulty.stages[summary.stageIndex ?? 0]?.label || '';
-  const time = fmtClock(summary.timeMs);
-  const approval = approvalOf(summary.stats);
+  const top = topSector(journal.filter((e) => e.type === 'resolved' || e.type === 'evacuated'));
+  const label = top && content.idx.sectors[top.id]?.label;
+  return label ? fill(N.neighbors.title, { sector: label }) : null;
+}
 
-  const head = N.headlines.find((h) => approval >= h.minApproval) || N.headlines[N.headlines.length - 1];
-  const headline = fill(head.text, { rank: summary.rank.title, approval });
-
-  // Main works: biggest achievements first (weight × how many times).
-  const works = [];
-  for (const w of N.works) {
-    const hits = journal.filter((e) => matches(e, w.match));
-    if (!hits.length) continue;
-    const people = hits.reduce((a, e) => a + (e.people || 0), 0);
-    const top = topSector(hits);
-    const one = hits.length === 1;
-    works.push({
-      score: w.weight * hits.length + (w.match.type === 'evacuated' ? people / 40 : 0),
-      text: fill(one ? w.one : w.many, { n: hits.length, people, sector: top ? label(top.id) : N.place }),
-    });
-  }
-  works.sort((a, b) => b.score - a.score);
-  const mainWorks = works.slice(0, 4).map((w) => w.text);
-  for (const f of N.fallbackWorks) {
-    if (mainWorks.length >= 4) break;
-    mainWorks.push(fill(f, { time, meetings: summary.stats.meetings || 0, stage }));
-  }
-
-  // "Vecinos de X aprueban su gestión": the neighbourhood where most problems were solved.
-  const solvedHere = topSector(journal.filter((e) => e.type === 'resolved' || e.type === 'evacuated'));
-  const neighbors = solvedHere
-    ? { title: fill(N.neighbors.title, { sector: label(solvedHere.id) }), body: fill(pick(N.neighbors.bodies, 1), { n: solvedHere.n }) }
-    : { title: N.neighbors.titleNone, body: pick(N.neighbors.bodiesNone, 1) };
-
-  // A single remarkable action: the fastest critical incident solved (else the fastest one).
+// A single remarkable action: the fastest critical incident solved (else the fastest one).
+export function featTitle(content, journal) {
+  const N = content.results.newspaper;
   const solved = journal.filter((e) => e.type === 'resolved' && e.ms > 0);
-  const isCritical = (e) => !!content.idx.templates[e.tpl]?.critical;
-  const pool = solved.some(isCritical) ? solved.filter(isCritical) : solved;
+  const critical = (e) => !!content.idx.templates[e.tpl]?.critical;
+  const pool = solved.some(critical) ? solved.filter(critical) : solved;
   const best = pool.reduce((a, e) => (!a || e.ms < a.ms ? e : a), null);
-  const feat = best
-    ? {
-        title: fill(N.feat.titles[best.tpl] || N.feat.titleDefault, { sector: label(best.sector), incident: content.idx.templates[best.tpl]?.label || '' }),
-        body: fill(pick(N.feat.bodies, 2), { s: Math.max(1, Math.round(best.ms / 1000)) }),
-      }
-    : { title: N.feat.titleNone, body: N.feat.bodyNone };
+  if (!best) return null;
+  const sector = content.idx.sectors[best.sector]?.label || '';
+  return fill(N.feat.titles[best.tpl] || N.feat.titleDefault, { sector, incident: content.idx.templates[best.tpl]?.label || '' });
+}
 
-  const nick = String(nickname || '').trim().slice(0, 24);
+export function buildNewspaper(content, summary) {
+  const N = content.results.newspaper;
+  const entry = paperEntry(content, summary.rank.id);
+  const journal = summary.journal || [];
+  const briefs = entry.briefs || ['', ''];
+  const quote = String(entry.quote || '').trim();
   return {
-    name: N.name,
-    tagline: N.tagline,
-    strip: N.strip,
-    edition: fill(N.edition, { n: (seed % 900) + 100 }),
-    price: N.price,
-    headline,
-    approval,
-    caption: nick ? fill(N.captionNick, { nick }) : N.caption,
-    worksTitle: N.worksTitle,
-    works: mainWorks,
-    neighbors,
-    feat,
-    scoreLabel: N.scoreLabel,
-    score: summary.score,
-    timeLine: fill(N.timeLine, { time, stage }),
-    footer: N.footer,
-    rankId: summary.rank.id,
     rankTitle: summary.rank.title,
+    headline: entry.headline,
+    deck: entry.deck,
+    quote: /^[«"“]/.test(quote) ? quote : `«${quote}»`,
+    image: entry.image || null,
+    works: N.works.map((w) => {
+      const n = summary.stats[w.stat] ?? 0;
+      return fill(n === 1 ? w.one : w.many, { n: n.toLocaleString('es-PY') });
+    }),
+    briefLabels: N.briefLabels,
+    briefs: [neighborsTitle(content, journal) || briefs[0], featTitle(content, journal) || briefs[1]],
+    score: summary.score,
+    duration: fill(N.duration, { time: fmtClock(summary.timeMs) }),
+    approval: approvalOf(summary.stats),
   };
 }

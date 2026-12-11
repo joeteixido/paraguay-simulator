@@ -561,25 +561,6 @@ test('result card: exported PNG is exactly 1080×1920, with and without photo', 
   return `PNG ${plain.size} / ${withPhoto.size} bytes`;
 });
 
-test('ui: results screen shows card preview and photo controls; screen cleans up', async () => {
-  const s = newQuiet();
-  s.score = 15000;
-  s.stability = 0;
-  for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
-  app.tick(40);
-  app.render();
-  const screen = fixture.querySelector('[data-screen]');
-  const preview = screen.querySelector('[data-card-preview]');
-  for (let i = 0; i < 100 && preview.hidden; i++) await new Promise((r) => setTimeout(r, 20));
-  assert(!preview.hidden && preview.src.startsWith('blob:'), 'preview shown');
-  assert(!screen.querySelector('[data-photo-controls]').hidden, 'photo controls');
-  eq(screen.querySelector('[data-photo]').getAttribute('accept'), 'image/*');
-  assert(screen.querySelector('[data-photo-remove]').hidden, 'no remove button without photo');
-  assert(!screen.querySelector('.results__preview')?.closest('[data-download]'), 'controls outside the exported graphic');
-  screen.querySelector('[data-again]').click();
-  assert(screen.hidden && !screen.querySelector('[data-card-preview]'), 'cleaned on restart');
-});
-
 test('ui: sudden discontent rise is shown on its cell with the reason; lost ghost lasts 10 s', async () => {
   const s = quiet();
   const inc = spawnIncident(s, content, 'outage', 'recoleta', { ignoreCap: true });
@@ -609,42 +590,79 @@ test('engine: interruption choices that raise discontent announce it (city-wide 
 });
 
 // ---- Newspaper front page export ----
-test('newspaper: exported PNG is 1080×1920; long texts stay inside their boxes', async () => {
+test('newspaper: exported PNG is 1080×1920; long texts stay inside the master boxes', async () => {
   const { loadNewspaperTemplate, buildNewspaperSvg } = await import('../src/ui/newspaper-card.js');
   const sc = await import('../src/ui/sharecard.js');
   const tpl = await loadNewspaperTemplate(content);
   const rank = content.results.ranks.find((r) => r.id === 'leyenda');
-  const longSector = { type: 'resolved', tpl: 'cow_crossing', sector: 'mra', ms: 4000 };
   const journal = [
-    ...Array.from({ length: 300 }, (_, i) => ({ t: i, type: 'resolved', tpl: i % 2 ? 'outage' : 'water_outage', sector: 'mra', ms: 30000 })),
-    ...Array.from({ length: 40 }, (_, i) => ({ t: i, type: 'evacuated', sector: 'banado_sur', people: 90 })),
-    longSector,
+    ...Array.from({ length: 30 }, (_, i) => ({ t: i, type: 'resolved', tpl: 'cow_crossing', sector: 'mra', ms: 4000 + i })),
   ];
-  const summary = { score: 987654321, timeMs: 1500000, rank, seed: 77, stageIndex: 10, stats: { resolved: 341, failed: 2, meetings: 12 }, journal, message: '' };
-  const svg = buildNewspaperSvg(tpl, content, summary, { nickname: 'WWWWWWWWWWWWWWWWWWWWWWWW' });
+  const summary = { score: 987654321, timeMs: 1500000, rank, seed: 77, stageIndex: 10, stats: { resolved: 123456, prevented: 98765, evacuated: 4321, meetings: 1 }, journal, message: '' };
+  const svg = buildNewspaperSvg(tpl, content, summary);
   const m = measure(svg);
   try {
     const inside = (id, x0, x1, y0, y1) => {
       const b = m.box(id);
       assert(b.x >= x0 - 1 && b.x + b.width <= x1 + 1 && b.y >= y0 - 1 && b.y + b.height <= y1 + 1, `${id} in box (${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}×${Math.round(b.height)})`);
     };
-    inside('headline', 60, 1020, 350, 650);
-    for (let i = 1; i <= 4; i++) inside(`work-${i}`, 60, 620, 1260, 1690);
-    inside('side1-title', 676, 1020, 1205, 1440);
-    inside('side1-body', 676, 1020, 1205, 1440);
-    inside('side2-title', 676, 1020, 1455, 1690);
-    inside('side2-body', 676, 1020, 1455, 1690);
-    inside('score', 600, 1000, 1700, 1822);
-    inside('paper-name', 60, 1020, 100, 280);
-    inside('caption', 60, 1020, 1135, 1188);
+    inside('rank-title', 40, 1042, 410, 520);
+    inside('headline', 40, 1042, 510, 700);
+    inside('deck', 40, 1042, 700, 830);
+    for (let i = 1; i <= 4; i++) inside(`work-${i}`, 735, 1040, 880 + (i - 1) * 86, 980 + (i - 1) * 86);
+    inside('score', 40, 538, 1330, 1454);
+    inside('quote', 560, 1042, 1290, 1454);
+    inside('brief-1', 40, 530, 1535, 1655);
+    inside('brief-2', 555, 1042, 1535, 1655);
+    inside('public-url', 40, 1042, 1800, 1900);
+    inside('masthead-name', 40, 640, 150, 300);
   } finally {
     m.done();
   }
+  const $ = (id) => svg.querySelector(`[id="${id}"]`);
+  eq($('rank-title').textContent, rank.title);
+  eq(`${$('masthead-top').textContent} ${$('masthead-name').textContent}`, 'DIARIO CARDENAL');
+  eq(svg.querySelectorAll('image[id="abz-logo"]').length, 0, 'no third-party logo');
+  assert($('work-1').textContent.includes((123456).toLocaleString('es-PY')), 'real stats in works');
+  assert($('brief-2').textContent.includes('vaca'), 'feat from the journal');
+  eq($('public-url').textContent, 'presidencia.webrecce.com');
+  eq($('photo-placeholder').getAttribute('visibility'), null, 'placeholder while the rank photo is missing');
+  assert($('disclaimer').textContent.includes('Ficción'), 'fiction disclaimer kept');
   const png = await sc.renderCardPng(svg);
   eq((await pngSize(png)).join('x'), '1080x1920');
-  const viaShare = await makeShareCard(content, summary, { nickname: 'X' });
+  const viaShare = await makeShareCard(content, summary);
   eq((await pngSize(viaShare)).join('x'), '1080x1920');
-  assert(svg.querySelector('[id="strip"]').textContent.includes('FICTICIA'), 'fiction strip');
+});
+
+test('ui: end-game modal shows newspaper (main) and credential; three required buttons; downloads work', async () => {
+  const s = quiet();
+  s.score = 15000;
+  s.stability = 0;
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
+  app.tick(40);
+  app.render();
+  const screen = fixture.querySelector('[data-screen]');
+  const dialog = screen.querySelector('[role="dialog"]');
+  assert(dialog && dialog.getAttribute('aria-modal') === 'true', 'modal dialog');
+  assert(screen.classList.contains('screen--modal'), 'overlay over the board');
+  const paper = screen.querySelector('[data-paper-preview]');
+  const card = screen.querySelector('[data-card-preview]');
+  for (let i = 0; i < 150 && (paper.hidden || card.hidden); i++) await new Promise((r) => setTimeout(r, 20));
+  assert(!paper.hidden && paper.src.startsWith('blob:'), 'newspaper preview');
+  assert(!card.hidden && card.src.startsWith('blob:'), 'credential preview');
+  const labels = [...screen.querySelectorAll('.endgame__actions button')].map((b) => b.textContent.trim());
+  for (const l of ['Descargar diario', 'Descargar credencial', "Otro round, che ra'a"]) assert(labels.includes(l), `button ${l}`);
+  const { makeCredential } = await import('../src/ui/results.js');
+  const sum = summarize(s, content);
+  eq((await pngSize(await makeCredential(content, sum, { nickname: 'Tester' }))).join('x'), '1080x1920', 'credential PNG');
+  const wide = window.innerWidth >= 860;
+  const pr = paper.getBoundingClientRect();
+  const cr = card.getBoundingClientRect();
+  assert(pr.width > cr.width, 'newspaper is the main visual');
+  if (wide) assert(pr.right <= screen.querySelector('.endgame__actions').getBoundingClientRect().left + 1, 'desktop: two columns');
+  else assert(pr.top < cr.top, 'mobile: stacked');
+  screen.querySelector('[data-again]').click();
+  assert(screen.hidden && !screen.classList.contains('screen--modal'), 'closed and cleaned on restart');
 });
 
 test('ui: shelters stay above incidents; incidents fade while a group is picked; spawns avoid shelter side', async () => {
@@ -666,3 +684,4 @@ test('ui: shelters stay above incidents; incidents fade while a group is picked;
   app.render();
   assert(!incEl.classList.contains('is-faded'), 'back to normal');
 });
+

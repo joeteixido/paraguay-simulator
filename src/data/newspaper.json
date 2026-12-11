@@ -1,0 +1,102 @@
+{
+  "presidente_i": {
+    "headline": "asume el mando y el río pide otro presidente",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "E'a, ni el chipero te hizo caso.",
+    "image": "assets/newspaper/presidente_i.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "nde_tavy": {
+    "headline": "descubre que el tereré no arregla columnas",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Te duró más el tereré que la gestión.",
+    "image": "assets/newspaper/nde_tavy.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "reunion": {
+    "headline": "convoca reuniones para organizar las reuniones",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Solucionaste poco, pero articulaste muchísimo.",
+    "image": "assets/newspaper/reunion.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "aguante": {
+    "headline": "sobrevive al temporal, de milagro",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Al menos no pediste otro feriado.",
+    "image": "assets/newspaper/aguante.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "hendy": {
+    "headline": "mantiene la capital en pie, más o menos",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Con dos móviles y una motosierra hiciste lo que pudiste.",
+    "image": "assets/newspaper/hendy.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "guapo": {
+    "headline": "le encuentra la vuelta al kilombo",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Hasta la ANDE te devolvió una llamada.",
+    "image": "assets/newspaper/guapo.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "purete": {
+    "headline": "consigue que los tomates vuelvan a la ensalada",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "¡Nde bárbaro! La gente ya guardó sus tomates.",
+    "image": "assets/newspaper/purete.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "mburuvicha": {
+    "headline": "pone orden hasta en el reino del Pombero",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Hasta el Pombero recuperó la electricidad.",
+    "image": "assets/newspaper/mburuvicha.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "karai_guasu": {
+    "headline": "hace que el expediente llegue a destino",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "ESSAP consiguió un generador. Increíble.",
+    "image": "assets/newspaper/karai_guasu.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "nandejara": {
+    "headline": "cierra su gestión con aprobación ciudadana",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Ni el próximo temporal se anima a venir.",
+    "image": "assets/newspaper/nandejara.png",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  }
+}
