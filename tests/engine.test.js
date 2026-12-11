@@ -9,6 +9,7 @@ import { createClock } from '../src/engine/clock.js';
 import { overtimeMinutes } from '../src/engine/difficulty.js';
 import { fireInterruption, evaluateTriggers } from '../src/engine/interruptions.js';
 
+import * as INT from '../src/engine/interruptions.js';
 const content = await loadContent();
 const TICK = content.difficulty.tuning.tickMs;
 
@@ -659,4 +660,21 @@ test('scoring: an untouched city earns no passive points; playing does', () => {
   const before = s.score;
   ticks(s, 20000);
   assert(s.score > before, 'passive points while active');
+});
+
+test('interruptions: Monseñor jumps the queue when stability is low; a dropped call keeps no cooldown', () => {
+  const { fireInterruption, evaluateTriggers } = INT;
+  const s = quietGame();
+  s.elapsedMs = 200000;
+  s.interruptions.cooldownUntil = {};
+  const blocking = content.interruptions.interruptions.filter((d) => d.mode === 'mandatory' && d.id !== 'monsenor_call' && !d.priority);
+  for (const d of blocking.slice(0, content.difficulty.tuning.interruptions.queueMax)) fireInterruption(s, content, d);
+  eq(s.interruptions.queue.length, content.difficulty.tuning.interruptions.queueMax, 'queue full');
+  const extra = blocking[content.difficulty.tuning.interruptions.queueMax];
+  assert(!fireInterruption(s, content, extra), 'non-priority dropped when full');
+  assert(!(s.interruptions.cooldownUntil[extra.id] > s.elapsedMs), 'dropped call keeps no cooldown');
+  s.stability = 25;
+  for (const d of content.interruptions.interruptions) if (d.id !== 'monsenor_call') s.interruptions.cooldownUntil[d.id] = Infinity;
+  evaluateTriggers(s, content);
+  eq(s.interruptions.queue[0]?.defId, 'monsenor_call', 'Monseñor first in line');
 });

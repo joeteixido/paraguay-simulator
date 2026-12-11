@@ -1,4 +1,4 @@
-# Presidencia Py Simulator
+# Presidencia Simulator
 
 > **Dificultad: Paraguay.** Te dejaron encargado un ratito nomás.
 

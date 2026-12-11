@@ -78,15 +78,25 @@ export function choicesFor(content, entry) {
   return (l && typeof l === 'object' && l.choices) || def.choices || [];
 }
 
-export function fireInterruption(state, content, def, { force = false } = {}) {
+// The cooldown only starts when the interruption really fired or got a place in the
+// queue; a message dropped because the queue was full can trigger again next check.
+export function fireInterruption(state, content, def, opts = {}) {
+  const I = state.interruptions;
+  const prev = I.cooldownUntil[def.id];
+  I.cooldownUntil[def.id] = state.elapsedMs + (def.cooldownMs || 0);
+  const fired = fireNow(state, content, def, opts);
+  if (!fired) I.cooldownUntil[def.id] = prev;
+  return fired;
+}
+
+function fireNow(state, content, def, { force = false } = {}) {
   const T = tuning(content).interruptions;
   const I = state.interruptions;
-  I.cooldownUntil[def.id] = state.elapsedMs + (def.cooldownMs || 0);
   const ch = content.idx.characters[def.characterId];
   const { line, image, lineIdx } = pickLine(state, def);
   if (def.mode === 'log_only') {
     if (!def.silent) addLog(state, content, 'interruption', { name: ch.name, line }, 'notice');
-    applyEffects(state, content, def.effects);
+    applyEffects(state, content, def.effects, def.title);
     emit(state, 'notice', { defId: def.id });
     return true;
   }
@@ -98,9 +108,11 @@ export function fireInterruption(state, content, def, { force = false } = {}) {
     return true;
   }
   if (state.activeInterruption?.defId === def.id || I.queue.some((q) => q.defId === def.id)) return false;
-  if (!force && I.queue.length >= T.queueMax) return false;
+  // priority (e.g. Monseñor when stability is low) jumps to the front and never finds the queue full.
+  const first = force || def.priority;
+  if (!first && I.queue.length >= T.queueMax) return false;
   const entry = { uid: state.nextIds.interruption++, defId: def.id, line, image, lineIdx };
-  if (force) I.queue.unshift(entry);
+  if (first) I.queue.unshift(entry);
   else I.queue.push(entry);
   return true;
 }
@@ -140,7 +152,7 @@ function finishActive(state, content, choiceId, auto) {
   state.interruptions.lastBlockingEndedAt = state.elapsedMs;
   if (choice) {
     addLog(state, content, auto ? 'auto_choice' : 'choice', { choice: choice.label }, 'notice');
-    applyEffects(state, content, choice.effects);
+    applyEffects(state, content, choice.effects, def.title);
   }
   emit(state, 'interruption_end', { defId: def.id, choiceId: choice?.id ?? null, choiceLabel: choice?.label ?? null, auto });
 }
@@ -186,7 +198,7 @@ export function updateInterruptions(state, content, dt) {
     const def = content.idx.interruptions[entry.defId];
     addLog(state, content, 'pending_new', { title: def.title }, 'notice');
     // A pending message may carry consequences that happen when it lands (e.g. Massivo Bro's outage).
-    applyEffects(state, content, def.effects);
+    applyEffects(state, content, def.effects, def.title);
     emit(state, 'pending', { defId: entry.defId });
   }
   if (!state.activeInterruption && I.queue.length && state.elapsedMs - I.lastBlockingEndedAt >= T.minGapMs) {
@@ -204,11 +216,11 @@ function scopeSectors(state, content, scope) {
   }
 }
 
-export function applyEffects(state, content, effects) {
+export function applyEffects(state, content, effects, cause = '') {
   for (const e of effects || []) {
     switch (e.type) {
       case 'chance':
-        if (chance(state, e.p)) applyEffects(state, content, e.effects);
+        if (chance(state, e.p)) applyEffects(state, content, e.effects, cause);
         else if (e.elseLog) addLog(state, content, e.elseLog, {}, 'notice');
         break;
       case 'reserveUnits': {
@@ -217,12 +229,18 @@ export function applyEffects(state, content, effects) {
         break;
       }
       case 'addUnits': addTemporaryUnits(state, content, e.resource, e.count, e.durationMs); break;
-      case 'discontent':
+      case 'discontent': {
+        const hit = [];
         for (const id of scopeSectors(state, content, e.scope)) {
           const s = state.sectors[id];
+          const before = s.discontent;
           s.discontent = clamp(s.discontent + e.amount, 0, 100);
+          if (s.discontent > before) hit.push(id);
         }
+        // Sudden rises are shown on the map, so a cell never turns red "for no reason".
+        if (hit.length) emit(state, 'discontent_spike', { sectorIds: hit, amount: e.amount, reason: cause });
         break;
+      }
       case 'stability': state.stability = clamp(state.stability + e.amount, 0, 100); break;
       case 'shelterSupplies': for (const sh of state.shelters) sh.supplies = Math.min(100, sh.supplies + e.amount); break;
       case 'shelterCapacity': {

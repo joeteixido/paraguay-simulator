@@ -29,7 +29,7 @@
 
     { "id": "essap_explanation", "mode": "mandatory", "characterId": "essap_head", "title": "Explicación de ESSAP",
       "trigger": { "type": "metric", "metric": "waterDown", "min": 4 }, "cooldownMs": 60000, "minStage": 1,
-      "lines": ["Técnicamente inviable, presidente.", "El agua está. Lo que nos falta es la presión."],
+      "lines": ["Técnicamente inviable, presidente.", "El agua está.. en el rio. Lo que nos falta es la presión presi."],
       "lockMs": 3000, "timeoutMs": 9000, "defaultChoice": "ok",
       "choices": [
         { "id": "generator", "label": "¿Y el generador?", "effects": [
@@ -120,7 +120,7 @@
         { "id": "mute", "label": "Silenciar el grupo", "effects": [] }
       ] },
 
-    { "id": "monsenor_call", "mode": "mandatory", "characterId": "monsenor", "title": "Llamada de Monseñor",
+    { "id": "monsenor_call", "mode": "mandatory", "characterId": "monsenor", "title": "Llamada de Monseñor", "priority": true,
       "trigger": { "type": "metric", "metric": "stability", "max": 30 }, "cooldownMs": 90000, "minElapsedMs": 180000,
       "lines": [
         "Hijo mío, la ciudad está muy nerviosa. ¿Rezamos un Padrenuestro juntos?",

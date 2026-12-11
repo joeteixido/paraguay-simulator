@@ -9,6 +9,8 @@ import { canOperate } from '../src/engine/commands.js';
 import { drawShareCard, makeShareCard } from '../src/ui/results.js';
 import { summarize } from '../src/engine/scoring.js';
 import { save, load } from '../src/ui/storage.js';
+import { applyEffects as applyFx0 } from '../src/engine/interruptions.js';
+const applyFx = (s, fx, cause) => applyFx0(s, content, fx, cause);
 
 const content = await loadContent();
 const fixture = document.getElementById('fixture');
@@ -477,7 +479,7 @@ test('result card: SVG master fills real stats, rank and message; texts set safe
   eq(svg.querySelectorAll('b').length, 0, 'nickname never parsed as markup');
   assert($('rank-message').textContent.includes(base.message), 'rank message');
   eq($('game-url').textContent, content.results.shareCard.displayUrl || 'example.test/juego');
-  eq($('brand-line-1').textContent, 'PRESIDENCIA PY');
+  eq($('brand-line-1').textContent, 'PRESIDENCIA');
   eq($('player-photo').getAttribute('visibility'), 'hidden', 'no photo by default');
   assert(tpl.documentElement.querySelector('[id="score"]').textContent !== '' && tpl.documentElement.querySelector('[id="player-name"]').textContent === '', 'template untouched (cloned per render)');
 });
@@ -576,4 +578,32 @@ test('ui: results screen shows card preview and photo controls; screen cleans up
   assert(!screen.querySelector('.results__preview')?.closest('[data-download]'), 'controls outside the exported graphic');
   screen.querySelector('[data-again]').click();
   assert(screen.hidden && !screen.querySelector('[data-card-preview]'), 'cleaned on restart');
+});
+
+test('ui: sudden discontent rise is shown on its cell with the reason; lost ghost lasts 10 s', async () => {
+  const s = quiet();
+  const inc = spawnIncident(s, content, 'outage', 'recoleta', { ignoreCap: true });
+  inc.ageMs = inc.deadlineMs - 50;
+  app.tick(5);
+  app.render();
+  const tags = fixture.querySelector('.layer--tags');
+  const spike = [...tags.querySelectorAll('.spike-text')].find((n) => n.textContent.includes('malestar'));
+  assert(spike, 'spike label shown');
+  assert(spike.textContent.includes('+' + content.difficulty.tuning.discontent.failSpike), 'amount');
+  assert(spike.textContent.includes(content.idx.templates.outage.label), 'reason names the lost incident');
+  const [tx, ty] = spike.style.transform.match(/-?[\d.]+/g).map(Number);
+  assert(Math.abs(tx - s.sectors.recoleta.x) < 1 && ty > s.sectors.recoleta.y && ty < s.sectors.recoleta.y + 60, `on the right cell (${spike.style.transform})`);
+  const ghost = fixture.querySelector('.incident.is-lost');
+  assert(ghost && getComputedStyle(ghost).animationDuration === '10s', 'ghost 10 s');
+});
+
+test('engine: interruption choices that raise discontent announce it (city-wide too)', () => {
+  const s = quiet();
+  const ev0 = s.events.length;
+  applyFx(s, [{ type: 'discontent', scope: 'all', amount: 10 }], 'Rumor');
+  const ev = s.events.slice(ev0).find((e) => e.type === 'discontent_spike');
+  assert(ev && ev.sectorIds.length === s.sectorOrder.length && ev.reason === 'Rumor', 'spike event');
+  const ev1 = s.events.length;
+  applyFx(s, [{ type: 'discontent', scope: 'all', amount: -20 }], 'x');
+  assert(!s.events.slice(ev1).some((e) => e.type === 'discontent_spike'), 'relief is not a spike');
 });

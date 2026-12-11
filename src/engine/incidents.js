@@ -159,6 +159,7 @@ function failIncident(state, content, inc) {
   state.stats.failed++;
   state.stability = clamp(state.stability - (tpl.failStability || 0), 0, 100);
   sector.discontent = clamp(sector.discontent + T.discontent.failSpike, 0, 100);
+  emit(state, 'discontent_spike', { sectorIds: [inc.sectorId], amount: T.discontent.failSpike, reasonKey: 'spikeLost', params: { incident: tpl.label } });
   addLog(state, content, tpl.failLog || 'failed', { incident: tpl.label, sector: sector.label }, 'critical');
   emit(state, 'failed', { id: inc.id, templateId: tpl.id, x: inc.x, y: inc.y });
   propagate(state, content, inc, T.failCascadeMult);

@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><pre id="o">wait</pre><script type="module">
+import { loadContent } from './src/engine/content.js';
+import { newGame } from './src/engine/sim.js';
+import { playSession } from './tests/bot.js';
+const c = await loadContent();
+const causes = {}; const ex = [];
+for (let seed = 1; seed <= 10; seed++) {
+  const s = newGame(c, { seed }); let prev = null; let lastLog = 0;
+  playSession(s, c, { maxMs: 900000, reactionMs: 2000, onTick: (st) => {
+    const cur = {}; for (const id of st.sectorOrder) cur[id] = st.sectors[id].discontent;
+    const newLogs = st.log.filter((l) => l.id > lastLog); lastLog = Math.max(lastLog, ...st.log.map((l) => l.id));
+    if (prev) for (const id of st.sectorOrder) {
+      const d = cur[id] - prev[id];
+      const hasInc = st.incidents.some((i) => i.sectorId === id && i.status === 'open');
+      if (d >= 4 && !hasInc) {
+        const why = newLogs.map((l) => l.key).join(',') || (st.activeInterruption ? 'interrupcion:' + st.activeInterruption.defId : 'sin log');
+        causes[why] = (causes[why] || 0) + 1;
+        if (ex.length < 12) ex.push(`${Math.round(st.elapsedMs / 1000)}s ${st.sectors[id].label}: +${d.toFixed(0)} → ${cur[id].toFixed(0)}  (${why})`);
+      }
+    }
+    prev = cur;
+  } });
+}
+document.getElementById('o').textContent = Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}\t${k}`).join('\n') + '\n\n' + ex.join('\n');
+</script>

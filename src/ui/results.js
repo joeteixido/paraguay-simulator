@@ -120,7 +120,7 @@ export function createScreens(el, content, ctx) {
     el.querySelector('[data-download]').addEventListener('click', async () => {
       track('share', { method: 'download', score: summary.score });
       const blob = await makeShareCard(content, summary, cardOpts());
-      if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
+      if (blob) downloadBlob(blob, `presidencia-simulator-${summary.score}.png`);
     });
     el.querySelector('[data-share]').addEventListener('click', async () => {
       track('share', { method: 'share', score: summary.score });
@@ -128,7 +128,7 @@ export function createScreens(el, content, ctx) {
       const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
       const blob = await makeShareCard(content, summary, { ...cardOpts(), url });
       try {
-        const file = blob ? new File([blob], `presidencia-py-${summary.score}.png`, { type: 'image/png' }) : null;
+        const file = blob ? new File([blob], `presidencia-simulator-${summary.score}.png`, { type: 'image/png' }) : null;
         if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
         if (navigator.share) { await navigator.share({ text, url }); return; }
       } catch (e) {
@@ -138,7 +138,7 @@ export function createScreens(el, content, ctx) {
         await navigator.clipboard.writeText(text);
         ctx.toast(RU.copied, 'good');
       } catch {
-        if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
+        if (blob) downloadBlob(blob, `presidencia-simulator-${summary.score}.png`);
       }
     });
   }

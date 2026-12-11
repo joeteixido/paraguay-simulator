@@ -142,6 +142,9 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
           board.floatText(ev.x, ev.y, '✖', 'is-bad');
           audio.play(ev.type === 'stranded' ? 'stranded' : 'fail');
           break;
+        case 'discontent_spike':
+          board.spike(state, ev);
+          break;
         case 'incident':
           if (ev.critical) audio.play('alert');
           audio.incident(ev.templateId);

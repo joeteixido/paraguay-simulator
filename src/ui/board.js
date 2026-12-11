@@ -48,6 +48,7 @@ export function createBoard(el, content) {
 
   const world = el.querySelector('.world');
   const entities = el.querySelector('.layer--entities');
+  const tagsLayer = el.querySelector('.layer--tags');
   const rain = el.querySelector('.rain');
   const lightning = el.querySelector('.lightning');
   const cellEls = Object.fromEntries([...el.querySelectorAll('[data-sector]')].map((n) => [n.dataset.sector, n]));
@@ -109,6 +110,7 @@ export function createBoard(el, content) {
     },
     reset() {
       for (const pool of Object.values(pools)) { for (const n of pool.values()) n.remove(); pool.clear(); }
+      for (const n of el.querySelectorAll('.spike-text, .incident.is-lost')) n.remove();
     },
     floatText(x, y, text, cls = '') {
       const n = document.createElement('div');
@@ -128,7 +130,33 @@ export function createBoard(el, content) {
       n.innerHTML = `<i class="incident__ring"></i>${assetHTML(content, tpl.asset)}<span class="incident__lost">${esc(content.ui.lostLabel || 'Perdido')}</span>`;
       n.style.transform = `translate(${ev.x.toFixed(1)}px, ${ev.y.toFixed(1)}px)`;
       entities.appendChild(n);
-      setTimeout(() => n.remove(), 6000);
+      setTimeout(() => n.remove(), 10000);
+    },
+    // Sudden discontent rise in a cell: "+12 malestar" plus why (lost incident, chat choice…).
+    spike(state, ev) {
+      const S = content.ui.spike || {};
+      const fmt = (t, p = {}) => String(t || '').replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');
+      const reason = ev.reasonKey ? fmt(S[ev.reasonKey], ev.params) : ev.reason || '';
+      const many = ev.sectorIds.length > 4; // city-wide effects: only the number in each cell
+      for (const id of ev.sectorIds) {
+        const s = state.sectors[id];
+        if (!s) continue;
+        const n = document.createElement('div');
+        n.className = 'spike-text';
+        const a = document.createElement('b');
+        a.textContent = fmt(S.amount || '+{n}', { n: Math.round(ev.amount) });
+        n.appendChild(a);
+        if (reason && !many) {
+          const r = document.createElement('span');
+          r.textContent = reason;
+          n.appendChild(r);
+        }
+        // Lower part of the cell, below the incident marker (and its "Perdido" ghost).
+        const ch = cellEls[id]?.offsetHeight || 175;
+        n.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y + ch * 0.12).toFixed(1)}px)`;
+        tagsLayer.appendChild(n);
+        setTimeout(() => n.remove(), 3500);
+      }
     },
     render(state, source, selectedSector) {
       renderSectors(state, source, selectedSector);

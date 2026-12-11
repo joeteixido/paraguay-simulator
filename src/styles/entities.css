@@ -64,7 +64,7 @@
 .incident.is-working > .glyph, .incident.is-working > .sprite { animation: work 0.6s ease-in-out infinite alternate; }
 .incident.is-passive .incident__ring { background: rgba(79, 143, 191, 0.6); }
 .incident.is-managed { opacity: 0.8; }
-.incident.is-lost { pointer-events: none; z-index: 2; animation: lostFade 6s ease-in forwards; }
+.incident.is-lost { pointer-events: none; z-index: 2; animation: lostFade 10s ease-in forwards; }
 .incident.is-lost > .sprite, .incident.is-lost > .glyph { filter: grayscale(1); opacity: 0.6; }
 .incident.is-lost .incident__ring { --ring: #6b6b6b; }
 .incident__lost {

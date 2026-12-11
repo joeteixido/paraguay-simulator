@@ -11,7 +11,7 @@
     { "id": "health_minister", "name": "Ministerio de Salud", "role": "Ambulancias", "initials": "SA", "glyph": "🩺", "color": "#c8373b", "asset": "portrait.health_minister" },
     { "id": "monsenor", "name": "Monseñor", "role": "Arzobispado (personaje ficticio)", "initials": "M", "glyph": "⛪", "color": "#7a2e3a", "asset": "portrait.monsenor" },
     { "id": "councilors", "name": "Junta Municipal", "role": "12 concejales", "initials": "12", "glyph": "🏛️", "color": "#6b5b4b", "asset": "portrait.councilors" },
-    { "id": "press", "name": "Prensa de Palacio", "role": "Comunicación", "initials": "PR", "glyph": "🎙️", "color": "#8a5aa8", "asset": "portrait.press" },
+    { "id": "press", "name": "Prensa de Presidencia", "role": "Comunicación", "initials": "PR", "glyph": "🎙️", "color": "#8a5aa8", "asset": "portrait.press" },
     { "id": "weather", "name": "Meteorología", "role": "Pronóstico (puede fallar)", "initials": "MET", "glyph": "🌦️", "color": "#4f8fbf", "asset": "portrait.weather" },
     { "id": "redes", "name": "Redes sociales", "role": "Rumores", "initials": "#", "glyph": "📱", "color": "#555555", "asset": "portrait.redes" },
     { "id": "massivo_bro", "name": "Massivo Bro", "role": "Influencer de la ciudad", "initials": "MB", "glyph": "🕶️", "color": "#3b2e22", "asset": "portrait.massivo_bro", "folklore": true },

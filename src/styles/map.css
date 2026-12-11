@@ -96,3 +96,42 @@
     rgba(255, 255, 255, 0.85);
 }
 .lightning.is-active { animation: lightning 5.3s linear infinite; }
+
+/* Sudden discontent rise shown on the cell ("+12 malestar · se perdió: Corte de luz"). */
+.spike-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 190px;
+  margin-left: -95px;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+  animation: spikeUp 3.5s ease-out forwards;
+}
+.spike-text b {
+  font-size: 30px;
+  font-weight: 900;
+  color: #b3261e;
+  text-shadow: 0 2px 0 #fff, 0 0 6px #fff, 0 0 2px #fff;
+  white-space: nowrap;
+}
+.spike-text span {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  background: rgba(120, 24, 18, 0.88);
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+@keyframes spikeUp {
+  0% { opacity: 0; translate: 0 8px; }
+  6% { opacity: 1; translate: 0 0; }
+  80% { opacity: 1; translate: 0 -4px; }
+  100% { opacity: 0; translate: 0 -8px; }
+}

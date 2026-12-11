@@ -109,6 +109,7 @@ export function updateEvacuation(state, content, dt) {
         state.stats.stranded++;
         state.stability = clamp(state.stability - E.groupFailStability, 0, 100);
         s.discontent = clamp(s.discontent + E.groupFailDiscontent, 0, 100);
+        emit(state, 'discontent_spike', { sectorIds: [g.sectorId], amount: E.groupFailDiscontent, reasonKey: 'spikeStranded' });
         addLog(state, content, 'stranded', { sector: s.label }, 'critical');
         emit(state, 'stranded', { id: g.id, x: g.x, y: g.y });
       }

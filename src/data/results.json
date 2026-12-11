@@ -144,12 +144,12 @@
   "shareCard": {
     "width": 1080,
     "height": 1920,
-    "headline": "Presidencia Py Simulator",
+    "headline": "Presidencia Simulator",
     "subtitle": "Dificultad: Paraguay",
     "challenge": "¿Podés superar mi récord, che ra'a?",
     "displayUrl": "presidencia.webrecce.com",
     "brandLines": [
-      "PRESIDENCIA PY",
+      "PRESIDENCIA",
       "SIMULATOR"
     ]
   }

@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "locale": "es-PY",
   "gameUrl": "",
-  "title": "Presidencia Py Simulator",
+  "title": "Presidencia Simulator",
   "subtitle": "Dificultad: Paraguay",
   "shelterFull": "Lleno",
   "lostLabel": "Perdido",
+  "spike": { "amount": "+{n} malestar", "spikeLost": "se perdió: {incident}", "spikeStranded": "grupo varado" },
   "tagline": "Te dejaron encargado un ratito nomás.",
   "fictionNotice": "Juego de ficción satírica, no oficial. Sin afiliación con ninguna institución. Diálogos y eventos inventados.",
   "credit": "Hecho por Jose y Mario",
@@ -138,7 +139,7 @@
       "failed": "Incidentes perdidos"
     },
     "copied": "Texto copiado. ¡Pegalo donde quieras!",
-    "shareText": "Saqué {score} puntos como «{rank}» en Presidencia Py Simulator. ¿Podés superarme, che ra'a? {url}",
+    "shareText": "Saqué {score} puntos como «{rank}» en Presidencia Simulator. ¿Podés superarme, che ra'a? {url}",
     "debugNote": "Partida con debug: no se guarda récord.",
     "nicknamePlaceholder": "Opcional"
   },
