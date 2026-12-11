@@ -1,0 +1,129 @@
+// Loads and validates the JSON content. URLs are resolved relative to this
+// module, so the game works from any static hosting subpath.
+
+export const CONTENT_FILES = ['sectors', 'resources', 'incidents', 'interruptions', 'characters', 'difficulty', 'assets', 'ui', 'results'];
+
+export async function loadContent(base = new URL('../data/', import.meta.url)) {
+  const entries = await Promise.all(
+    CONTENT_FILES.map(async (name) => {
+      const res = await fetch(new URL(`${name}.json`, base));
+      if (!res.ok) throw new Error(`No se pudo cargar ${name}.json (${res.status})`);
+      return [name, await res.json()];
+    })
+  );
+  const content = indexContent(Object.fromEntries(entries));
+  // Asset paths in assets.json are relative to the game root (where index.html lives).
+  content.assetBase = new URL('../../', import.meta.url).href;
+  return content;
+}
+
+export function assetUrl(content, path) {
+  return content.assetBase ? new URL(path, content.assetBase).href : path;
+}
+
+const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
+
+export function indexContent(content) {
+  content.idx = {
+    resources: byId(content.resources.resources),
+    templates: byId(content.incidents.templates),
+    interruptions: byId(content.interruptions.interruptions),
+    characters: byId(content.characters.characters),
+    assets: byId(content.assets.assets),
+    sectors: byId(content.sectors.sectors),
+  };
+  return content;
+}
+
+export function validateContent(c) {
+  const errors = [];
+  const err = (m) => errors.push(m);
+  const { world } = c.sectors;
+  const resIds = new Set(c.resources.resources.map((r) => r.id));
+  const tplIds = new Set(c.incidents.templates.map((t) => t.id));
+  const assetIds = new Set();
+  const checkAsset = (id, where) => { if (id && !assetIds.has(id)) err(`${where}: asset "${id}" no existe en assets.json`); };
+
+  for (const a of c.assets.assets) {
+    if (assetIds.has(a.id)) err(`asset duplicado: ${a.id}`);
+    assetIds.add(a.id);
+    if (a.path != null && (/^[a-z]+:/i.test(a.path) || a.path.startsWith('/'))) err(`asset ${a.id}: la ruta debe ser relativa`);
+    if (!a.source || !a.license) err(`asset ${a.id}: falta source/license`);
+  }
+
+  const sectorIds = new Set();
+  const cells = new Set();
+  for (const s of c.sectors.sectors) {
+    if (sectorIds.has(s.id)) err(`sector duplicado: ${s.id}`);
+    sectorIds.add(s.id);
+    const key = `${s.row},${s.col}`;
+    if (cells.has(key)) err(`celda duplicada: ${key}`);
+    cells.add(key);
+    if (s.row < 0 || s.row >= world.rows || s.col < 0 || s.col >= world.cols) err(`sector fuera de la grilla: ${s.id}`);
+  }
+  const zoneSectors = new Set();
+  for (const z of c.sectors.floodZones) {
+    for (const s of z.sectors) {
+      if (!sectorIds.has(s)) err(`zona ${z.id}: sector ${s} no existe`);
+      zoneSectors.add(s);
+    }
+    if (!(z.secondWave > z.threshold)) err(`zona ${z.id}: secondWave debe ser mayor que threshold`);
+  }
+  for (const sh of c.sectors.shelters) {
+    if (!sectorIds.has(sh.sectorId)) err(`albergue ${sh.id}: sector inexistente`);
+    if (zoneSectors.has(sh.sectorId)) err(`albergue ${sh.id}: está en zona inundable`);
+  }
+
+  for (const r of c.resources.resources) {
+    if (!sectorIds.has(r.baseSectorId)) err(`recurso ${r.id}: base inexistente`);
+    if (!(r.count > 0)) err(`recurso ${r.id}: count inválido`);
+    checkAsset(r.asset, `recurso ${r.id}`);
+  }
+  checkAsset(c.resources.communique.asset, 'comunicado');
+
+  const seenTpl = new Set();
+  for (const t of c.incidents.templates) {
+    if (seenTpl.has(t.id)) err(`incidente duplicado: ${t.id}`);
+    seenTpl.add(t.id);
+    checkAsset(t.asset, `incidente ${t.id}`);
+    for (const slot of [...(t.required || []), ...(t.severeExtra || [])]) {
+      if (!Array.isArray(slot) || !slot.length) err(`incidente ${t.id}: slot vacío`);
+      for (const type of slot) if (!resIds.has(type)) err(`incidente ${t.id}: recurso ${type} inexistente`);
+    }
+    if (!t.passive && !(t.required || []).length) err(`incidente ${t.id}: sin unidades requeridas`);
+    for (const p of t.propagation || []) if (!tplIds.has(p.to)) err(`incidente ${t.id}: propaga a ${p.to} inexistente`);
+  }
+  for (const id of ['flooded_sector', 'protest', 'shelter_aid', 'security_alert']) if (!tplIds.has(id)) err(`falta plantilla obligatoria ${id}`);
+
+  const chars = new Set(c.characters.characters.map((x) => x.id));
+  for (const ch of c.characters.characters) checkAsset(ch.asset, `personaje ${ch.id}`);
+  const checkEffects = (effects, where) => {
+    for (const e of effects || []) {
+      if (e.resource && e.resource !== 'random' && !resIds.has(e.resource)) err(`${where}: recurso ${e.resource} inexistente`);
+      if (e.template && !tplIds.has(e.template)) err(`${where}: plantilla ${e.template} inexistente`);
+      for (const t of e.templates || []) if (!tplIds.has(t)) err(`${where}: plantilla ${t} inexistente`);
+      if (e.effects) checkEffects(e.effects, where);
+    }
+  };
+  for (const d of c.interruptions.interruptions) {
+    if (!chars.has(d.characterId)) err(`interrupción ${d.id}: personaje ${d.characterId} inexistente`);
+    if (!['log_only', 'pending', 'mandatory'].includes(d.mode)) err(`interrupción ${d.id}: modo inválido`);
+    if (d.defaultChoice && !(d.choices || []).some((x) => x.id === d.defaultChoice)) err(`interrupción ${d.id}: defaultChoice inexistente`);
+    if (d.mode !== 'log_only' && d.lockMs == null) err(`interrupción ${d.id}: falta lockMs (duración acotada)`);
+    if (d.mode !== 'log_only' && (d.choices || []).length && d.timeoutMs == null) err(`interrupción ${d.id}: falta timeoutMs`);
+    checkEffects(d.effects, `interrupción ${d.id}`);
+    checkEffects(d.onStart, `interrupción ${d.id}`);
+    for (const ch of d.choices || []) checkEffects(ch.effects, `interrupción ${d.id}/${ch.id}`);
+  }
+
+  const st = c.difficulty.stages;
+  for (let i = 1; i < st.length; i++) if (st[i].fromMs <= st[i - 1].fromMs) err('etapas de dificultad fuera de orden');
+
+  const ranks = c.results.ranks;
+  if (ranks.length !== 10) err(`results.json debe tener 10 rangos (tiene ${ranks.length})`);
+  for (let i = 0; i < ranks.length; i++) {
+    if ((ranks[i].messages || []).length < 3) err(`rango ${ranks[i].id}: menos de 3 mensajes`);
+    if (i && ranks[i].minScore <= ranks[i - 1].minScore) err('rangos fuera de orden');
+  }
+  return errors;
+}

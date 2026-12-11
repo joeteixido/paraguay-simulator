@@ -1,0 +1,38 @@
+:root {
+  /* Stacking order — the ONLY place z-index numbers are defined (DEVELOPMENT_PLAN §12). */
+  --z-background: 100;
+  --z-map: 200;
+  --z-sectors: 300;
+  --z-environment: 400;
+  --z-entities: 500;
+  --z-hud: 600;
+  --z-drag: 700;
+  --z-effects: 800;
+  --z-interruption: 900;
+  --z-system: 1000;
+
+  /* Palette: warm editorial cartoon placeholders */
+  --c-paper: #f4e9d8;
+  --c-paper-2: #fff8ec;
+  --c-ink: #2b2118;
+  --c-ink-soft: #5b4a3a;
+  --c-accent: #d64b2a;
+  --c-accent-dark: #a8341b;
+  --c-river: #5f9ccc;
+  --c-good: #3f8a46;
+  --c-warn: #e0a21b;
+  --c-bad: #c8373b;
+  --c-line: rgba(43, 33, 24, 0.18);
+
+  --radius: 10px;
+  --shadow: 0 2px 0 rgba(43, 33, 24, 0.25);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-emoji: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+
+  /* World-unit sizes (scaled with the board) */
+  --w-marker: 124px;
+  --w-glyph: 66px;
+  --w-vehicle: 84px;
+  --w-group: 112px;
+  --w-shelter: 104px;
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "notes": "Gameplay abstractions, not real jurisdiction instructions. Counts are provisional.",
+  "resources": [
+    { "id": "ande", "label": "ANDE", "count": 4, "baseSectorId": "recoleta", "asset": "vehicle.ande", "hint": "Energía, columnas, cables" },
+    { "id": "essap", "label": "ESSAP", "count": 3, "baseSectorId": "sajonia", "asset": "vehicle.essap", "hint": "Agua y cañerías" },
+    { "id": "fire", "label": "Bomberos", "count": 2, "baseSectorId": "centro", "asset": "vehicle.fire", "hint": "Incendios y rescate" },
+    { "id": "medical", "label": "Ambulancia", "count": 3, "baseSectorId": "mercado4", "asset": "vehicle.medical", "hint": "Emergencias médicas" },
+    { "id": "muni", "label": "Municipalidad", "count": 3, "baseSectorId": "villa_morra", "asset": "vehicle.muni", "hint": "Árboles, escombros, calles" },
+    { "id": "police", "label": "Policía", "count": 2, "baseSectorId": "fdm", "asset": "vehicle.police", "hint": "Tránsito y seguridad" },
+    { "id": "sen", "label": "SEN", "count": 2, "baseSectorId": "fdm_sur", "asset": "vehicle.sen", "hint": "Evacuación y albergues" }
+  ],
+  "communique": { "id": "communique", "label": "Comunicado", "asset": "item.communique", "hint": "Baja el malestar un rato. No arregla nada." }
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "notes": "Provisional 7x6 grid (30 playable cells). Cell layout approximates relative geography of Greater Asunción and must be re-checked against the final map overlay (DEVELOPMENT_PLAN §11). Elevations/thresholds are fictional game values, not hydrological data.",
+  "world": { "width": 1400, "height": 1050, "cols": 7, "rows": 6 },
+  "serviceDependencies": {
+    "water": { "requires": "electricity", "afterMs": 15000 },
+    "telecom": { "requires": "electricity", "afterMs": 25000 }
+  },
+  "sectors": [
+    { "id": "limpio", "label": "Limpio", "row": 0, "col": 2, "tags": ["riverfront", "lowland", "urban"] },
+    { "id": "mra_norte", "label": "M. R. Alonso Norte", "row": 0, "col": 3, "tags": ["urban"] },
+    { "id": "luque_norte", "label": "Luque Norte", "row": 0, "col": 4, "tags": ["urban"] },
+    { "id": "luque_noreste", "label": "Luque Noreste", "row": 0, "col": 5, "tags": ["suburban"] },
+
+    { "id": "banado_norte", "label": "Bañado Norte", "row": 1, "col": 1, "tags": ["riverfront", "lowland", "urban"] },
+    { "id": "mra", "label": "Mariano Roque Alonso", "row": 1, "col": 2, "tags": ["urban"] },
+    { "id": "aeropuerto", "label": "Aeropuerto", "row": 1, "col": 3, "tags": ["airport"] },
+    { "id": "luque", "label": "Luque Centro", "row": 1, "col": 4, "tags": ["urban"] },
+    { "id": "luque_este", "label": "Luque Este", "row": 1, "col": 5, "tags": ["suburban"] },
+
+    { "id": "chacarita", "label": "Chacarita · Costanera", "row": 2, "col": 1, "tags": ["riverfront", "lowland", "urban"] },
+    { "id": "centro", "label": "Centro Histórico", "row": 2, "col": 2, "tags": ["urban", "government"] },
+    { "id": "mercado4", "label": "Mercado 4", "row": 2, "col": 3, "tags": ["urban", "commerce"] },
+    { "id": "villa_morra", "label": "Villa Morra", "row": 2, "col": 4, "tags": ["urban", "commerce"] },
+    { "id": "san_lorenzo_norte", "label": "San Lorenzo Norte", "row": 2, "col": 5, "tags": ["urban"] },
+    { "id": "capiata_norte", "label": "Capiatá Norte", "row": 2, "col": 6, "tags": ["suburban"] },
+
+    { "id": "banado_sur", "label": "Bañado Sur", "row": 3, "col": 1, "tags": ["riverfront", "lowland", "urban"] },
+    { "id": "sajonia", "label": "Sajonia · B. Obrero", "row": 3, "col": 2, "tags": ["urban"] },
+    { "id": "recoleta", "label": "Recoleta", "row": 3, "col": 3, "tags": ["urban", "government"] },
+    { "id": "fdm", "label": "Fernando de la Mora", "row": 3, "col": 4, "tags": ["urban"] },
+    { "id": "san_lorenzo", "label": "San Lorenzo", "row": 3, "col": 5, "tags": ["urban"] },
+    { "id": "capiata", "label": "Capiatá", "row": 3, "col": 6, "tags": ["urban"] },
+
+    { "id": "lambare_costa", "label": "Lambaré Costa", "row": 4, "col": 1, "tags": ["riverfront", "lowland"] },
+    { "id": "lambare", "label": "Lambaré", "row": 4, "col": 2, "tags": ["urban"] },
+    { "id": "fdm_sur", "label": "F. de la Mora Sur", "row": 4, "col": 3, "tags": ["urban"] },
+    { "id": "nemby_norte", "label": "Ñemby Norte", "row": 4, "col": 4, "tags": ["urban"] },
+    { "id": "san_lorenzo_sur", "label": "San Lorenzo Sur", "row": 4, "col": 5, "tags": ["urban"] },
+    { "id": "capiata_sur", "label": "Capiatá Sur", "row": 4, "col": 6, "tags": ["suburban"] },
+
+    { "id": "villa_elisa", "label": "Villa Elisa", "row": 5, "col": 2, "tags": ["urban"] },
+    { "id": "nemby", "label": "Ñemby", "row": 5, "col": 3, "tags": ["urban"] },
+    { "id": "nemby_este", "label": "Ñemby Este", "row": 5, "col": 4, "tags": ["suburban"] }
+  ],
+  "floodZones": [
+    { "id": "zone_banado_sur", "label": "Bañado Sur", "sectors": ["banado_sur"], "threshold": 28, "secondWave": 52, "groupsPerWave": 1,
+      "polygon": [[192,535],[330,530],[392,600],[376,690],[260,696],[188,690]] },
+    { "id": "zone_banado_norte", "label": "Bañado Norte", "sectors": ["banado_norte"], "threshold": 34, "secondWave": 58, "groupsPerWave": 1,
+      "polygon": [[200,185],[330,180],[390,240],[382,330],[300,346],[205,340]] },
+    { "id": "zone_chacarita", "label": "Chacarita", "sectors": ["chacarita"], "threshold": 44, "secondWave": 68, "groupsPerWave": 1,
+      "polygon": [[205,360],[320,355],[386,420],[372,515],[260,520],[200,500]] },
+    { "id": "zone_lambare", "label": "Lambaré Costa", "sectors": ["lambare_costa"], "threshold": 50, "secondWave": 74, "groupsPerWave": 1,
+      "polygon": [[190,710],[320,705],[382,780],[352,866],[240,870],[200,840]] },
+    { "id": "zone_limpio", "label": "Limpio", "sectors": ["limpio"], "threshold": 58, "secondWave": 82, "groupsPerWave": 1,
+      "polygon": [[338,10],[500,6],[566,70],[546,162],[420,170],[344,120]] }
+  ],
+  "shelters": [
+    { "id": "shelter_recoleta", "label": "Albergue Recoleta", "sectorId": "recoleta", "capacity": 260 },
+    { "id": "shelter_fdm", "label": "Polideportivo FdM", "sectorId": "fdm", "capacity": 220 },
+    { "id": "shelter_mra", "label": "Albergue MRA", "sectorId": "mra", "capacity": 180 },
+    { "id": "shelter_luque", "label": "Albergue Luque", "sectorId": "luque", "capacity": 200 },
+    { "id": "shelter_lambare", "label": "Albergue Lambaré", "sectorId": "lambare", "capacity": 160 }
+  ],
+  "landmarks": [
+    { "id": "palacio", "label": "Palacio de López", "x": 455, "y": 395 },
+    { "id": "congreso", "label": "Congreso", "x": 540, "y": 445 },
+    { "id": "mercado4", "label": "Mercado 4", "x": 700, "y": 480 },
+    { "id": "shopping_sol", "label": "Shopping del Sol", "x": 905, "y": 395 },
+    { "id": "mburuvicha", "label": "Mburuvicha Róga", "x": 655, "y": 565 },
+    { "id": "municipalidad", "label": "Municipalidad", "x": 745, "y": 650 },
+    { "id": "costanera", "label": "Costanera", "x": 330, "y": 445 },
+    { "id": "airport", "label": "Aeropuerto", "x": 700, "y": 225 }
+  ],
+  "decorations": [
+    { "id": "chacoi", "label": "Chaco'i", "x": 95, "y": 330, "kind": "region" },
+    { "id": "argentina", "label": "Argentina", "x": 95, "y": 820, "kind": "region" },
+    { "id": "rio", "label": "Río Paraguay", "x": 255, "y": 140, "kind": "water" },
+    { "id": "bahia", "label": "Bahía", "x": 262, "y": 388, "kind": "water" }
+  ]
+}

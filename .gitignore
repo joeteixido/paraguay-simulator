@@ -1,0 +1,33 @@
+# Hidden local folders/files (keep .gitignore itself)
+.*
+!.gitignore
+
+# Internal docs are kept local only
+*.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Local environment & secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# Art source masters stay outside the production bundle
+art-source/
+*.psd
+*.kra
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+node_modules/
+
+# Test artifacts
+tests/output/
+*.log

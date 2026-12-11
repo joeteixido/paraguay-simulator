@@ -1,0 +1,9 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+img, svg { display: block; max-width: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+h1, h2, p, dl, dd, blockquote { margin: 0; }
+[hidden] { display: none !important; }

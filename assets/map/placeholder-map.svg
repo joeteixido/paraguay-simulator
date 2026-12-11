@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1050" width="1400" height="1050">
+  <!-- Placeholder graybox map (project-original). Approximate relative geography only; replace with final illustrated map in Phase 4. No text baked in. -->
+  <defs>
+    <pattern id="chaco" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#b9c99a"/>
+      <circle cx="6" cy="6" r="2" fill="#9fb67f"/>
+      <circle cx="18" cy="16" r="2" fill="#9fb67f"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="1050" fill="#efe2c8"/>
+  <!-- West bank: Chaco'i (north) and Argentina (south), decorative -->
+  <path d="M0 0 H330 C305 60 300 90 300 90 C260 150 225 180 215 200 C195 250 188 290 190 300 C205 330 230 355 240 370 C220 410 200 430 195 450 C182 520 180 560 180 600 C181 680 183 720 185 760 C195 820 215 860 230 880 C260 920 290 945 300 960 C315 1000 325 1030 330 1050 H0 Z" fill="url(#chaco)"/>
+  <path d="M0 700 C60 690 120 700 183 720 L185 760 C195 820 215 860 230 880 C260 920 290 945 300 960 C315 1000 325 1030 330 1050 H0 Z" fill="#c9cfa4" opacity="0.8"/>
+  <!-- Pilcomayo hint -->
+  <path d="M0 735 C70 720 130 735 184 742" fill="none" stroke="#6fa7cf" stroke-width="10" stroke-linecap="round"/>
+  <!-- Río Paraguay (narrow at normal state) -->
+  <path d="M330 0 C305 60 300 90 300 90 C260 150 225 180 215 200 C195 250 188 290 190 300 C205 330 230 355 240 370 C220 410 200 430 195 450 C182 520 180 560 180 600 C181 680 183 720 185 760 C195 820 215 860 230 880 C260 920 290 945 300 960 C315 1000 325 1030 330 1050"
+        fill="none" stroke="#5f9ccc" stroke-width="54" stroke-linecap="round"/>
+  <!-- Bahía de Asunción -->
+  <ellipse cx="262" cy="388" rx="58" ry="34" fill="#5f9ccc"/>
+  <!-- Major roads -->
+  <g fill="none" stroke="#c9b48e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M480 437 C600 437 760 437 900 437 C1000 500 1050 600 1100 612 L1380 612"/>
+    <path d="M480 437 C490 330 500 262 500 262 L500 30"/>
+    <path d="M900 437 C820 340 740 290 700 262 L900 262 L1080 120"/>
+    <path d="M480 437 C500 560 500 700 500 787 L520 962 L700 962"/>
+    <path d="M700 437 C760 520 840 580 900 612 L1100 787"/>
+  </g>
+  <g fill="none" stroke="#fff8e8" stroke-width="3" stroke-dasharray="10 10">
+    <path d="M480 437 C600 437 760 437 900 437 C1000 500 1050 600 1100 612 L1380 612"/>
+    <path d="M480 437 C490 330 500 262 500 262 L500 30"/>
+  </g>
+  <!-- Airport runway hint -->
+  <rect x="640" y="200" width="130" height="16" rx="6" fill="#b8ab95" transform="rotate(-18 705 208)"/>
+</svg>

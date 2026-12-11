@@ -1,0 +1,211 @@
+// Interruption engine. log_only | pending | mandatory. At most one blocking
+// interruption is active; the simulation keeps running while it is open, and
+// commands.js rejects every operational command until it resolves.
+import { randInt, randRange, chance, pick } from './rng.js';
+import { tuning, addLog, emit, clamp, fail, ok } from './state.js';
+import { stage } from './difficulty.js';
+import { reserveUnits, addTemporaryUnits } from './resources.js';
+import { spawnIncident } from './incidents.js';
+
+const defsOf = (content) => content.interruptions.interruptions;
+
+function metric(state, content, name) {
+  const open = state.incidents.filter((i) => i.status === 'open');
+  const unfilled = (type) => open.filter((i) => i.slots.some((s) => !s.unitId && s.types.includes(type))).length;
+  switch (name) {
+    case 'electricityDown': return state.sectorOrder.filter((id) => !state.sectors[id].services.electricity).length;
+    case 'waterDown': return state.sectorOrder.filter((id) => !state.sectors[id].services.water).length;
+    case 'safetyBacklog': return unfilled('police') + open.filter((i) => i.templateId === 'protest' && !i.managed && !i.slots.length).length;
+    case 'medicalBacklog': return unfilled('medical');
+    case 'shelterPressure': {
+      const low = tuning(content).shelter.aidThreshold;
+      return Math.max(0, ...state.shelters.map((s) => (s.supplies < low ? 1 : (s.occupancy + s.reserved) / s.capacity)));
+    }
+    case 'waitingGroups': return state.evacuationGroups.filter((g) => g.status === 'waiting').length;
+    default: return 0;
+  }
+}
+
+function triggered(state, content, def, pressure) {
+  const tr = def.trigger;
+  const I = state.interruptions;
+  switch (tr.type) {
+    case 'signal': return state.signals.includes(tr.name);
+    case 'metric': return metric(state, content, tr.metric) >= tr.min;
+    case 'random': return chance(state, (tr.perMin / 60) * pressure);
+    case 'periodic': {
+      if (I.nextAt[def.id] == null) I.nextAt[def.id] = state.elapsedMs + randRange(state, tr.everyMs) / pressure;
+      if (state.elapsedMs < I.nextAt[def.id]) return false;
+      I.nextAt[def.id] = state.elapsedMs + randRange(state, tr.everyMs) / pressure;
+      return true;
+    }
+    default: return false;
+  }
+}
+
+const pickLine = (state, def) => (def.lines?.length ? pick(state, def.lines) : '');
+
+export function fireInterruption(state, content, def, { force = false } = {}) {
+  const T = tuning(content).interruptions;
+  const I = state.interruptions;
+  I.cooldownUntil[def.id] = state.elapsedMs + (def.cooldownMs || 0);
+  const ch = content.idx.characters[def.characterId];
+  const line = pickLine(state, def);
+  if (def.mode === 'log_only') {
+    if (!def.silent) addLog(state, content, 'interruption', { name: ch.name, line }, 'notice');
+    applyEffects(state, content, def.effects);
+    emit(state, 'notice', { defId: def.id });
+    return true;
+  }
+  if (def.mode === 'pending' && !force) {
+    if (I.pending.some((p) => p.defId === def.id) || I.pending.length >= T.pendingMax) return false;
+    I.pending.push({ uid: state.nextIds.interruption++, defId: def.id, line, expiresAt: state.elapsedMs + (def.pendingDeadlineMs || T.pendingDeadlineMs) });
+    addLog(state, content, 'pending_new', { title: def.title }, 'notice');
+    emit(state, 'pending', { defId: def.id });
+    return true;
+  }
+  if (state.activeInterruption?.defId === def.id || I.queue.some((q) => q.defId === def.id)) return false;
+  if (!force && I.queue.length >= T.queueMax) return false;
+  const entry = { uid: state.nextIds.interruption++, defId: def.id, line };
+  if (force) I.queue.unshift(entry);
+  else I.queue.push(entry);
+  return true;
+}
+
+export function evaluateTriggers(state, content) {
+  if (state.status !== 'running') return;
+  const st = stage(state, content);
+  const I = state.interruptions;
+  for (const def of defsOf(content)) {
+    if ((def.minStage || 0) > state.difficulty.stageIndex) continue;
+    if (def.folklore && !st.folklore) continue;
+    if ((I.cooldownUntil[def.id] || 0) > state.elapsedMs) continue;
+    if (!triggered(state, content, def, st.interruptionPressure)) continue;
+    fireInterruption(state, content, def);
+  }
+}
+
+export function openInterruption(state, content, entry) {
+  const def = content.idx.interruptions[entry.defId];
+  const ch = content.idx.characters[def.characterId];
+  const lock = Array.isArray(def.lockMs) ? randInt(state, def.lockMs[0], def.lockMs[1]) : def.lockMs || 0;
+  const timeout = Math.max(def.timeoutMs ?? lock, lock);
+  state.activeInterruption = { uid: entry.uid, defId: def.id, line: entry.line, startedAt: state.elapsedMs, elapsedMs: 0, lockMs: lock, timeoutMs: timeout };
+  state.stats.interruptions++;
+  if (def.countsAsMeeting) state.stats.meetings++;
+  addLog(state, content, 'interruption', { name: ch.name, line: entry.line }, 'notice');
+  applyEffects(state, content, def.onStart);
+  emit(state, 'interruption_start', { defId: def.id });
+}
+
+function finishActive(state, content, choiceId, auto) {
+  const a = state.activeInterruption;
+  const def = content.idx.interruptions[a.defId];
+  const choice = (def.choices || []).find((c) => c.id === choiceId);
+  state.activeInterruption = null;
+  state.interruptions.lastBlockingEndedAt = state.elapsedMs;
+  if (choice) {
+    addLog(state, content, auto ? 'auto_choice' : 'choice', { choice: choice.label }, 'notice');
+    applyEffects(state, content, choice.effects);
+  }
+  emit(state, 'interruption_end', { defId: def.id, choiceId: choice?.id ?? null, auto });
+}
+
+export function chooseInterruption(state, content, choiceId) {
+  const a = state.activeInterruption;
+  if (!a) return fail('no_interruption');
+  if (a.elapsedMs < a.lockMs) return fail('not_ready');
+  const def = content.idx.interruptions[a.defId];
+  if (!(def.choices || []).some((c) => c.id === choiceId)) return fail('invalid_command');
+  finishActive(state, content, choiceId, false);
+  return ok();
+}
+
+export function openPending(state, content, uid) {
+  const I = state.interruptions;
+  const idx = I.pending.findIndex((p) => p.uid === uid);
+  if (idx < 0) return fail('pending_gone');
+  const [entry] = I.pending.splice(idx, 1);
+  openInterruption(state, content, entry);
+  return ok();
+}
+
+export function updateInterruptions(state, content, dt) {
+  if (state.status !== 'running') return;
+  const T = tuning(content).interruptions;
+  const I = state.interruptions;
+  const a = state.activeInterruption;
+  if (a) {
+    a.elapsedMs += dt;
+    if (a.elapsedMs >= a.timeoutMs) finishActive(state, content, content.idx.interruptions[a.defId].defaultChoice ?? null, true);
+  }
+  if (I.pending.length) {
+    for (const p of I.pending.filter((x) => state.elapsedMs >= x.expiresAt)) {
+      addLog(state, content, 'pending_expired', { title: content.idx.interruptions[p.defId].title }, 'notice');
+    }
+    I.pending = I.pending.filter((x) => state.elapsedMs < x.expiresAt);
+  }
+  if (!state.activeInterruption && I.queue.length && state.elapsedMs - I.lastBlockingEndedAt >= T.minGapMs) {
+    openInterruption(state, content, I.queue.shift());
+  }
+}
+
+function scopeSectors(state, content, scope) {
+  const ids = state.sectorOrder;
+  switch (scope) {
+    case 'flooded': return ids.filter((id) => state.sectors[id].flooded);
+    case 'stressed': return ids.filter((id) => state.sectors[id].discontent >= tuning(content).discontent.stressThreshold);
+    case 'random': { const id = pick(state, ids); return id ? [id] : []; }
+    default: return ids;
+  }
+}
+
+export function applyEffects(state, content, effects) {
+  for (const e of effects || []) {
+    switch (e.type) {
+      case 'chance':
+        if (chance(state, e.p)) applyEffects(state, content, e.effects);
+        else if (e.elseLog) addLog(state, content, e.elseLog, {}, 'notice');
+        break;
+      case 'reserveUnits': {
+        const type = e.resource === 'random' ? pick(state, content.resources.resources.map((r) => r.id)) : e.resource;
+        reserveUnits(state, content, type, e.count, e.durationMs);
+        break;
+      }
+      case 'addUnits': addTemporaryUnits(state, content, e.resource, e.count, e.durationMs); break;
+      case 'discontent':
+        for (const id of scopeSectors(state, content, e.scope)) {
+          const s = state.sectors[id];
+          s.discontent = clamp(s.discontent + e.amount, 0, 100);
+        }
+        break;
+      case 'shelterSupplies': for (const sh of state.shelters) sh.supplies = Math.min(100, sh.supplies + e.amount); break;
+      case 'shelterCapacity': {
+        const sh = [...state.shelters].sort((a, b) => (a.capacity - a.occupancy - a.reserved) - (b.capacity - b.occupancy - b.reserved))[0];
+        sh.capacity += e.amount;
+        addLog(state, content, 'shelter_capacity', { shelter: sh.label, amount: e.amount }, 'good');
+        break;
+      }
+      case 'extendDeadlines':
+        for (const inc of state.incidents) if (inc.status === 'open' && e.templates.includes(inc.templateId) && inc.deadlineMs != null) inc.deadlineMs += e.ms;
+        break;
+      case 'communique':
+        state.communiques = Math.min(tuning(content).communique.max, state.communiques + e.count);
+        addLog(state, content, 'communique_gained', {}, 'good');
+        break;
+      case 'spawnIncident': {
+        const sid = e.sector === 'random' ? pick(state, state.sectorOrder.filter((id) => !state.sectors[id].flooded)) : e.sector;
+        if (sid) spawnIncident(state, content, e.template, sid, { ignoreCap: true, cause: 'event' });
+        break;
+      }
+      case 'forecast': {
+        const truth = state.storm.active || state.storm.nextStormAt - state.elapsedMs <= e.horizonMs;
+        const said = chance(state, e.accuracy) ? truth : !truth;
+        addLog(state, content, said ? 'forecast_storm' : 'forecast_clear', {}, 'notice');
+        break;
+      }
+      case 'log': addLog(state, content, e.key, {}, e.tone || 'notice'); break;
+      default: break;
+    }
+  }
+}

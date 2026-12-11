@@ -1,0 +1,13 @@
+/* Cascade order is declared once, here. Later layers win regardless of selector specificity. */
+@layer reset, tokens, layout, map, entities, resources, hud, interruptions, effects, responsive;
+
+@import url("reset.css") layer(reset);
+@import url("tokens.css") layer(tokens);
+@import url("layout.css") layer(layout);
+@import url("map.css") layer(map);
+@import url("entities.css") layer(entities);
+@import url("resources.css") layer(resources);
+@import url("hud.css") layer(hud);
+@import url("interruptions.css") layer(interruptions);
+@import url("effects.css") layer(effects);
+@import url("responsive.css") layer(responsive);

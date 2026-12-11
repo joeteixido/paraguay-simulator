@@ -1,0 +1,39 @@
+/* Desktop: map left, chronological radio log right, toolbar below map, tray below both. */
+@media (min-width: 900px) {
+  body { font-size: 15px; }
+  .hud { padding: 6px 12px; gap: 4px 18px; }
+  .hud__brand { display: block; margin-right: 8px; }
+  .hud__stat b { font-size: 18px; }
+  .meter { max-width: 220px; }
+  .stage {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 380px);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "map log" "toolbar log" "tray tray";
+    gap: 8px;
+    padding: 0 12px 6px;
+    align-content: start;
+  }
+  .board { width: min(100%, calc((100dvh - 225px) * 4 / 3)); margin-inline: auto; }
+  .toolbar { width: min(100%, calc((100dvh - 225px) * 4 / 3)); margin-inline: auto; gap: 6px; }
+  .res { min-height: 64px; }
+  .res__icon { font-size: 28px; }
+  .res__label { font-size: 12px; }
+  .res__count { font-size: 13px; }
+  .radio { max-height: calc(100dvh - 160px); }
+  .radio__toggle { display: none; }
+  .radio__list { max-height: none; flex: 1; font-size: 13px; }
+  .radio__list li { display: block; }
+  .info { left: auto; right: 10px; top: 10px; bottom: auto; width: 300px; max-height: 80%; }
+  .modal-root { align-items: center; }
+  .modal { padding: 18px 20px 20px; }
+  .modal__line { font-size: 22px; }
+}
+
+/* Short landscape phones: keep the map visible without scrolling. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage { grid-template-columns: minmax(0, 1fr) 40%; grid-template-areas: "map log" "toolbar tray"; grid-template-rows: minmax(0, 1fr) auto; }
+  .board { width: min(100%, calc((100dvh - 120px) * 4 / 3)); }
+  .radio__list { max-height: none; }
+  .radio__list li { display: block; }
+  .fiction-notice { display: none; }
+}

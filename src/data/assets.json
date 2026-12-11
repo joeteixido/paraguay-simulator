@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "notes": "Placeholder manifest. path=null means 'use placeholder glyph'. Paths are relative to index.html so the game works under any static subpath. Replace with final art in Phase 4 (keep id, update path/size/anchor/source/license).",
+  "assets": [
+    { "id": "map.base", "category": "map", "path": "assets/map/placeholder-map.svg", "width": 1400, "height": 1050, "anchor": [0, 0], "source": "placeholder", "license": "project-original placeholder" },
+    { "id": "effect.tomato", "category": "effect", "path": "assets/effects/tomato.svg", "width": 128, "height": 128, "anchor": [0.5, 0.5], "placeholder": { "glyph": "🍅" }, "source": "placeholder", "license": "project-original placeholder" },
+
+    { "id": "vehicle.ande", "category": "vehicle", "path": null, "placeholder": { "glyph": "⚡", "color": "#f2b632" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.essap", "category": "vehicle", "path": null, "placeholder": { "glyph": "💧", "color": "#3aa0c8" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.fire", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚒", "color": "#d64b2a" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.medical", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚑", "color": "#f4f1ea" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.muni", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚜", "color": "#5a8f4e" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.police", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚓", "color": "#2f4b8a" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.sen", "category": "vehicle", "path": null, "placeholder": { "glyph": "🛟", "color": "#e07b2a" }, "source": "placeholder", "license": "n/a" },
+    { "id": "item.communique", "category": "item", "path": null, "placeholder": { "glyph": "📜", "color": "#8a5aa8" }, "source": "placeholder", "license": "n/a" },
+
+    { "id": "incident.fallen_tree", "category": "incident", "path": null, "placeholder": { "glyph": "🌳" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.fallen_pole", "category": "incident", "path": null, "placeholder": { "glyph": "🪵" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.live_cable", "category": "incident", "path": null, "placeholder": { "glyph": "⚠️" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.fallen_antenna", "category": "incident", "path": null, "placeholder": { "glyph": "📡" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.outage", "category": "incident", "path": null, "placeholder": { "glyph": "💡" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.water_outage", "category": "incident", "path": null, "placeholder": { "glyph": "🚱" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.burst_pipe", "category": "incident", "path": null, "placeholder": { "glyph": "💦" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.accident", "category": "incident", "path": null, "placeholder": { "glyph": "💥" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.fire", "category": "incident", "path": null, "placeholder": { "glyph": "🔥" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.flooded_sector", "category": "incident", "path": null, "placeholder": { "glyph": "🌊" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.blocked_road", "category": "incident", "path": null, "placeholder": { "glyph": "🚧" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.protest", "category": "incident", "path": null, "placeholder": { "glyph": "📢" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.shelter_aid", "category": "incident", "path": null, "placeholder": { "glyph": "📦" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.security_alert", "category": "incident", "path": null, "placeholder": { "glyph": "🚨" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.pombero_mishap", "category": "incident", "path": null, "placeholder": { "glyph": "👣" }, "source": "placeholder", "license": "n/a" },
+    { "id": "incident.cow_crossing", "category": "incident", "path": null, "placeholder": { "glyph": "🐄" }, "source": "placeholder", "license": "n/a" },
+
+    { "id": "entity.group", "category": "entity", "path": null, "placeholder": { "glyph": "👪" }, "source": "placeholder", "license": "n/a" },
+    { "id": "entity.shelter", "category": "entity", "path": null, "placeholder": { "glyph": "⛺" }, "source": "placeholder", "license": "n/a" },
+
+    { "id": "portrait.president", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.sole", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.ande_head", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.essap_head", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.police_chief", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.sen_head", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.health_minister", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.cabinet", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.press", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.weather", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.redes", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.pombero", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.jasy_jatere", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.chipero", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.radio", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" }
+  ]
+}

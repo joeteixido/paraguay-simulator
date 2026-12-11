@@ -1,0 +1,72 @@
+/* Mobile-first layout: map first, compact toolbar, two latest log lines, tray. */
+body {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.3;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "map" "toolbar" "log" "tray";
+  gap: 4px;
+  padding: 0 4px 2px;
+}
+
+.map-area { grid-area: map; position: relative; min-width: 0; }
+.toolbar { grid-area: toolbar; }
+.radio { grid-area: log; min-height: 0; }
+.tray { grid-area: tray; }
+
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate; /* own stacking context for map layers */
+  border-radius: var(--radius);
+  border: 2px solid var(--c-ink);
+  background: #efe2c8;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.fiction-notice {
+  font-size: 10px;
+  color: var(--c-ink-soft);
+  text-align: center;
+  padding: 0 6px 3px;
+}
+
+.btn {
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  background: var(--c-paper-2);
+  padding: 10px 16px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  min-height: 44px;
+}
+.btn--primary { background: var(--c-accent); color: #fff; }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.link-btn { border: 0; background: none; color: var(--c-accent-dark); text-decoration: underline; padding: 4px; font-size: 12px; }
+
+.boot-error { padding: 24px; font-weight: 700; color: var(--c-bad); }

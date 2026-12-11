@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "notes": "All balancing values are provisional and tuned only by automated bot sessions so far.",
+  "stages": [
+    {
+      "id": "tranquilopa",
+      "label": "Tranquilopa",
+      "fromMs": 0,
+      "spawnIntervalMs": [
+        6500,
+        8500
+      ],
+      "maxActive": 4,
+      "cascadeMult": 0.4,
+      "stormGapMs": [
+        45000,
+        60000
+      ],
+      "stormIntensity": 1,
+      "riverRisePerMin": 4,
+      "interruptionPressure": 0.6,
+      "folklore": false
+    },
+    {
+      "id": "ea",
+      "label": "E'a",
+      "fromMs": 30000,
+      "spawnIntervalMs": [
+        5200,
+        7000
+      ],
+      "maxActive": 6,
+      "cascadeMult": 0.6,
+      "stormGapMs": [
+        35000,
+        50000
+      ],
+      "stormIntensity": 1,
+      "riverRisePerMin": 6,
+      "interruptionPressure": 0.75,
+      "folklore": false
+    },
+    {
+      "id": "chake",
+      "label": "Cháke",
+      "fromMs": 60000,
+      "spawnIntervalMs": [
+        3800,
+        5200
+      ],
+      "maxActive": 8,
+      "cascadeMult": 0.8,
+      "stormGapMs": [
+        30000,
+        45000
+      ],
+      "stormIntensity": 1.2,
+      "riverRisePerMin": 8,
+      "interruptionPressure": 0.9,
+      "folklore": true
+    },
+    {
+      "id": "nde_tavy",
+      "label": "Nde tavy",
+      "fromMs": 120000,
+      "spawnIntervalMs": [
+        2400,
+        3400
+      ],
+      "maxActive": 12,
+      "cascadeMult": 1,
+      "stormGapMs": [
+        25000,
+        40000
+      ],
+      "stormIntensity": 1.4,
+      "riverRisePerMin": 10,
+      "interruptionPressure": 1,
+      "folklore": true
+    },
+    {
+      "id": "kore",
+      "label": "Kore",
+      "fromMs": 180000,
+      "spawnIntervalMs": [
+        1800,
+        2600
+      ],
+      "maxActive": 15,
+      "cascadeMult": 1.3,
+      "stormGapMs": [
+        20000,
+        35000
+      ],
+      "stormIntensity": 1.6,
+      "riverRisePerMin": 12,
+      "interruptionPressure": 1.15,
+      "folklore": true
+    },
+    {
+      "id": "nandejara",
+      "label": "Ñandejára",
+      "fromMs": 240000,
+      "spawnIntervalMs": [
+        1300,
+        1900
+      ],
+      "maxActive": 18,
+      "cascadeMult": 1.5,
+      "stormGapMs": [
+        15000,
+        30000
+      ],
+      "stormIntensity": 1.8,
+      "riverRisePerMin": 14,
+      "interruptionPressure": 1.3,
+      "folklore": true
+    }
+  ],
+  "tuning": {
+    "tickMs": 100,
+    "maxCatchUpTicks": 5,
+    "initialIncidents": 2,
+    "firstSpawnMs": 5000,
+    "logMax": 80,
+    "travel": {
+      "baseMs": 1500,
+      "perCellMs": 1600,
+      "blockedAccessFactor": 1.6,
+      "stormFactor": 1.15
+    },
+    "severityMax": 3,
+    "severityWorkFactor": 0.25,
+    "maxCascadeDepth": 3,
+    "cascadeCooldownMs": 15000,
+    "cascadeExtraCap": 2,
+    "failCascadeMult": 1.5,
+    "stormCascadeMult": 1.2,
+    "stormSpawnBoost": 0.5,
+    "maxProtests": 4,
+    "discontent": {
+      "serviceWeights": {
+        "electricity": 0.3,
+        "water": 0.3,
+        "telecom": 0.12,
+        "access": 0.12
+      },
+      "waitingGroup": 0.6,
+      "shelterShortage": 0.4,
+      "decayPerSec": 1.2,
+      "calmFactor": 0.4,
+      "resolveRelief": 8,
+      "failSpike": 20,
+      "protestThreshold": 72,
+      "protestCooldownMs": 35000,
+      "stressThreshold": 60,
+      "securityChancePerMin": 0.8
+    },
+    "stability": {
+      "start": 100,
+      "comfort": 20,
+      "drainFactor": 0.05,
+      "hotThreshold": 80,
+      "hotDrainPerSec": 0.12,
+      "recoverPerSec": 0.3,
+      "gameOverGraceMs": 3000
+    },
+    "river": {
+      "start": 8,
+      "stormBonusPerMin": 14,
+      "recedePerMin": 8,
+      "recedeAfterStormMs": 20000,
+      "floodHysteresis": 6
+    },
+    "storm": {
+      "durationMs": [
+        15000,
+        25000
+      ]
+    },
+    "evacuation": {
+      "groupSize": [
+        40,
+        90
+      ],
+      "groupDeadlineMs": 55000,
+      "returnHomeDelayMs": 15000,
+      "groupFailStability": 7,
+      "groupFailDiscontent": 25
+    },
+    "shelter": {
+      "suppliesDrainPerSec": 0.9,
+      "aidThreshold": 35
+    },
+    "communique": {
+      "start": 1,
+      "max": 3,
+      "relief": 20,
+      "reboundFraction": 0.5,
+      "durationMs": 25000
+    },
+    "interruptions": {
+      "minGapMs": 10000,
+      "queueMax": 3,
+      "pendingMax": 3,
+      "pendingDeadlineMs": 15000
+    },
+    "scoring": {
+      "resolve": 100,
+      "severityBonus": 25,
+      "preventedCascade": 40,
+      "evacuated": 150,
+      "serviceIntervalMs": 10000,
+      "servicePerHealthySector": 1
+    },
+    "ui": {
+      "maxMarkersPerSector": 3,
+      "maxTomatoes": 4,
+      "tomatoLifeMs": 9000
+    }
+  }
+}

@@ -1,0 +1,51 @@
+/* Effects + animations */
+.effects-layer { position: fixed; inset: 0; z-index: var(--z-effects); pointer-events: none; overflow: hidden; }
+.tomato {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  pointer-events: auto;
+  transform: rotate(var(--r, 0deg));
+  animation: splat 0.25s ease-out;
+  opacity: 0.92;
+  touch-action: manipulation;
+}
+.tomato .glyph { font-size: 64px; }
+.tomato.is-cleared { opacity: 0; transform: rotate(var(--r, 0deg)) scale(0.6); transition: all 0.2s; pointer-events: none; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18%;
+  z-index: var(--z-effects);
+  transform: translate(-50%, 20px);
+  max-width: min(92vw, 420px);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--c-ink);
+  color: var(--c-paper-2);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast .tone-bad { color: #ffd2c6; }
+.toast .tone-good { color: #c9f0c4; }
+
+.app.is-blocked .board { filter: saturate(0.75); }
+
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@keyframes work { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes bob { from { translate: 0 -4px; } to { translate: 0 4px; } }
+@keyframes floatUp { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -90px; } }
+@keyframes splat { from { transform: rotate(var(--r, 0deg)) scale(0.2); } to { transform: rotate(var(--r, 0deg)) scale(1); } }
+@keyframes modalIn { from { transform: translateY(30px); opacity: 0; } }
+@keyframes rain { to { background-position: -60px 200px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "locale": "es-PY",
+  "scoreThresholdsProvisional": true,
+  "ranks": [
+    {
+      "id": "presidente_i",
+      "minScore": 0,
+      "title": "Presidente'i",
+      "messages": [
+        "E'a, ni el chipero te hizo caso.",
+        "El tutorial solicita una reunión urgente.",
+        "Nde, recién empezamos."
+      ]
+    },
+    {
+      "id": "nde_tavy",
+      "minScore": 300,
+      "title": "Nde tavy",
+      "messages": [
+        "Te duró más el tereré que la gestión.",
+        "La motosierra pide vacaciones.",
+        "Hendy, che ra'a."
+      ]
+    },
+    {
+      "id": "reunion",
+      "minScore": 700,
+      "title": "Presidente de reunión",
+      "messages": [
+        "Solucionaste poco, pero articulaste muchísimo.",
+        "Se conformó una mesa para buscar otra mesa.",
+        "Tu expediente tiene expediente."
+      ]
+    },
+    {
+      "id": "aguante",
+      "minScore": 1200,
+      "title": "Mediocre pero con aguante",
+      "messages": [
+        "Al menos no pediste otro feriado.",
+        "El tomate ya es parte del uniforme.",
+        "Iporã, por lo menos atendiste el teléfono."
+      ]
+    },
+    {
+      "id": "hendy",
+      "minScore": 1800,
+      "title": "Hendy pero oiko",
+      "messages": [
+        "Con dos móviles y una motosierra hiciste lo que pudiste.",
+        "La vaca llegó a destino antes que el expediente.",
+        "Oiko gua'u. Falta poquito."
+      ]
+    },
+    {
+      "id": "guapo",
+      "minScore": 2500,
+      "title": "Presidente guapo",
+      "messages": [
+        "Hasta la ANDE te devolvió una llamada.",
+        "El chipero te fía una chipa.",
+        "¡Jaha! Todavía queda tereré."
+      ]
+    },
+    {
+      "id": "purete",
+      "minScore": 3500,
+      "title": "Purete",
+      "messages": [
+        "¡Nde bárbaro! La gente ya guardó sus tomates.",
+        "El Pombero te mandó un pulgar arriba.",
+        "Una reunión terminó a horario. Milagro."
+      ]
+    },
+    {
+      "id": "mburuvicha",
+      "minScore": 4800,
+      "title": "Mburuvicha nivel pro",
+      "messages": [
+        "Hasta el Pombero recuperó la electricidad.",
+        "La ambulancia esquivó todos los baches.",
+        "¡Purete, che ra'a! Hasta sobra una cuadrilla."
+      ]
+    },
+    {
+      "id": "karai_guasu",
+      "minScore": 6500,
+      "title": "Karai Guasu",
+      "messages": [
+        "ESSAP consiguió un generador. Increíble.",
+        "El río pidió permiso antes de subir.",
+        "El expediente llegó sin pasar por otra oficina."
+      ]
+    },
+    {
+      "id": "nandejara",
+      "minScore": 8500,
+      "title": "Ñandejára Simulator",
+      "messages": [
+        "Ni el próximo temporal se anima a venir.",
+        "El Pombero te pide consejos de gestión.",
+        "Paraguay dejó de estar en modo beta. Por cinco segundos."
+      ]
+    }
+  ],
+  "ui": {
+    "title": "¡OPÁMA!",
+    "saveScore": "Guardar mi récord",
+    "downloadImage": "Descargar mi resultado",
+    "share": "Compartir",
+    "playAgain": "Otro round, che ra'a",
+    "nameLabel": "Nombre o apodo",
+    "emailLabel": "Correo electrónico (opcional)",
+    "privacyNotice": "Tu correo nunca aparece en el ranking ni en la imagen compartida.",
+    "fictionNotice": "Juego de ficción satírica, no oficial. La calificación corresponde al jugador."
+  },
+  "shareCard": {
+    "width": 1080,
+    "height": 1350,
+    "headline": "Presidencia del Paraguay Simulator",
+    "subtitle": "Dificultad: Paraguay",
+    "challenge": "¿Podés superar mi récord, che ra'a?"
+  }
+}

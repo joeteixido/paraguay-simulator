@@ -1,0 +1,318 @@
+import { test, assert, eq } from './harness.js';
+import { loadContent, validateContent } from '../src/engine/content.js';
+import { newGame, step, runFor, snapshot } from '../src/engine/sim.js';
+import { runCommand, canOperate, OPERATIONAL_COMMANDS } from '../src/engine/commands.js';
+import { spawnIncident } from '../src/engine/incidents.js';
+import { rankFor, summarize } from '../src/engine/scoring.js';
+import { playSession, botAct } from './bot.js';
+
+const content = await loadContent();
+const TICK = content.difficulty.tuning.tickMs;
+
+// A clean, quiet game: no random spawns/storms/interruptions unless a test adds them.
+function quietGame(seed = 7) {
+  const s = newGame(content, { seed });
+  s.incidents = [];
+  s.nextSpawnAt = Infinity;
+  s.storm.nextStormAt = Infinity;
+  for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
+  return s;
+}
+const ticks = (s, ms) => { for (let t = 0; t < ms; t += TICK) step(s, content, TICK); };
+const avail = (s, type) => s.units.filter((u) => u.type === type && u.state === 'available').length;
+
+function resolveWith(s, templateId, sectorId, types) {
+  const inc = spawnIncident(s, content, templateId, sectorId, { ignoreCap: true });
+  assert(inc, `spawn ${templateId}`);
+  for (const t of types) {
+    const r = runCommand(s, content, { type: 'dispatch', unitType: t, incidentId: inc.id });
+    assert(r.ok, `dispatch ${t} to ${templateId}: ${r.reason}`);
+  }
+  const before = s.score;
+  ticks(s, 40000);
+  assert(!s.incidents.some((i) => i.id === inc.id), `${templateId} should be resolved`);
+  assert(s.score > before, 'score increases');
+  return inc;
+}
+
+test('content: JSON validates (ids, required units, assets, ranks)', () => {
+  const errors = validateContent(content);
+  assert(errors.length === 0, errors.join('; '));
+});
+
+test('content: asset manifest paths resolve over HTTP', async () => {
+  const paths = content.assets.assets.filter((a) => a.path).map((a) => a.path);
+  for (const p of paths) {
+    const r = await fetch(new URL(`../${p}`, location.href));
+    assert(r.ok, `missing asset ${p}`);
+  }
+  return `${paths.length} file assets checked; others use placeholder glyphs`;
+});
+
+test('grid: 30 playable cells on 7x6, flood zones only on lowland cells, shelters dry', () => {
+  const s = newGame(content, { seed: 1 });
+  eq(s.sectorOrder.length, 30, 'playable cells');
+  for (const z of content.sectors.floodZones) for (const id of z.sectors) assert(s.sectors[id].tags.includes('lowland'), `${id} lowland`);
+  for (const sh of content.sectors.shelters) assert(!s.sectors[sh.sectorId].zoneId, `${sh.id} not in flood zone`);
+});
+
+test('determinism: same seed + same commands => identical state; other seed differs', () => {
+  const play = (seed) => { const s = newGame(content, { seed }); playSession(s, content, { maxMs: 150000 }); return snapshot(s); };
+  const a = play(12345);
+  const b = play(12345);
+  const c = play(999);
+  eq(a.length, b.length, 'snapshot length');
+  assert(a === b, 'same seed must reproduce exactly');
+  assert(a !== c, 'different seed should differ');
+});
+
+test('restart: a new game with the same seed starts from an identical clean state', () => {
+  const s1 = newGame(content, { seed: 42 });
+  const fresh = snapshot(s1);
+  playSession(s1, content, { maxMs: 60000 });
+  const s2 = newGame(content, { seed: 42 });
+  eq(snapshot(s2), fresh, 'restart snapshot');
+  eq(s2.score, 0);
+  assert(s2.units.every((u) => u.state === 'available'), 'all units available after restart');
+});
+
+test('resolution: tree (muni), outage (ande), fire (bomberos), accident (ambulancia), water (essap)', () => {
+  const s = quietGame();
+  resolveWith(s, 'fallen_tree', 'centro', ['muni']);
+  resolveWith(s, 'outage', 'luque', ['ande']);
+  resolveWith(s, 'fire', 'san_lorenzo', ['fire']);
+  resolveWith(s, 'accident', 'fdm', ['medical']);
+  resolveWith(s, 'water_outage', 'lambare', ['essap']);
+  eq(s.stats.resolved, 5, 'resolved count');
+  ticks(s, 30000);
+  assert(s.units.every((u) => u.state === 'available'), 'every unit returned to base');
+});
+
+test('multi-unit: live cable needs ANDE + Bomberos; partial assignment does not progress; recall releases', () => {
+  const s = quietGame();
+  const inc = spawnIncident(s, content, 'live_cable', 'mercado4', { ignoreCap: true });
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'ande', incidentId: inc.id }).ok);
+  ticks(s, 15000);
+  eq(inc.workDoneMs, 0, 'no work with only one of two units');
+  const r = runCommand(s, content, { type: 'recall', incidentId: inc.id });
+  assert(r.ok, 'recall ok');
+  ticks(s, 15000);
+  eq(avail(s, 'ande'), 4, 'ANDE back');
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'ande', incidentId: inc.id }).ok);
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'fire', incidentId: inc.id }).ok);
+  ticks(s, 30000);
+  assert(!s.incidents.includes(inc) && s.stats.resolved === 1, 'resolved with both units');
+});
+
+test('no double dispatch: filled slot rejects, exhausted fleet rejects, units never in two places', () => {
+  const s = quietGame();
+  const a = spawnIncident(s, content, 'fire', 'centro', { ignoreCap: true });
+  const b = spawnIncident(s, content, 'fire', 'recoleta', { ignoreCap: true });
+  const c = spawnIncident(s, content, 'fire', 'luque', { ignoreCap: true });
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'fire', incidentId: a.id }).ok);
+  eq(runCommand(s, content, { type: 'dispatch', unitType: 'fire', incidentId: a.id }).reason, 'not_needed', 'same slot twice');
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'fire', incidentId: b.id }).ok);
+  eq(runCommand(s, content, { type: 'dispatch', unitType: 'fire', incidentId: c.id }).reason, 'no_units', 'fleet exhausted');
+  const ids = [a, b, c].flatMap((i) => i.slots.map((x) => x.unitId)).filter(Boolean);
+  eq(new Set(ids).size, ids.length, 'unique unit ids across slots');
+});
+
+test('invalid drop: wrong resource / empty sector / masked cell consume nothing', () => {
+  const s = quietGame();
+  const inc = spawnIncident(s, content, 'fallen_tree', 'centro', { ignoreCap: true });
+  const before = s.units.map((u) => u.state).join();
+  eq(runCommand(s, content, { type: 'dispatch', unitType: 'essap', incidentId: inc.id }).reason, 'not_needed');
+  eq(runCommand(s, content, { type: 'dispatchToSector', unitType: 'ande', sectorId: 'nemby' }).reason, 'nothing_here');
+  eq(runCommand(s, content, { type: 'dispatchToSector', unitType: 'ande', sectorId: 'nope' }).reason, 'invalid_target');
+  eq(runCommand(s, content, { type: 'dispatch', unitType: 'tanks', incidentId: inc.id }).reason, 'unknown_type');
+  eq(s.units.map((u) => u.state).join(), before, 'unit states unchanged');
+});
+
+test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejected, controls restored', () => {
+  const s = quietGame();
+  s.debug = true;
+  s.storm.nextStormAt = 0; // storm burst during the modal
+  s.nextSpawnAt = 0; // spawns during the modal
+  const tree = spawnIncident(s, content, 'fallen_tree', 'centro', { ignoreCap: true });
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'muni', incidentId: tree.id }).ok);
+  const unit = s.units.find((u) => u.state === 'en_route');
+  const remainingBefore = unit.remainingMs;
+  const g = { id: 999, sectorId: 'banado_sur', zoneId: 'zone_banado_sur', size: 10, status: 'waiting', waitMs: 0, deadlineMs: 1e9, x: 300, y: 600, shelterId: null, unitId: null, returnAt: null };
+  s.evacuationGroups.push(g);
+  s.interruptions.pending.push({ uid: 777, defId: 'communique', line: 'x', expiresAt: 1e9 });
+  s.communiques = 2;
+  // A long meeting: lock 6s, no choices.
+  const def = content.idx.interruptions.minister_meeting;
+  assert(runCommand(s, content, { type: 'debugInterrupt', defId: 'sole_flood' }).ok);
+  assert(s.activeInterruption, 'modal active');
+  const t0 = s.elapsedMs;
+  const river0 = s.riverLevel;
+  const incidents0 = s.nextIds.incident;
+  const cmds = {
+    dispatch: { unitType: 'ande', incidentId: tree.id },
+    dispatchToSector: { unitType: 'muni', sectorId: 'centro' },
+    recall: { incidentId: tree.id },
+    evacuate: { groupId: 999, shelterId: 'shelter_fdm' },
+    evacuateToSector: { groupId: 999, sectorId: 'fdm' },
+    communique: { sectorId: 'centro' },
+    openPending: { uid: 777 },
+  };
+  eq(Object.keys(cmds).sort().join(), [...OPERATIONAL_COMMANDS].sort().join(), 'all operational commands covered');
+  for (let i = 0; i < 10; i++) {
+    step(s, content, TICK);
+    for (const [type, args] of Object.entries(cmds)) eq(runCommand(s, content, { type, ...args }).reason, 'blocked', `${type} blocked`);
+  }
+  assert(!canOperate(s));
+  eq(s.communiques, 2, 'no communiqué consumed');
+  eq(g.status, 'waiting', 'group untouched');
+  eq(s.interruptions.pending.length, 1, 'pending untouched');
+  assert(s.elapsedMs - t0 === 10 * TICK, 'elapsed time advances during modal');
+  assert(unit.remainingMs < remainingBefore, 'en-route unit keeps moving during modal');
+  assert(s.storm.active && s.riverLevel > river0, 'storm + river keep rising during modal');
+  assert(s.nextIds.incident > incidents0, 'new incidents spawn during modal');
+  // Resolve modal → controls restored.
+  ticks(s, 1500);
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'defer' }).ok, 'modal choice allowed');
+  assert(canOperate(s), 'controls restored');
+  assert(runCommand(s, content, { type: 'communique', sectorId: 'centro' }).ok, 'operational command works again');
+  void def;
+});
+
+test('interruption: modal auto-resolves within bounded time; only one blocking at a time; meeting lock', () => {
+  const s = quietGame();
+  s.debug = true;
+  runCommand(s, content, { type: 'debugInterrupt', defId: 'minister_meeting' });
+  runCommand(s, content, { type: 'debugInterrupt', defId: 'health_call' });
+  eq(s.activeInterruption.defId, 'minister_meeting');
+  eq(s.interruptions.queue.length, 1, 'second one queued');
+  eq(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'x' }).reason, 'not_ready', 'meeting locked');
+  ticks(s, 6100);
+  assert(!s.activeInterruption || s.activeInterruption.defId !== 'minister_meeting', 'meeting ended by itself');
+  eq(s.stats.meetings, 1);
+  ticks(s, 30000);
+  assert(!s.activeInterruption && s.interruptions.queue.length === 0, 'queue drained, no endless chain');
+});
+
+test('game over supersedes an open modal', () => {
+  const s = quietGame();
+  s.debug = true;
+  runCommand(s, content, { type: 'debugInterrupt', defId: 'minister_meeting' });
+  s.stability = 0;
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
+  ticks(s, 4000);
+  eq(s.status, 'over');
+  eq(s.activeInterruption, null, 'modal cleared');
+});
+
+test('flood: only eligible cells flood; invalid shelter rejected; evacuation scores; SEN returns', () => {
+  const s = quietGame();
+  s.riverLevel = 30; // above Bañado Sur threshold (28) only
+  ticks(s, 200);
+  const flooded = s.sectorOrder.filter((id) => s.sectors[id].flooded);
+  eq(flooded.join(), 'banado_sur', 'only the lowest zone floods');
+  const g = s.evacuationGroups.find((x) => x.status === 'waiting');
+  assert(g, 'group spawned');
+  eq(runCommand(s, content, { type: 'evacuateToSector', groupId: g.id, sectorId: 'centro' }).reason, 'invalid_shelter');
+  const fdm = s.shelters.find((x) => x.id === 'shelter_fdm');
+  fdm.occupancy = fdm.capacity;
+  eq(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_fdm' }).reason, 'shelter_full');
+  fdm.occupancy = 0;
+  eq(avail(s, 'sen'), 2, 'no SEN consumed by invalid drops');
+  const before = s.score;
+  assert(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_recoleta' }).ok);
+  ticks(s, 40000);
+  eq(g.status, 'sheltered');
+  assert(s.score >= before + 150, 'evacuation points');
+  eq(avail(s, 'sen'), 2, 'SEN returned');
+  s.riverLevel = 10;
+  s.storm.recedeUntil = 0;
+  ticks(s, 20000);
+  assert(!s.sectors.banado_sur.flooded, 'water recedes below threshold - hysteresis');
+});
+
+test('communiqué lowers discontent but never repairs services', () => {
+  const s = quietGame();
+  spawnIncident(s, content, 'outage', 'luque', { ignoreCap: true });
+  ticks(s, 30000);
+  const d0 = s.sectors.luque.discontent;
+  assert(d0 > 5, 'discontent rose');
+  assert(runCommand(s, content, { type: 'communique', sectorId: 'luque' }).ok);
+  assert(s.sectors.luque.discontent < d0, 'discontent lowered');
+  ticks(s, 200);
+  assert(!s.sectors.luque.services.electricity, 'electricity still down');
+  eq(runCommand(s, content, { type: 'communique', sectorId: 'luque' }).reason, 'no_communique', 'consumable');
+});
+
+test('cascades are bounded with an idle player (cap, dedupe, depth)', () => {
+  const maxDepth = content.difficulty.tuning.maxCascadeDepth;
+  let peak = 0;
+  for (const seed of [1, 2, 3]) {
+    const s = newGame(content, { seed });
+    playSession(s, content, {
+      idle: true, maxMs: 400000,
+      onTick: (st) => {
+        const open = st.incidents.filter((i) => i.status === 'open');
+        peak = Math.max(peak, open.length);
+        for (const i of open) assert(i.depth <= maxDepth, 'cascade depth bounded');
+        const keys = open.map((i) => `${i.sectorId}:${i.templateId}`);
+        assert(new Set(keys).size === keys.length, 'no duplicate type per sector');
+      },
+    });
+  }
+  const maxActive = Math.max(...content.difficulty.stages.map((x) => x.maxActive));
+  assert(peak <= maxActive + 30 + 10, `open incidents bounded (peak ${peak})`);
+  return `peak simultaneous open incidents (incl. floods/protests/shelters): ${peak}`;
+});
+
+test('soft-lock check: bot sessions end, invariants hold every tick, units never stuck', () => {
+  const rows = [];
+  for (const seed of [11, 22, 33, 44, 55]) {
+    const s = newGame(content, { seed });
+    playSession(s, content, {
+      maxMs: 900000,
+      onTick: (st) => {
+        const seen = new Set();
+        for (const inc of st.incidents) for (const sl of inc.slots) if (sl.unitId) { assert(!seen.has(sl.unitId), 'unit double-booked'); seen.add(sl.unitId); }
+        for (const u of st.units) {
+          if (u.state === 'available') assert(!u.target, 'available unit has no target');
+          assert(u.remainingMs >= 0 && Number.isFinite(u.x), 'unit state sane');
+        }
+        for (const sh of st.shelters) assert(sh.occupancy + sh.reserved <= sh.capacity && sh.reserved >= 0, 'shelter capacity respected');
+      },
+    });
+    assert(s.status === 'over', `seed ${seed} session ended`);
+    rows.push(`seed ${seed}: ${(s.elapsedMs / 1000).toFixed(0)}s score ${s.score} (${rankFor(content.results, s.score).title}) resolved ${s.stats.resolved} evac ${s.stats.evacuated} meetings ${s.stats.meetings} tomatoes ${s.stats.tomatoes}`);
+  }
+  return rows.join('\n      ');
+});
+
+test('balance: idle player loses clearly faster than an active one', () => {
+  const runs = { idle: [], slow: [], medium: [], quick: [] };
+  const cfg = { idle: { idle: true }, slow: { reactionMs: 3000 }, medium: { reactionMs: 1800 }, quick: { reactionMs: 1000 } };
+  for (const seed of [101, 202, 303, 404, 505, 606]) {
+    for (const [k, opts] of Object.entries(cfg)) {
+      const s = newGame(content, { seed });
+      playSession(s, content, opts);
+      runs[k].push({ t: s.elapsedMs / 1000, score: s.score });
+    }
+  }
+  const avg = (x, f) => x.reduce((p, q) => p + f(q), 0) / x.length;
+  assert(avg(runs.quick, (r) => r.t) > avg(runs.idle, (r) => r.t) * 1.5, 'active play must matter');
+  return Object.entries(runs).map(([k, r]) => `${k.padEnd(6)} avg ${avg(r, (x) => x.t).toFixed(0)}s (min ${Math.min(...r.map((x) => x.t)).toFixed(0)}, max ${Math.max(...r.map((x) => x.t)).toFixed(0)}) score avg ${avg(r, (x) => x.score).toFixed(0)} → ${rankFor(content.results, avg(r, (x) => x.score)).title}`).join('\n      ');
+});
+
+test('ranks: all ten tiers reachable and summary is consistent', () => {
+  const ids = new Set();
+  for (const r of content.results.ranks) {
+    ids.add(rankFor(content.results, r.minScore).id);
+    ids.add(rankFor(content.results, r.minScore + 1).id);
+  }
+  eq(ids.size, 10, 'ten tiers');
+  const s = quietGame();
+  s.score = 5000;
+  const sum = summarize(s, content);
+  eq(sum.rank.id, 'mburuvicha');
+  assert(sum.rank.messages.includes(sum.message));
+});
+
+void botAct;

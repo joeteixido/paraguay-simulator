@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tests in fixed viewport — running…</title>
+  <style>body { margin: 0; } iframe { border: 0; display: block; } #report { white-space: pre-wrap; font: 12px/1.4 monospace; }</style>
+</head>
+<body>
+  <!-- Runs the test suite inside an iframe of an exact viewport size (e.g. 360×640),
+       because headless Chrome windows cannot be narrower than ~500px. -->
+  <iframe id="frame"></iframe>
+  <pre id="report">Running…</pre>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const frame = document.getElementById('frame');
+    frame.width = q.get('w') || 360;
+    frame.height = q.get('h') || 640;
+    frame.src = `index.html?suite=${encodeURIComponent(q.get('suite') || 'ui')}`;
+    const poll = setInterval(() => {
+      const doc = frame.contentDocument;
+      if (doc?.body?.dataset.done === '1') {
+        clearInterval(poll);
+        document.getElementById('report').textContent = `[iframe ${frame.width}×${frame.height}] ` + doc.getElementById('report').textContent;
+        document.title = doc.title;
+      }
+    }, 50);
+  </script>
+</body>
+</html>

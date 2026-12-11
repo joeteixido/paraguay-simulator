@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>smoke</title>
+  <link rel="stylesheet" href="../src/styles/main.css">
+  <style>#report { position: fixed; left: 0; bottom: 0; z-index: 2000; background: #fff; font: 11px monospace; margin: 0; } .shot #report { display: none; }</style>
+</head>
+<body>
+  <div id="app"></div>
+  <pre id="report">running</pre>
+  <script type="module">
+    // Smoke test of the REAL app + clock loop (not manual stepping).
+    // Headless Chrome barely fires requestAnimationFrame under --virtual-time-budget,
+    // so this page (test-only) shims rAF with setTimeout. The game itself is untouched.
+    // Params: ms (wait before report), seed, bot=1 (autoplay), interrupt=<defId>&at=<ms>, shot=1, results=1
+    import { loadContent, validateContent } from '../src/engine/content.js';
+    import { createApp } from '../src/ui/app.js';
+    import { botAct } from './bot.js';
+    const q = new URLSearchParams(location.search);
+    if (q.get('shot') === '1') document.body.classList.add('shot');
+    window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+    window.cancelAnimationFrame = (id) => clearTimeout(id);
+    const errors = [];
+    window.addEventListener('error', (e) => errors.push(e.message));
+    window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+    const content = await loadContent();
+    const app = createApp(document.getElementById('app'), content, { seed: Number(q.get('seed') || 7), debug: q.get('debug') === '1' });
+    app.startGame();
+    if (q.get('bot') === '1') setInterval(() => { if (app.state.status === 'running') botAct(app.state, content, { skill: 0.6 }); }, 1500);
+    if (q.get('interrupt')) setTimeout(() => app.ctx.command({ type: 'debugInterrupt', defId: q.get('interrupt') }), Number(q.get('at') || 1000));
+    if (q.get('info')) setTimeout(() => app.ctx.openInfo(q.get('info')), Number(q.get('at') || 1000));
+    if (q.get('select')) setTimeout(() => app.input.select({ kind: 'resource', type: q.get('select') }), Number(q.get('at') || 1000));
+    if (q.get('results') === '1') setTimeout(() => { app.state.stability = 0; for (const id of app.state.sectorOrder) app.state.sectors[id].discontent = 100; }, 500);
+    setTimeout(() => {
+      const s = app.state;
+      document.getElementById('report').textContent = `elapsedMs=${s.elapsedMs} status=${s.status} score=${s.score} incidents=${s.incidents.length} modal=${s.activeInterruption?.defId ?? '-'} contentErrors=${validateContent(content).length} jsErrors=${errors.length} ${errors.join(' | ')}`;
+      document.body.dataset.done = '1';
+    }, Number(q.get('ms') || 3000));
+  </script>
+</body>
+</html>

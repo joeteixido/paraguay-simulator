@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "notes": "All dialogue is fictional satire. Officeholder names are NOT confirmed; generic role labels are used except 'Sole', which DEVELOPMENT_PLAN names explicitly and must be verified before release.",
+  "characters": [
+    { "id": "president", "name": "Vos", "role": "Presidencia (personaje ficticio: el jugador)", "initials": "VOS", "color": "#d64b2a", "asset": "portrait.president" },
+    { "id": "sole", "name": "Sole", "role": "Coordinación municipal · inundaciones (caricatura)", "initials": "S", "color": "#3f7fb5", "asset": "portrait.sole", "caricature": true, "nameConfirmed": false },
+    { "id": "ande_head", "name": "Presidencia de la ANDE", "role": "Reparaciones eléctricas", "initials": "AN", "color": "#d9a21b", "asset": "portrait.ande_head", "nameConfirmed": false },
+    { "id": "essap_head", "name": "Presidencia de ESSAP", "role": "Agua potable", "initials": "ES", "color": "#2f93b8", "asset": "portrait.essap_head", "nameConfirmed": false },
+    { "id": "police_chief", "name": "Comandancia de Policía", "role": "Seguridad y tránsito", "initials": "PO", "color": "#2f4b8a", "asset": "portrait.police_chief" },
+    { "id": "sen_head", "name": "Titular de la SEN", "role": "Albergues y evacuación", "initials": "SEN", "color": "#e07b2a", "asset": "portrait.sen_head" },
+    { "id": "health_minister", "name": "Ministerio de Salud", "role": "Ambulancias", "initials": "SA", "color": "#c8373b", "asset": "portrait.health_minister" },
+    { "id": "cabinet", "name": "Gabinete", "role": "Reunión de ministros", "initials": "GAB", "color": "#6b5b4b", "asset": "portrait.cabinet" },
+    { "id": "press", "name": "Prensa de Palacio", "role": "Comunicación", "initials": "PR", "color": "#8a5aa8", "asset": "portrait.press" },
+    { "id": "weather", "name": "Meteorología", "role": "Pronóstico (puede fallar)", "initials": "MET", "color": "#4f8fbf", "asset": "portrait.weather" },
+    { "id": "redes", "name": "Redes sociales", "role": "Rumores", "initials": "#", "color": "#555555", "asset": "portrait.redes" },
+    { "id": "pombero", "name": "Pombero", "role": "Folklore", "initials": "P", "color": "#3b2e22", "asset": "portrait.pombero", "folklore": true },
+    { "id": "jasy_jatere", "name": "Jasy Jatere", "role": "Folklore", "initials": "JJ", "color": "#c9a227", "asset": "portrait.jasy_jatere", "folklore": true },
+    { "id": "chipero", "name": "Chipero", "role": "Folklore urbano", "initials": "CH", "color": "#b5812c", "asset": "portrait.chipero" },
+    { "id": "radio", "name": "Radio", "role": "Central de emergencias", "initials": "RAD", "color": "#444444", "asset": "portrait.radio" }
+  ]
+}

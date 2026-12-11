@@ -1,0 +1,191 @@
+// Start screen, results screen, local best score and the 1080×1350 share card.
+import { esc, fmtTime } from './dom.js';
+import { load, save } from './storage.js';
+
+export function createScreens(el, content, ctx) {
+  const R = content.results;
+  const U = content.ui;
+  let current = null;
+
+  function hide() { el.hidden = true; el.innerHTML = ''; current = null; }
+
+  function showStart() {
+    current = 'start';
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="screen__card start">
+        <p class="start__kicker">${esc(U.subtitle)}</p>
+        <h1>${esc(U.title)}</h1>
+        <p class="start__tagline">${esc(U.tagline)}</p>
+        <ul class="start__how">${U.start.howTo.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+        <button type="button" class="btn btn--primary" data-play>${esc(U.start.play)}</button>
+        <p class="screen__fiction">${esc(U.fictionNotice)}</p>
+      </div>`;
+    el.querySelector('[data-play]').addEventListener('click', () => ctx.startGame());
+  }
+
+  function showResults(summary) {
+    current = 'results';
+    const best = Number(load('best', 0)) || 0;
+    const isBest = !summary.debug && summary.score > best;
+    if (isBest) save('best', summary.score);
+    const RU = U.results;
+    const stats = Object.entries(RU.stats).map(([k, label]) => `<div><dt>${esc(label)}</dt><dd>${summary.stats[k] ?? 0}</dd></div>`).join('');
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="screen__card results">
+        <h1>${esc(R.ui.title)}</h1>
+        <p class="results__rank">${esc(summary.rank.title)}</p>
+        <p class="results__msg">${esc(summary.message)}</p>
+        <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span></p>
+        <dl class="results__stats"><div><dt>${esc(RU.time)}</dt><dd>${fmtTime(summary.timeMs)}</dd></div>${stats}</dl>
+        <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
+        <label class="results__nick">${esc(R.ui.nameLabel)} <input type="text" maxlength="24" autocomplete="nickname" placeholder="${esc(RU.nicknamePlaceholder)}" data-nick></label>
+        <div class="results__actions">
+          <button type="button" class="btn" data-download>${esc(R.ui.downloadImage)}</button>
+          <button type="button" class="btn" data-share>${esc(R.ui.share)}</button>
+          <button type="button" class="btn btn--primary" data-again>${esc(R.ui.playAgain)}</button>
+        </div>
+        <p class="screen__fiction">${esc(R.ui.fictionNotice)}</p>
+      </div>`;
+    const nick = () => el.querySelector('[data-nick]').value.trim().slice(0, 24);
+    el.querySelector('[data-again]').addEventListener('click', () => ctx.startGame());
+    el.querySelector('[data-download]').addEventListener('click', async () => {
+      const blob = await makeShareCard(content, summary, { nickname: nick(), url: gameUrl(content) });
+      if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
+    });
+    el.querySelector('[data-share]').addEventListener('click', async () => {
+      const url = gameUrl(content);
+      const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
+      const blob = await makeShareCard(content, summary, { nickname: nick(), url });
+      try {
+        const file = blob ? new File([blob], `presidencia-py-${summary.score}.png`, { type: 'image/png' }) : null;
+        if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+        if (navigator.share) { await navigator.share({ text, url }); return; }
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        ctx.toast(RU.copied, 'good');
+      } catch {
+        if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
+      }
+    });
+  }
+
+  return { showStart, showResults, hide, get current() { return current; } };
+}
+
+export function gameUrl(content) {
+  return content.ui.gameUrl || `${location.origin}${location.pathname}`;
+}
+
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function wrap(g, text, x, y, maxW, lineH) {
+  const words = String(text).split(/\s+/);
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (g.measureText(test).width > maxW && line) {
+      g.fillText(line, x, y);
+      y += lineH;
+      line = w;
+    } else line = test;
+  }
+  if (line) g.fillText(line, x, y);
+  return y + lineH;
+}
+
+export function drawShareCard(canvas, content, summary, { nickname = '', url = '' } = {}) {
+  const S = content.results.shareCard;
+  const W = S.width;
+  const H = S.height;
+  canvas.width = W;
+  canvas.height = H;
+  const g = canvas.getContext('2d');
+  const font = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  g.fillStyle = '#f4e9d8';
+  g.fillRect(0, 0, W, H);
+  // Header band
+  g.fillStyle = '#d64b2a';
+  g.fillRect(0, 0, W, 230);
+  g.fillStyle = '#fff8ec';
+  g.textAlign = 'center';
+  g.font = font(800, 62);
+  g.fillText(S.headline, W / 2, 110);
+  g.font = font(600, 40);
+  g.fillText(S.subtitle, W / 2, 175);
+  // Decorative river stripe
+  g.strokeStyle = '#5f9ccc';
+  g.lineWidth = 26;
+  g.beginPath();
+  g.moveTo(-20, 330);
+  g.bezierCurveTo(300, 260, 700, 420, W + 20, 300);
+  g.stroke();
+  // Rank & message
+  g.fillStyle = '#2b2118';
+  g.font = font(800, 84);
+  let y = wrap(g, summary.rank.title, W / 2, 470, W - 140, 92);
+  g.font = font('italic 500', 44);
+  g.fillStyle = '#5b4a3a';
+  y = wrap(g, `«${summary.message}»`, W / 2, y + 10, W - 180, 56);
+  // Score
+  g.fillStyle = '#d64b2a';
+  g.font = font(900, 190);
+  g.fillText(summary.score.toLocaleString('es-PY'), W / 2, y + 190);
+  g.fillStyle = '#2b2118';
+  g.font = font(600, 40);
+  g.fillText(`${content.ui.results.score} · ${fmtTime(summary.timeMs)}`, W / 2, y + 250);
+  // Stats
+  const st = content.ui.results.stats;
+  const entries = Object.entries(st).slice(0, 6);
+  const top = y + 330;
+  g.font = font(500, 32);
+  entries.forEach(([k, label], i) => {
+    const cx = i % 2 === 0 ? W * 0.28 : W * 0.72;
+    const cy = top + Math.floor(i / 2) * 92;
+    g.fillStyle = '#fff8ec';
+    g.fillRect(cx - 230, cy - 52, 460, 78);
+    g.fillStyle = '#2b2118';
+    g.font = font(800, 38);
+    g.fillText(String(summary.stats[k] ?? 0), cx, cy - 8);
+    g.font = font(500, 24);
+    g.fillText(label, cx, cy + 18);
+  });
+  // Nickname
+  let fy = top + 3 * 92 + 30;
+  if (nickname) {
+    g.font = font(700, 40);
+    g.fillStyle = '#2b2118';
+    g.fillText(`— ${nickname.slice(0, 24)}`, W / 2, fy);
+    fy += 56;
+  }
+  // Footer
+  g.fillStyle = '#2b2118';
+  g.fillRect(0, H - 190, W, 190);
+  g.fillStyle = '#fff8ec';
+  g.font = font(700, 38);
+  g.fillText(S.challenge, W / 2, H - 125);
+  g.font = font(500, 28);
+  if (url) g.fillText(url.replace(/^https?:\/\//, '').slice(0, 60), W / 2, H - 80);
+  g.font = font(400, 22);
+  g.fillText(content.results.ui.fictionNotice, W / 2, H - 40);
+  return canvas;
+}
+
+export function makeShareCard(content, summary, opts) {
+  const canvas = drawShareCard(document.createElement('canvas'), content, summary, opts);
+  return new Promise((resolve) => {
+    try { canvas.toBlob((b) => resolve(b), 'image/png'); } catch { resolve(null); }
+  });
+}
