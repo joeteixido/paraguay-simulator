@@ -21,6 +21,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   const U = content.ui;
   root.classList.add('app');
   root.innerHTML = `
+    <div class="shell">
     <header class="hud" data-hud></header>
     <main class="stage">
       <section class="map-area">
@@ -31,7 +32,8 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
       <nav class="toolbar" data-toolbar aria-label="${U.toolbar.label}"></nav>
       <section class="tray" data-tray aria-label="${U.tray.title}"></section>
     </main>
-    <p class="fiction-notice">${U.fictionNotice}</p>
+    <footer class="footer"><p class="credit">${U.credit}</p><p class="fiction-notice">${U.fictionNotice}</p></footer>
+    </div>
     <div class="effects-layer" data-effects></div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>
     <div class="drag-ghost" data-ghost hidden></div>

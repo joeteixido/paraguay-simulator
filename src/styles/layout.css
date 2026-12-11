@@ -49,6 +49,25 @@ body {
   cursor: crosshair;
 }
 
+/* Centered container that holds HUD, game area and footer; overlays stay at the root. */
+.shell {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.shell > .stage { flex: 1; min-height: 0; }
+.footer { text-align: center; padding: 0 6px 3px; }
+.credit {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--c-paper-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
 .fiction-notice {
   font-size: 10px;
   color: var(--c-paper-2);

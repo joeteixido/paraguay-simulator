@@ -60,7 +60,18 @@ export function updateDiscontent(state, content, dt) {
   }
 }
 
-// A communiqué temporarily lowers discontent. It never repairs services.
+// "Inspeccionar en persona" (internal id: communique) recharges over time up to a maximum.
+export function updateInspections(state, content) {
+  const C = tuning(content).communique;
+  if (state.communiques >= C.max) { state.communiqueRechargeAt = state.elapsedMs + C.rechargeMs; return; }
+  if (state.elapsedMs >= state.communiqueRechargeAt) {
+    state.communiques++;
+    state.communiqueRechargeAt = state.elapsedMs + C.rechargeMs;
+    addLog(state, content, 'inspection_ready', {}, 'good');
+  }
+}
+
+// An in-person inspection temporarily lowers discontent. It never repairs services.
 export function useCommunique(state, content, sectorId) {
   const C = tuning(content).communique;
   if (state.communiques <= 0) return fail('no_communique');

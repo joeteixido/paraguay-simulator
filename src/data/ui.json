@@ -6,6 +6,7 @@
   "subtitle": "Dificultad: Paraguay",
   "tagline": "Te dejaron encargado un ratito nomás.",
   "fictionNotice": "Juego de ficción satírica, no oficial. Sin afiliación con ninguna institución. Diálogos y eventos inventados.",
+  "credit": "Hecho por Jose y Mario",
   "start": {
     "play": "Asumir el mando",
     "howTo": [
@@ -31,7 +32,7 @@
   "logTitle": "Radio",
   "logExpand": "Ver todo",
   "logCollapse": "Ver menos",
-  "tray": { "title": "Pendientes", "empty": "Sin pendientes", "queued": "En espera: {count}", "open": "Atender" },
+  "tray": { "title": "Pendientes", "empty": "Sin pendientes", "queued": "En espera: {count}", "open": "Atender", "typing": "está escribiendo…", "photo": "📷 Foto" },
   "info": {
     "close": "Cerrar",
     "discontent": "Malestar",
@@ -61,7 +62,7 @@
     "invalid_shelter": "Eso no es un albergue. Elegí un ⛺.",
     "shelter_flooded": "{shelter} está inundado.",
     "shelter_full": "{shelter} no tiene lugar suficiente.",
-    "no_communique": "No te quedan inspecciones. Firmá un comunicado para ganar otra.",
+    "no_communique": "No te quedan inspecciones. Se recarga una cada rato.",
     "nothing_to_recall": "No hay unidades para retirar.",
     "not_ready": "Todavía no podés decidir.",
     "no_interruption": "No hay ninguna interrupción activa.",
@@ -101,9 +102,10 @@
     "shelter_restocked": "{shelter} recibió insumos.",
     "shelter_capacity": "{shelter} habilitó más lugar (+{amount}).",
     "communique": "Fuiste en persona a {sector}. Foto, abrazo y «Oñesolucionáta, gua'u».",
-    "communique_gained": "Comunicado firmado: tenés una inspección nueva para usar.",
+    "communique_gained": "Tenés una inspección nueva para usar.",
+    "communique_signed": "Comunicado firmado. La situación mejora un 20%.",
+    "inspection_ready": "Agenda libre: podés volver a inspeccionar en persona.",
     "pending_new": "Pendiente: {title}.",
-    "pending_expired": "Se venció el pendiente: {title}.",
     "interruption": "{name}: «{line}»",
     "choice": "Decisión: {choice}.",
     "auto_choice": "Sin respuesta: {choice}.",

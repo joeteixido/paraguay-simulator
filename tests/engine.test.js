@@ -6,6 +6,7 @@ import { spawnIncident } from '../src/engine/incidents.js';
 import { rankFor, summarize } from '../src/engine/scoring.js';
 import { playSession, botAct } from './bot.js';
 import { createClock } from '../src/engine/clock.js';
+import { fireInterruption } from '../src/engine/interruptions.js';
 
 const content = await loadContent();
 const TICK = content.difficulty.tuning.tickMs;
@@ -17,6 +18,7 @@ function quietGame(seed = 7) {
   s.nextSpawnAt = Infinity;
   s.storm.nextStormAt = Infinity;
   Object.assign(s.storm, { active: false, intensity: 0, recedeUntil: 0 });
+  s.communiqueRechargeAt = Infinity;
   for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
   return s;
 }
@@ -144,7 +146,7 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
   s.interruptions.pending.push({ uid: 777, defId: 'communique', line: 'x', expiresAt: 1e9 });
   s.communiques = 2;
   // A long meeting: lock 6s, no choices.
-  const def = content.idx.interruptions.minister_meeting;
+  const def = content.idx.interruptions.council_session;
   assert(runCommand(s, content, { type: 'debugInterrupt', defId: 'sole_flood' }).ok);
   assert(s.activeInterruption, 'modal active');
   const t0 = s.elapsedMs;
@@ -183,13 +185,13 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
 test('interruption: modal auto-resolves within bounded time; only one blocking at a time; meeting lock', () => {
   const s = quietGame();
   s.debug = true;
-  runCommand(s, content, { type: 'debugInterrupt', defId: 'minister_meeting' });
+  runCommand(s, content, { type: 'debugInterrupt', defId: 'council_session' });
   runCommand(s, content, { type: 'debugInterrupt', defId: 'health_call' });
-  eq(s.activeInterruption.defId, 'minister_meeting');
+  eq(s.activeInterruption.defId, 'council_session');
   eq(s.interruptions.queue.length, 1, 'second one queued');
   eq(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'x' }).reason, 'not_ready', 'meeting locked');
   ticks(s, 6100);
-  assert(!s.activeInterruption || s.activeInterruption.defId !== 'minister_meeting', 'meeting ended by itself');
+  assert(!s.activeInterruption || s.activeInterruption.defId !== 'council_session', 'meeting ended by itself');
   eq(s.stats.meetings, 1);
   ticks(s, 30000);
   assert(!s.activeInterruption && s.interruptions.queue.length === 0, 'queue drained, no endless chain');
@@ -198,7 +200,7 @@ test('interruption: modal auto-resolves within bounded time; only one blocking a
 test('game over supersedes an open modal', () => {
   const s = quietGame();
   s.debug = true;
-  runCommand(s, content, { type: 'debugInterrupt', defId: 'minister_meeting' });
+  runCommand(s, content, { type: 'debugInterrupt', defId: 'council_session' });
   s.stability = 0;
   for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
   ticks(s, 4000);
@@ -398,4 +400,84 @@ test('rumor: "Ignorar" closes immediately and lowers stability by 10', () => {
   eq(s.activeInterruption, null, 'closed at once');
   eq(s.stability, 70);
   eq(canOperate(s), true);
+});
+
+function pushPending(s, defId, extra = {}) {
+  const def = content.idx.interruptions[defId];
+  const l = def.lines[0];
+  const entry = { uid: 900 + s.interruptions.pending.length, defId, line: typeof l === 'string' ? l : l.text, image: typeof l === 'string' ? null : l.image, receivedAt: s.elapsedMs, ...extra };
+  s.interruptions.pending.push(entry);
+  return entry;
+}
+
+test('pending: messages show as "typing" first, then stay until opened (never expire)', () => {
+  const s = quietGame();
+  const T = content.difficulty.tuning.interruptions;
+  assert(fireInterruption(s, content, content.idx.interruptions.rumor), 'fired');
+  eq(s.interruptions.incoming.length, 1, 'typing first');
+  eq(s.interruptions.pending.length, 0);
+  ticks(s, T.pendingArrivalMs + 100);
+  eq(s.interruptions.incoming.length, 0);
+  eq(s.interruptions.pending.length, 1, 'arrived');
+  ticks(s, 180000);
+  eq(s.interruptions.pending.length, 1, 'still there after 3 minutes');
+  assert(runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid }).ok, 'opens');
+});
+
+test('communiqué: signing takes 2 s and adds 20 stability; not signing closes at once with no effect', () => {
+  const s = quietGame();
+  pushPending(s, 'communique');
+  runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid });
+  s.stability = 50;
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'sign' }).ok);
+  ticks(s, 1900);
+  assert(s.activeInterruption, 'still signing at 1.9 s');
+  eq(canOperate(s), false);
+  const before = s.stability;
+  ticks(s, 200);
+  eq(s.activeInterruption, null, 'closed after 2 s');
+  const jump = s.stability - before;
+  assert(jump >= 19.5 && jump <= 20.5, `stability jump ${jump}`);
+
+  const s2 = quietGame();
+  pushPending(s2, 'communique');
+  runCommand(s2, content, { type: 'openPending', uid: s2.interruptions.pending[0].uid });
+  s2.stability = 50;
+  const snap = JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques });
+  assert(runCommand(s2, content, { type: 'chooseInterruption', choiceId: 'archive' }).ok);
+  eq(s2.activeInterruption, null, 'closed at once');
+  eq(s2.stability, 50);
+  eq(JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques }), snap, 'nothing changed');
+});
+
+test('inspections recharge one at a time up to the maximum', () => {
+  const s = newGame(content, { seed: 5 });
+  const C = content.difficulty.tuning.communique;
+  s.communiques = 0;
+  s.communiqueRechargeAt = s.elapsedMs + C.rechargeMs;
+  s.storm.active = false; s.nextSpawnAt = Infinity; s.storm.nextStormAt = Infinity;
+  for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
+  ticks(s, C.rechargeMs - 200);
+  eq(s.communiques, 0);
+  ticks(s, 400);
+  eq(s.communiques, 1, 'one recharged');
+  ticks(s, C.rechargeMs * (C.max + 2));
+  eq(s.communiques, C.max, 'capped at max');
+});
+
+test('council: the meeting comes from the 12 municipal councilors', () => {
+  const def = content.idx.interruptions.council_session;
+  assert(def, 'council_session exists');
+  eq(def.characterId, 'councilors');
+  assert(/12/.test(content.idx.characters.councilors.role) && /12/.test(def.title));
+  assert(!content.idx.characters.cabinet, 'no national cabinet character');
+});
+
+test('messages: some lines carry an image that reaches the open dialog', () => {
+  const s = quietGame();
+  const withImage = content.interruptions.interruptions.filter((d) => (d.lines || []).some((l) => typeof l !== 'string'));
+  assert(withImage.length >= 2, 'at least two message types with images');
+  pushPending(s, 'chipa_meme');
+  runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid });
+  eq(s.activeInterruption.image, 'meme.chipa');
 });

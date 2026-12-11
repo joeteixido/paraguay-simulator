@@ -1,6 +1,6 @@
 // Blocking interruption modal. Root-level overlay; the backdrop is translucent
 // so the player can watch the city keep running underneath.
-import { esc, portraitHTML } from './dom.js';
+import { esc, fmtTime, portraitHTML, messageImageHTML } from './dom.js';
 
 export function createModal(el, content, ctx) {
   const t = content.ui.modal;
@@ -13,16 +13,23 @@ export function createModal(el, content, ctx) {
     const def = content.idx.interruptions[a.defId];
     const ch = content.idx.characters[def.characterId];
     const choices = (def.choices || []).map((c) => `<button type="button" class="modal__choice" data-choice="${esc(c.id)}" disabled>${esc(c.label)}</button>`).join('');
+    // Chat-style conversation (own look; no messaging-app names or logos).
     el.innerHTML = `
       <div class="modal__backdrop"></div>
-      <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
-        <header class="modal__head">${portraitHTML(content, def.characterId)}
-          <div><h2 id="modal-title">${esc(def.title)}</h2><p class="modal__who">${esc(ch.name)} · <small>${esc(ch.role)}</small></p></div>
+      <section class="modal modal--chat" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal__head chat__head">${portraitHTML(content, def.characterId)}
+          <div><p class="modal__who chat__from">${esc(ch.name)} · <small>${esc(ch.role)}</small></p><h2 id="modal-title">${esc(def.title)}</h2></div>
         </header>
-        <blockquote class="modal__line">«${esc(a.line)}»</blockquote>
+        <div class="chat__body">
+          <div class="msg msg--in">
+            ${messageImageHTML(content, a.image)}
+            <p class="modal__line msg__text">${esc(a.line)}</p>
+            <time class="msg__time">${esc(fmtTime(a.startedAt))}</time>
+          </div>
+        </div>
         <div class="modal__timer"><i data-bar></i></div>
         <p class="modal__running">⏱ ${esc(t.simRunning)} <span data-left></span></p>
-        <div class="modal__choices">${choices}</div>
+        <div class="modal__choices chat__replies">${choices}</div>
       </section>`;
   }
   return {

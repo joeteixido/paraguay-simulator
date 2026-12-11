@@ -23,6 +23,7 @@ function quiet() {
   s.nextSpawnAt = Infinity;
   s.storm.nextStormAt = Infinity;
   Object.assign(s.storm, { active: false, intensity: 0, recedeUntil: 0 });
+  s.communiqueRechargeAt = Infinity;
   for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
   app.render();
   return s;
@@ -128,7 +129,7 @@ test('ui: blocking interruption cancels an in-progress drag and selection; drop 
   pe('pointerdown', btn('resource:ande'), a.x, a.y, id);
   pe('pointermove', btn('resource:ande'), a.x + 30, a.y - 30, id);
   assert(app.input.dragging, 'drag active');
-  app.ctx.command({ type: 'debugInterrupt', defId: 'minister_meeting' });
+  app.ctx.command({ type: 'debugInterrupt', defId: 'council_session' });
   app.render(); // processes interruption_start
   assert(!app.input.dragging, 'drag cancelled');
   eq(app.input.selection, null, 'selection cleared');
@@ -298,5 +299,34 @@ test('ui: interruption modal has no "diálogo ficticio" line', () => {
   assert(!/ficticio/i.test(modal.textContent.replace(/Rumor en redes \(ficticio\)/, '')), 'no fiction line');
   assert(!modal.querySelector('.modal__fiction'));
   app.ctx.command({ type: 'chooseInterruption', choiceId: 'ignore' });
+  app.render();
+});
+
+test('ui: tray shows chat cards with sender avatar, "typing" countdown, footer credit', () => {
+  const s = quiet();
+  s.interruptions.incoming.push({ uid: 701, defId: 'chipa_meme', line: 'x', image: 'meme.chipa', arriveAt: s.elapsedMs + 3000 });
+  s.interruptions.pending.push({ uid: 702, defId: 'rumor', line: 'Dicen que…', image: null, receivedAt: 0 });
+  app.render();
+  const typing = fixture.querySelector('[data-uid="701"]');
+  const card = fixture.querySelector('[data-uid="702"]');
+  assert(typing?.classList.contains('is-typing'), 'typing card');
+  assert(/escribiendo/.test(typing.textContent), 'typing text');
+  typing.click();
+  eq(s.activeInterruption, null, 'typing card cannot be opened');
+  assert(card.querySelector('.portrait'), 'sender avatar');
+  assert(card.textContent.includes(content.idx.characters.redes.name), 'sender name');
+  assert(fixture.querySelector('.credit')?.textContent === 'Hecho por Jose y Mario', 'credit');
+  s.interruptions.incoming = []; s.interruptions.pending = [];
+  app.render();
+});
+
+test('ui: chat dialog shows the message image', () => {
+  const s = quiet();
+  s.interruptions.pending.push({ uid: 703, defId: 'chipa_meme', line: 'chipa', image: 'meme.chipa', receivedAt: 0 });
+  app.render();
+  fixture.querySelector('[data-uid="703"]').click();
+  app.render();
+  assert(fixture.querySelector('.modal--chat .msg__image'), 'image in bubble');
+  app.ctx.command({ type: 'chooseInterruption', choiceId: 'laugh' });
   app.render();
 });

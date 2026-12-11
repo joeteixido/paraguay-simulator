@@ -43,14 +43,18 @@ function triggered(state, content, def, pressure) {
   }
 }
 
-const pickLine = (state, def) => (def.lines?.length ? pick(state, def.lines) : '');
+// A line is either plain text or { "text", "image" } where image is an asset id shown inside the message.
+function pickLine(state, def) {
+  const l = def.lines?.length ? pick(state, def.lines) : '';
+  return typeof l === 'string' ? { line: l, image: null } : { line: l.text, image: l.image || null };
+}
 
 export function fireInterruption(state, content, def, { force = false } = {}) {
   const T = tuning(content).interruptions;
   const I = state.interruptions;
   I.cooldownUntil[def.id] = state.elapsedMs + (def.cooldownMs || 0);
   const ch = content.idx.characters[def.characterId];
-  const line = pickLine(state, def);
+  const { line, image } = pickLine(state, def);
   if (def.mode === 'log_only') {
     if (!def.silent) addLog(state, content, 'interruption', { name: ch.name, line }, 'notice');
     applyEffects(state, content, def.effects);
@@ -58,15 +62,15 @@ export function fireInterruption(state, content, def, { force = false } = {}) {
     return true;
   }
   if (def.mode === 'pending' && !force) {
-    if (I.pending.some((p) => p.defId === def.id) || I.pending.length >= T.pendingMax) return false;
-    I.pending.push({ uid: state.nextIds.interruption++, defId: def.id, line, expiresAt: state.elapsedMs + (def.pendingDeadlineMs || T.pendingDeadlineMs) });
-    addLog(state, content, 'pending_new', { title: def.title }, 'notice');
-    emit(state, 'pending', { defId: def.id });
+    // Pending messages first show as "typing…" in the tray, then stay until the player opens them.
+    if ([...I.incoming, ...I.pending].some((p) => p.defId === def.id)) return false;
+    if (I.incoming.length + I.pending.length >= T.pendingMax) return false;
+    I.incoming.push({ uid: state.nextIds.interruption++, defId: def.id, line, image, arriveAt: state.elapsedMs + T.pendingArrivalMs });
     return true;
   }
   if (state.activeInterruption?.defId === def.id || I.queue.some((q) => q.defId === def.id)) return false;
   if (!force && I.queue.length >= T.queueMax) return false;
-  const entry = { uid: state.nextIds.interruption++, defId: def.id, line };
+  const entry = { uid: state.nextIds.interruption++, defId: def.id, line, image };
   if (force) I.queue.unshift(entry);
   else I.queue.push(entry);
   return true;
@@ -90,7 +94,7 @@ export function openInterruption(state, content, entry) {
   const ch = content.idx.characters[def.characterId];
   const lock = Array.isArray(def.lockMs) ? randInt(state, def.lockMs[0], def.lockMs[1]) : def.lockMs || 0;
   const timeout = Math.max(def.timeoutMs ?? lock, lock);
-  state.activeInterruption = { uid: entry.uid, defId: def.id, line: entry.line, startedAt: state.elapsedMs, elapsedMs: 0, lockMs: lock, timeoutMs: timeout };
+  state.activeInterruption = { uid: entry.uid, defId: def.id, line: entry.line, image: entry.image || null, startedAt: state.elapsedMs, elapsedMs: 0, lockMs: lock, timeoutMs: timeout };
   state.stats.interruptions++;
   if (def.countsAsMeeting) state.stats.meetings++;
   addLog(state, content, 'interruption', { name: ch.name, line: entry.line }, 'notice');
@@ -146,11 +150,13 @@ export function updateInterruptions(state, content, dt) {
     if (a.holding) { if (a.elapsedMs >= a.holding.until) finishActive(state, content, a.holding.choiceId, false); }
     else if (a.elapsedMs >= a.timeoutMs) finishActive(state, content, content.idx.interruptions[a.defId].defaultChoice ?? null, true);
   }
-  if (I.pending.length) {
-    for (const p of I.pending.filter((x) => state.elapsedMs >= x.expiresAt)) {
-      addLog(state, content, 'pending_expired', { title: content.idx.interruptions[p.defId].title }, 'notice');
-    }
-    I.pending = I.pending.filter((x) => state.elapsedMs < x.expiresAt);
+  // Incoming messages arrive after their countdown; pending ones never expire on their own.
+  while (I.incoming.length && state.elapsedMs >= I.incoming[0].arriveAt) {
+    const { arriveAt, ...entry } = I.incoming.shift();
+    I.pending.push({ ...entry, receivedAt: arriveAt });
+    const def = content.idx.interruptions[entry.defId];
+    addLog(state, content, 'pending_new', { title: def.title }, 'notice');
+    emit(state, 'pending', { defId: entry.defId });
   }
   if (!state.activeInterruption && I.queue.length && state.elapsedMs - I.lastBlockingEndedAt >= T.minGapMs) {
     openInterruption(state, content, I.queue.shift());
@@ -201,6 +207,7 @@ export function applyEffects(state, content, effects) {
         state.communiques = Math.min(tuning(content).communique.max, state.communiques + e.count);
         addLog(state, content, 'communique_gained', {}, 'good');
         break;
+      case 'logLine': addLog(state, content, e.key, {}, e.tone || 'good'); break;
       case 'spawnIncident': {
         const sid = e.sector === 'random' ? pick(state, state.sectorOrder.filter((id) => !state.sectors[id].flooded)) : e.sector;
         if (sid) spawnIncident(state, content, e.template, sid, { ignoreCap: true, cause: 'event' });

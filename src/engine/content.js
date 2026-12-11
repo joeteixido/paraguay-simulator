@@ -114,6 +114,12 @@ export function validateContent(c) {
     checkEffects(d.effects, `interrupción ${d.id}`);
     checkEffects(d.onStart, `interrupción ${d.id}`);
     for (const ch of d.choices || []) checkEffects(ch.effects, `interrupción ${d.id}/${ch.id}`);
+    for (const l of d.lines || []) {
+      if (typeof l === 'string') continue;
+      if (!l?.text) err(`interrupción ${d.id}: línea sin texto`);
+      checkAsset(l?.image, `interrupción ${d.id} (imagen)`);
+    }
+    if (d.mode === 'log_only' && (d.lines || []).some((l) => typeof l !== 'string')) err(`interrupción ${d.id}: las líneas con imagen solo sirven en mensajes`);
   }
 
   const st = c.difficulty.stages;

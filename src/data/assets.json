@@ -34,6 +34,9 @@
 
     { "id": "entity.group", "category": "entity", "path": "assets/entities/group.png", "placeholder": { "glyph": "👪" }, "source": "project", "license": "proprietary" },
     { "id": "texture.desk", "category": "texture", "path": "assets/textures/wood_desk_pattern.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
+    { "id": "meme.chipa", "category": "meme", "path": null, "placeholder": { "glyph": "🥯" }, "source": "placeholder", "license": "n/a" },
+    { "id": "meme.cow_driver", "category": "meme", "path": null, "placeholder": { "glyph": "🐄" }, "source": "placeholder", "license": "n/a" },
+    { "id": "meme.pothole", "category": "meme", "path": null, "placeholder": { "glyph": "🕳️" }, "source": "placeholder", "license": "n/a" },
     { "id": "entity.shelter", "category": "entity", "path": null, "placeholder": { "glyph": "⛺" }, "source": "placeholder", "license": "n/a" },
 
     { "id": "portrait.president", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
@@ -43,7 +46,7 @@
     { "id": "portrait.police_chief", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.sen_head", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.health_minister", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
-    { "id": "portrait.cabinet", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "portrait.councilors", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.press", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.weather", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.redes", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },

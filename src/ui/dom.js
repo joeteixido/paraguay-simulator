@@ -15,11 +15,19 @@ export function assetHTML(content, id, cls = '') {
   return `<span class="glyph ${cls}" aria-hidden="true">${esc(glyph)}</span>`;
 }
 
-export function portraitHTML(content, characterId) {
+export function portraitHTML(content, characterId, size = '') {
   const c = content.idx.characters[characterId];
   const a = content.idx.assets[c?.asset];
-  if (a?.path) return `<img class="portrait" src="${esc(assetUrl(content, a.path))}" alt="" data-fallback="${esc(c.initials)}">`;
-  return `<span class="portrait portrait--placeholder" style="--c:${esc(c?.color || '#555')}" aria-hidden="true">${esc(c?.initials || '?')}</span>`;
+  const cls = size ? ` portrait--${size}` : '';
+  if (a?.path) return `<img class="portrait${cls}" src="${esc(assetUrl(content, a.path))}" alt="" data-fallback="${esc(c.glyph || c.initials)}">`;
+  const mark = c?.glyph ? `<span class="portrait__glyph">${esc(c.glyph)}</span>` : esc(c?.initials || '?');
+  return `<span class="portrait portrait--placeholder${cls}" style="--c:${esc(c?.color || '#555')}" aria-hidden="true">${mark}</span>`;
+}
+
+// Image attached to a chat message: the art file when it exists, otherwise a big placeholder glyph.
+export function messageImageHTML(content, assetId) {
+  if (!assetId) return '';
+  return `<figure class="msg__image">${assetHTML(content, assetId)}</figure>`;
 }
 
 let fallbackInstalled = false;

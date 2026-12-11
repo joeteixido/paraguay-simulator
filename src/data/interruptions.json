@@ -59,18 +59,24 @@
         { "id": "triage", "label": "Triaje urgente", "effects": [ { "type": "extendDeadlines", "templates": ["accident"], "ms": 12000 } ] }
       ] },
 
-    { "id": "minister_meeting", "mode": "mandatory", "characterId": "cabinet", "title": "Reunión de gabinete", "countsAsMeeting": true,
+    { "id": "council_session", "mode": "mandatory", "characterId": "councilors", "title": "Sesión de la Junta: 12 concejales", "countsAsMeeting": true,
       "trigger": { "type": "periodic", "everyMs": [40000, 55000] }, "cooldownMs": 20000, "minStage": 1,
-      "lines": ["Coordinando la articulación de la coordinación.", "Propongo una mesa de trabajo para definir la mesa de trabajo.", "¿Alguien trajo la chipa? Sin chipa no hay consenso."],
+      "lines": [
+        "Concejal 7: Moción para crear una comisión que estudie la comisión.",
+        "Concejala 3: Pido la palabra. Concejal 9: Yo también. Concejal 1: Y yo.",
+        "Concejal 12: ¿Alguien trajo la chipa? Sin chipa no hay quórum.",
+        { "text": "Concejala 5: Les comparto la foto del bache que vamos a declarar de interés municipal.", "image": "meme.pothole" },
+        "Los 12 concejales votaron. Empate 6 a 6. Se pasa a cuarto intermedio."
+      ],
       "lockMs": [3000, 6000], "choices": [] },
 
     { "id": "communique", "mode": "pending", "characterId": "press", "title": "Comunicado listo para firmar",
       "trigger": { "type": "periodic", "everyMs": [28000, 42000] }, "cooldownMs": 15000,
       "lines": ["Oñesolucionáta, gua'u.", "Redactamos un comunicado bien comunicativo."],
-      "lockMs": 1500, "timeoutMs": 8000, "defaultChoice": "archive",
+      "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "archive",
       "choices": [
-        { "id": "sign", "label": "Firmar (+1 inspección)", "effects": [ { "type": "communique", "count": 1 } ] },
-        { "id": "archive", "label": "Archivar", "effects": [] }
+        { "id": "sign", "label": "Firmar (+20% estabilidad)", "holdMs": 2000, "holdLabel": "Firmando…", "effects": [ { "type": "stability", "amount": 20 }, { "type": "logLine", "key": "communique_signed" } ] },
+        { "id": "archive", "label": "No firmar", "effects": [] }
       ] },
 
     { "id": "weather_forecast", "mode": "log_only", "characterId": "weather", "title": "Pronóstico", "silent": true,
@@ -79,11 +85,23 @@
 
     { "id": "rumor", "mode": "pending", "characterId": "redes", "title": "Rumor en redes (ficticio)",
       "trigger": { "type": "random", "perMin": 0.6 }, "cooldownMs": 40000, "minStage": 2,
-      "lines": ["Dicen que el río se va a secar mañana porque sí.", "Circula que van a inaugurar un bache con banda de música.", "Alguien jura que vio una vaca manejando una motoniveladora."],
+      "lines": ["Dicen que el río se va a secar mañana porque sí.", "Circula que van a inaugurar un bache con banda de música.", { "text": "Alguien jura que vio una vaca manejando una motoniveladora. Hay foto.", "image": "meme.cow_driver" }],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "ignore",
       "choices": [
         { "id": "stamp", "label": "Sellar: FALSO", "holdMs": 1000, "holdLabel": "Sellando…", "effects": [ { "type": "discontent", "scope": "random", "amount": -6 }, { "type": "log", "key": "rumor_stamped" } ] },
         { "id": "ignore", "label": "Ignorar (−10% estabilidad)", "effects": [ { "type": "stability", "amount": -10 } ] }
+      ] },
+
+    { "id": "chipa_meme", "mode": "pending", "characterId": "chipero", "title": "Te mandaron un meme",
+      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 45000, "minStage": 1,
+      "lines": [
+        { "text": "¿Chipa o chipá? Debate nacional en el grupo. Votá ya.", "image": "meme.chipa" },
+        { "text": "Chipa de emergencia para el comité de crisis. Llegó fría.", "image": "meme.chipa" }
+      ],
+      "lockMs": 0, "timeoutMs": 6000, "defaultChoice": "laugh",
+      "choices": [
+        { "id": "laugh", "label": "Jajaja 😂", "effects": [] },
+        { "id": "mute", "label": "Silenciar el grupo", "effects": [] }
       ] },
 
     { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "¿Y las llaves?", "folklore": true,

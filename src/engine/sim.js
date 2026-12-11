@@ -6,7 +6,7 @@ import { updateRiver, scheduleNextStorm, startStorm } from './river.js';
 import { updateSpawning, updateIncidents, spawnRandomIncident, spawnStressIncidents } from './incidents.js';
 import { updateUnits } from './resources.js';
 import { updateEvacuation } from './evacuation.js';
-import { computeServices, updateDiscontent, updateStability } from './city.js';
+import { computeServices, updateDiscontent, updateInspections, updateStability } from './city.js';
 import { updateScoring } from './scoring.js';
 import { updateInterruptions, evaluateTriggers } from './interruptions.js';
 
@@ -39,6 +39,7 @@ export function step(state, content, dt = tuning(content).tickMs) {
   updateEvacuation(state, content, dt);
   computeServices(state, content, dt);
   updateDiscontent(state, content, dt);
+  updateInspections(state, content);
   state.secondAccumMs += dt;
   while (state.secondAccumMs >= 1000) {
     state.secondAccumMs -= 1000;
