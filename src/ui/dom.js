@@ -36,7 +36,7 @@ export function installImageFallback() {
   }, true);
 }
 
-// Update innerHTML only when the generated markup actually changed.
+// Update innerHTML only when the rendered markup actually changed.
 export function setHTML(el, html) {
   if (el._html !== html) {
     el._html = html;

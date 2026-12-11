@@ -2,8 +2,9 @@
 .*
 !.gitignore
 
-# Internal docs are kept local only
+# Internal docs are kept local only (public README is tracked)
 *.md
+!README.md
 
 # OS / editor
 .DS_Store
