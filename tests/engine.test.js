@@ -6,6 +6,7 @@ import { spawnIncident } from '../src/engine/incidents.js';
 import { rankFor, summarize } from '../src/engine/scoring.js';
 import { playSession, botAct } from './bot.js';
 import { createClock } from '../src/engine/clock.js';
+import { overtimeMinutes } from '../src/engine/difficulty.js';
 import { fireInterruption, evaluateTriggers } from '../src/engine/interruptions.js';
 
 const content = await loadContent();
@@ -274,7 +275,7 @@ test('soft-lock check: bot sessions end, invariants hold every tick, units never
   for (const seed of [11, 22, 33, 44, 55]) {
     const s = newGame(content, { seed });
     playSession(s, content, {
-      maxMs: 900000,
+      maxMs: 1200000,
       onTick: (st) => {
         const seen = new Set();
         for (const inc of st.incidents) for (const sl of inc.slots) if (sl.unitId) { assert(!seen.has(sl.unitId), 'unit double-booked'); seen.add(sl.unitId); }
@@ -583,4 +584,14 @@ test('interruptions: the first message (communiqué) reaches the phone at 0:30',
   assert(!s.interruptions.pending.some((p) => p.defId === 'communique'), 'not yet at 0:29');
   ticks(s, 1500);
   assert(s.interruptions.pending.some((p) => p.defId === 'communique'), 'arrived by 0:30');
+});
+
+test('difficulty: overtime in the final stage keeps tightening spawns so every session ends', () => {
+  const s = quietGame();
+  const last = content.difficulty.stages.length - 1;
+  const startMs = content.difficulty.stages[last].fromMs / content.difficulty.tuning.escalationPace;
+  s.elapsedMs = startMs - 1000; step(s, content, TICK);
+  eq(overtimeMinutes(s, content), 0, 'no overtime before the final stage');
+  s.elapsedMs = startMs + 120000; step(s, content, TICK);
+  assert(Math.abs(overtimeMinutes(s, content) - 2) < 0.01, 'two minutes of overtime');
 });

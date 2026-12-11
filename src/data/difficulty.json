@@ -62,12 +62,12 @@
     {
       "id": "nde_tavy",
       "label": "Nde tavy",
-      "fromMs": 120000,
+      "fromMs": 150000,
       "spawnIntervalMs": [
-        2400,
-        3400
+        3000,
+        4200
       ],
-      "maxActive": 12,
+      "maxActive": 10,
       "cascadeMult": 1,
       "stormGapMs": [
         25000,
@@ -81,12 +81,12 @@
     {
       "id": "kore",
       "label": "Kore",
-      "fromMs": 180000,
+      "fromMs": 240000,
       "spawnIntervalMs": [
-        1800,
-        2600
+        2400,
+        3400
       ],
-      "maxActive": 15,
+      "maxActive": 12,
       "cascadeMult": 1.3,
       "stormGapMs": [
         20000,
@@ -100,12 +100,12 @@
     {
       "id": "nandejara",
       "label": "Ñandejára",
-      "fromMs": 240000,
+      "fromMs": 330000,
       "spawnIntervalMs": [
-        1300,
-        1900
+        1900,
+        2700
       ],
-      "maxActive": 18,
+      "maxActive": 14,
       "cascadeMult": 1.5,
       "stormGapMs": [
         15000,
@@ -121,6 +121,10 @@
     "tickMs": 100,
     "gameSpeed": 0.77,
     "escalationPace": 0.5,
+    "overtime": {
+      "spawnSpeedupPerMin": 0.3,
+      "maxActivePerMin": 2
+    },
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,
@@ -152,7 +156,7 @@
       "decayPerSec": 1.2,
       "calmFactor": 0.4,
       "resolveRelief": 8,
-      "failSpike": 20,
+      "failSpike": 12,
       "protestThreshold": 72,
       "protestCooldownMs": 35000,
       "stressThreshold": 60,
@@ -191,7 +195,7 @@
       ],
       "groupDeadlineMs": 55000,
       "returnHomeDelayMs": 15000,
-      "groupFailStability": 7,
+      "groupFailStability": 4,
       "groupFailDiscontent": 25
     },
     "shelter": {

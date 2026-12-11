@@ -2,7 +2,7 @@
 // propagation, work progress, resolution and failure.
 import { rand, randRange, chance, pick, weightedPick } from './rng.js';
 import { cellSize, tuning, addLog, emit, clamp } from './state.js';
-import { stage } from './difficulty.js';
+import { stage, overtimeMinutes } from './difficulty.js';
 import { releaseUnits } from './resources.js';
 import { addScore } from './scoring.js';
 
@@ -36,7 +36,7 @@ export function spawnIncident(state, content, templateId, sectorId, { depth = 0,
     return null;
   }
   if (!ignoreCap) {
-    const cap = stage(state, content).maxActive + (cause === 'cascade' ? T.cascadeExtraCap : 0);
+    const cap = stage(state, content).maxActive + Math.floor(overtimeMinutes(state, content) * (T.overtime?.maxActivePerMin || 0)) + (cause === 'cascade' ? T.cascadeExtraCap : 0);
     if (countActive(state, content) >= cap) return null;
   }
   const { cw, ch } = cellSize(content);
@@ -209,6 +209,7 @@ export function updateSpawning(state, content) {
   const T = tuning(content);
   let interval = randRange(state, stage(state, content).spawnIntervalMs);
   if (state.storm.active) interval /= 1 + T.stormSpawnBoost * state.storm.intensity;
+  interval /= 1 + overtimeMinutes(state, content) * (T.overtime?.spawnSpeedupPerMin || 0);
   state.nextSpawnAt = state.elapsedMs + interval;
   spawnRandomIncident(state, content);
 }

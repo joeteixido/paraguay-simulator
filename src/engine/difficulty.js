@@ -11,6 +11,14 @@ export function stageIndexAt(content, ms) {
 
 export const stage = (state, content) => content.difficulty.stages[state.difficulty.stageIndex];
 
+// Overtime: minutes of game time spent in the final stage. Keeps tightening so every session ends.
+export function overtimeMinutes(state, content) {
+  const stages = content.difficulty.stages;
+  if (state.difficulty.stageIndex < stages.length - 1) return 0;
+  const startMs = stages[stages.length - 1].fromMs / (content.difficulty.tuning.escalationPace ?? 1);
+  return Math.max(0, state.elapsedMs - startMs) / 60000;
+}
+
 export function updateDifficulty(state, content) {
   const idx = stageIndexAt(content, state.elapsedMs);
   if (idx !== state.difficulty.stageIndex) {

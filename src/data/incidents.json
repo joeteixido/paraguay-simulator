@@ -4,61 +4,61 @@
   "templates": [
     { "id": "fallen_tree", "label": "Árbol caído", "asset": "incident.fallen_tree",
       "required": [["muni"]], "workMs": 4000, "deadlineMs": 50000, "escalateEveryMs": 16000,
-      "affects": ["access"], "discontentPerSec": 0.25, "failStability": 5,
+      "affects": ["access"], "discontentPerSec": 0.25, "failStability": 3,
       "spawnWeight": { "base": 4, "storm": 8 },
       "propagation": [ { "to": "live_cable", "where": "same", "chance": 0.3 }, { "to": "outage", "where": "same", "chance": 0.25 } ] },
 
     { "id": "fallen_pole", "label": "Columna caída", "asset": "incident.fallen_pole",
       "required": [["ande"]], "workMs": 5000, "deadlineMs": 50000, "escalateEveryMs": 16000,
-      "affects": ["electricity", "access"], "discontentPerSec": 0.3, "failStability": 6,
+      "affects": ["electricity", "access"], "discontentPerSec": 0.3, "failStability": 4,
       "spawnWeight": { "base": 2, "storm": 5 },
       "propagation": [ { "to": "live_cable", "where": "same", "chance": 0.3 }, { "to": "outage", "where": "neighbor", "chance": 0.25 } ] },
 
     { "id": "live_cable", "label": "Cable energizado", "asset": "incident.live_cable", "critical": true,
       "required": [["ande"], ["fire"]], "workMs": 5000, "deadlineMs": 42000, "escalateEveryMs": 14000,
-      "affects": ["access", "electricity"], "discontentPerSec": 0.35, "failStability": 8,
+      "affects": ["access", "electricity"], "discontentPerSec": 0.35, "failStability": 5,
       "spawnWeight": { "base": 0, "storm": 1 },
       "propagation": [ { "to": "fire", "where": "same", "chance": 0.3 } ] },
 
     { "id": "fallen_antenna", "label": "Antena caída", "asset": "incident.fallen_antenna",
       "required": [["ande"]], "workMs": 4500, "deadlineMs": 55000, "escalateEveryMs": 18000,
-      "affects": ["telecom"], "discontentPerSec": 0.2, "failStability": 4,
+      "affects": ["telecom"], "discontentPerSec": 0.2, "failStability": 2,
       "spawnWeight": { "base": 1, "storm": 3 },
       "propagation": [ { "to": "live_cable", "where": "same", "chance": 0.2 } ] },
 
     { "id": "outage", "label": "Corte de luz", "asset": "incident.outage",
       "required": [["ande"]], "workMs": 5000, "deadlineMs": 55000, "escalateEveryMs": 18000,
-      "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 5,
+      "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 3,
       "spawnWeight": { "base": 3, "storm": 5 },
       "propagation": [ { "to": "outage", "where": "neighbor", "chance": 0.25 }, { "to": "accident", "where": "same", "chance": 0.15 } ] },
 
     { "id": "water_outage", "label": "Sin agua", "asset": "incident.water_outage",
       "required": [["essap"]], "workMs": 5000, "deadlineMs": 55000, "escalateEveryMs": 18000,
-      "affects": ["water"], "discontentPerSec": 0.35, "failStability": 5,
+      "affects": ["water"], "discontentPerSec": 0.35, "failStability": 3,
       "spawnWeight": { "base": 3, "storm": 1 },
       "propagation": [] },
 
     { "id": "burst_pipe", "label": "Caño roto", "asset": "incident.burst_pipe",
       "required": [["essap"]], "workMs": 4500, "deadlineMs": 50000, "escalateEveryMs": 16000,
-      "affects": ["water", "access"], "discontentPerSec": 0.3, "failStability": 5,
+      "affects": ["water", "access"], "discontentPerSec": 0.3, "failStability": 3,
       "spawnWeight": { "base": 2, "storm": 1 },
       "propagation": [ { "to": "water_outage", "where": "neighbor", "chance": 0.25 }, { "to": "blocked_road", "where": "same", "chance": 0.2 } ] },
 
     { "id": "accident", "label": "Accidente de tránsito", "asset": "incident.accident", "critical": true, "failLog": "failed_medical",
       "required": [["medical"]], "severeExtra": [["police"]], "workMs": 4000, "deadlineMs": 40000, "escalateEveryMs": 13000,
-      "affects": ["access"], "discontentPerSec": 0.35, "failStability": 7,
+      "affects": ["access"], "discontentPerSec": 0.35, "failStability": 4,
       "spawnWeight": { "base": 3, "storm": 2 },
       "propagation": [ { "to": "blocked_road", "where": "same", "chance": 0.3 } ] },
 
     { "id": "fire", "label": "Incendio", "asset": "incident.fire", "critical": true,
       "required": [["fire"]], "workMs": 6000, "deadlineMs": 40000, "escalateEveryMs": 13000,
-      "affects": ["access", "electricity"], "discontentPerSec": 0.45, "failStability": 8,
+      "affects": ["access", "electricity"], "discontentPerSec": 0.45, "failStability": 5,
       "spawnWeight": { "base": 2, "storm": 0.5 },
       "propagation": [ { "to": "fire", "where": "neighbor", "chance": 0.35, "requireTag": "urban" }, { "to": "accident", "where": "same", "chance": 0.15 } ] },
 
     { "id": "blocked_road", "label": "Calle bloqueada", "asset": "incident.blocked_road",
       "required": [["muni", "police"]], "workMs": 3500, "deadlineMs": 60000, "escalateEveryMs": 20000,
-      "affects": ["access"], "discontentPerSec": 0.2, "failStability": 3,
+      "affects": ["access"], "discontentPerSec": 0.2, "failStability": 2,
       "spawnWeight": { "base": 2, "storm": 2 },
       "propagation": [ { "to": "accident", "where": "same", "chance": 0.15 } ] },
 
@@ -72,18 +72,18 @@
 
     { "id": "shelter_aid", "label": "Albergue sin insumos", "asset": "incident.shelter_aid", "newLog": "shelter_low",
       "required": [["sen"]], "onComplete": "restockShelter", "workMs": 4000, "deadlineMs": 60000, "escalateEveryMs": 20000,
-      "affects": [], "discontentPerSec": 0.4, "failStability": 6 },
+      "affects": [], "discontentPerSec": 0.4, "failStability": 4 },
 
     { "id": "security_alert", "label": "Alerta de seguridad", "asset": "incident.security_alert",
       "required": [["police"]], "workMs": 3500, "deadlineMs": 45000, "escalateEveryMs": 15000,
-      "affects": [], "discontentPerSec": 0.3, "failStability": 4 },
+      "affects": [], "discontentPerSec": 0.3, "failStability": 2 },
 
     { "id": "pombero_mishap", "label": "Travesura de Massivo Bro", "asset": "incident.pombero_mishap", "folklore": true,
       "required": [["ande"], ["fire"]], "workMs": 5000, "deadlineMs": 45000, "escalateEveryMs": 15000,
-      "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 5 },
+      "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 3 },
 
     { "id": "cow_crossing", "label": "Vaca en la ruta", "asset": "incident.cow_crossing", "folklore": true,
       "required": [["police", "muni"]], "workMs": 3000, "deadlineMs": 50000, "escalateEveryMs": 20000,
-      "affects": ["access"], "discontentPerSec": 0.15, "failStability": 2 }
+      "affects": ["access"], "discontentPerSec": 0.15, "failStability": 1 }
   ]
 }

@@ -36,7 +36,7 @@
   .tray .phone-list__rows { max-height: none; }
   .tray .phone-list__head { padding: 6px 10px; font-size: 15px; }
   .tray .chat-row { padding: 7px 10px; }
-  .tray .chat-row .portrait { width: 40px; height: 40px; }
+  .tray .chat-row .portrait { width: 60px; height: 60px; }
   /* The phone opens centered over the game, partly covering the map. */
   .phone-root { justify-content: center; align-items: center; padding: 16px; }
   .phone { margin: 0; }
