@@ -3,6 +3,7 @@
 // Every action is sent through ctx.command → engine/commands.js, which is the
 // single place where the interruption gate rejects operational input.
 import { canOperate } from '../engine/commands.js';
+import { assetHTML } from './dom.js';
 
 const DRAG_THRESHOLD_PX = 8;
 
@@ -21,13 +22,13 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
   const same = (a, b) => a && b && a.kind === b.kind && a.type === b.type && a.id === b.id;
   const blockedReason = () => (ctx.state?.status === 'running' ? 'blocked' : 'game_over');
 
-  function ghostGlyph(source) {
-    if (source.kind === 'resource') return content.idx.assets[content.idx.resources[source.type].asset]?.placeholder?.glyph;
-    if (source.kind === 'group') return content.idx.assets['entity.group']?.placeholder?.glyph;
-    return content.idx.assets[content.resources.communique.asset]?.placeholder?.glyph;
+  function ghostAsset(source) {
+    if (source.kind === 'resource') return content.idx.resources[source.type].asset;
+    if (source.kind === 'group') return 'entity.group';
+    return content.resources.communique.asset;
   }
   function showGhost(source) {
-    ghostEl.textContent = ghostGlyph(source) || '•';
+    ghostEl.innerHTML = assetHTML(content, ghostAsset(source));
     ghostEl.hidden = false;
   }
   function moveGhost(x, y) { ghostEl.style.transform = `translate(${x}px, ${y}px)`; }

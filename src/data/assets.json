@@ -5,14 +5,15 @@
     { "id": "map.base", "category": "map", "path": "assets/map/placeholder-map.svg", "width": 1400, "height": 1050, "anchor": [0, 0], "source": "placeholder", "license": "project-original placeholder" },
     { "id": "effect.tomato", "category": "effect", "path": "assets/effects/tomato.svg", "width": 128, "height": 128, "anchor": [0.5, 0.5], "placeholder": { "glyph": "🍅" }, "source": "placeholder", "license": "project-original placeholder" },
 
-    { "id": "vehicle.ande", "category": "vehicle", "path": null, "placeholder": { "glyph": "⚡", "color": "#f2b632" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.essap", "category": "vehicle", "path": null, "placeholder": { "glyph": "💧", "color": "#3aa0c8" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.fire", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚒", "color": "#d64b2a" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.medical", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚑", "color": "#f4f1ea" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.muni", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚜", "color": "#5a8f4e" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.police", "category": "vehicle", "path": null, "placeholder": { "glyph": "🚓", "color": "#2f4b8a" }, "source": "placeholder", "license": "n/a" },
-    { "id": "vehicle.sen", "category": "vehicle", "path": null, "placeholder": { "glyph": "🛟", "color": "#e07b2a" }, "source": "placeholder", "license": "n/a" },
-    { "id": "item.communique", "category": "item", "path": null, "placeholder": { "glyph": "📜", "color": "#8a5aa8" }, "source": "placeholder", "license": "n/a" },
+    { "id": "vehicle.ande", "category": "vehicle", "path": "assets/vehicles/ande.png", "placeholder": { "glyph": "⚡", "color": "#f2b632" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.essap", "category": "vehicle", "path": "assets/vehicles/essap.png", "placeholder": { "glyph": "💧", "color": "#3aa0c8" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.fire", "category": "vehicle", "path": "assets/vehicles/fire.png", "placeholder": { "glyph": "🚒", "color": "#d64b2a" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.medical", "category": "vehicle", "path": "assets/vehicles/medical.png", "placeholder": { "glyph": "🚑", "color": "#f4f1ea" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.muni", "category": "vehicle", "path": "assets/vehicles/muni.png", "placeholder": { "glyph": "🚜", "color": "#5a8f4e" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.police", "category": "vehicle", "path": "assets/vehicles/police.png", "placeholder": { "glyph": "🚓", "color": "#2f4b8a" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.sen", "category": "vehicle", "path": "assets/vehicles/sen.png", "placeholder": { "glyph": "🛟", "color": "#e07b2a" }, "source": "project", "license": "proprietary" },
+    { "id": "item.inspection", "category": "item", "path": null, "placeholder": { "glyph": "🚶", "color": "#8a5aa8" }, "source": "placeholder", "license": "n/a" },
+    { "id": "item.communique", "category": "item", "path": "assets/items/communique.png", "placeholder": { "glyph": "📜", "color": "#8a5aa8" }, "source": "project", "license": "proprietary" },
 
     { "id": "incident.fallen_tree", "category": "incident", "path": null, "placeholder": { "glyph": "🌳" }, "source": "placeholder", "license": "n/a" },
     { "id": "incident.fallen_pole", "category": "incident", "path": null, "placeholder": { "glyph": "🪵" }, "source": "placeholder", "license": "n/a" },
@@ -31,7 +32,8 @@
     { "id": "incident.pombero_mishap", "category": "incident", "path": null, "placeholder": { "glyph": "👣" }, "source": "placeholder", "license": "n/a" },
     { "id": "incident.cow_crossing", "category": "incident", "path": null, "placeholder": { "glyph": "🐄" }, "source": "placeholder", "license": "n/a" },
 
-    { "id": "entity.group", "category": "entity", "path": null, "placeholder": { "glyph": "👪" }, "source": "placeholder", "license": "n/a" },
+    { "id": "entity.group", "category": "entity", "path": "assets/entities/group.png", "placeholder": { "glyph": "👪" }, "source": "project", "license": "proprietary" },
+    { "id": "texture.desk", "category": "texture", "path": "assets/textures/wood_desk_pattern.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "entity.shelter", "category": "entity", "path": null, "placeholder": { "glyph": "⛺" }, "source": "placeholder", "license": "n/a" },
 
     { "id": "portrait.president", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },

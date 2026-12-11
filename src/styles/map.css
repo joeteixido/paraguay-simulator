@@ -92,3 +92,14 @@
   background-size: 200px 200px;
 }
 .rain.is-active { opacity: 0.6; animation: rain 0.5s linear infinite; }
+/* Lightning: irregular white flashes plus a bolt, only while a storm is active (render-only). */
+.lightning {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 160'%3E%3Cpath d='M38 0 12 70h18L14 160 52 58H32L46 0z' fill='%23fff6b0' stroke='%232b2118' stroke-width='3'/%3E%3C/svg%3E") 72% 4% / 90px 240px no-repeat,
+    rgba(255, 255, 255, 0.85);
+}
+.lightning.is-active { animation: lightning 5.3s linear infinite; }

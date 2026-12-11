@@ -10,11 +10,11 @@ export function scheduleNextStorm(state, content) {
   state.storm.nextStormAt = state.elapsedMs + randRange(state, stage(state, content).stormGapMs);
 }
 
-export function startStorm(state, content) {
+export function startStorm(state, content, durationMs = tuning(content).storm.durationMs) {
   const storm = state.storm;
   storm.active = true;
   storm.intensity = stage(state, content).stormIntensity;
-  storm.endsAt = state.elapsedMs + randRange(state, tuning(content).storm.durationMs);
+  storm.endsAt = state.elapsedMs + randRange(state, durationMs);
   state.stats.storms++;
   addLog(state, content, 'storm_start', {}, 'critical');
   emit(state, 'storm_start');

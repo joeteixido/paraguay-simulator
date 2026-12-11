@@ -10,5 +10,5 @@
     { "id": "police", "label": "Policía", "count": 2, "baseSectorId": "fdm", "asset": "vehicle.police", "hint": "Tránsito y seguridad" },
     { "id": "sen", "label": "SEN", "count": 2, "baseSectorId": "fdm_sur", "asset": "vehicle.sen", "hint": "Evacuación y albergues" }
   ],
-  "communique": { "id": "communique", "label": "Comunicado", "asset": "item.communique", "hint": "Baja el malestar un rato. No arregla nada." }
+  "communique": { "id": "communique", "label": "Inspeccionar en persona", "asset": "item.inspection", "hint": "Vas en persona: baja el malestar de ese lugar un rato. No arregla nada." }
 }

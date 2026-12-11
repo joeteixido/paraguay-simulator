@@ -37,7 +37,7 @@ Then open <http://localhost:8080>.
 |---|---|---|
 | Dispatch a unit | Drag a resource onto an incident, **or** tap the resource then tap the incident | `1`–`7` selects a resource |
 | Evacuate families | Drag the 👪 marker onto a shelter ⛺ | — |
-| Use a communiqué | Drag 📜 onto a sector (lowers discontent for a while, fixes nothing) | `C` |
+| Inspect in person | Drag 🚶 onto a sector (lowers discontent there for a while, fixes nothing) | `C` |
 | Sector details / recall units | Tap a sector | — |
 | Cancel selection | Tap the resource again | `Esc` |
 

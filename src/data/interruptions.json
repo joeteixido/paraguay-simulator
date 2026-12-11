@@ -69,7 +69,7 @@
       "lines": ["Oñesolucionáta, gua'u.", "Redactamos un comunicado bien comunicativo."],
       "lockMs": 1500, "timeoutMs": 8000, "defaultChoice": "archive",
       "choices": [
-        { "id": "sign", "label": "Firmar (+1 comunicado)", "effects": [ { "type": "communique", "count": 1 } ] },
+        { "id": "sign", "label": "Firmar (+1 inspección)", "effects": [ { "type": "communique", "count": 1 } ] },
         { "id": "archive", "label": "Archivar", "effects": [] }
       ] },
 
@@ -80,10 +80,10 @@
     { "id": "rumor", "mode": "pending", "characterId": "redes", "title": "Rumor en redes (ficticio)",
       "trigger": { "type": "random", "perMin": 0.6 }, "cooldownMs": 40000, "minStage": 2,
       "lines": ["Dicen que el río se va a secar mañana porque sí.", "Circula que van a inaugurar un bache con banda de música.", "Alguien jura que vio una vaca manejando una motoniveladora."],
-      "lockMs": 1000, "timeoutMs": 8000, "defaultChoice": "ignore",
+      "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "ignore",
       "choices": [
-        { "id": "stamp", "label": "Sellar: FALSO", "effects": [ { "type": "discontent", "scope": "random", "amount": -6 }, { "type": "log", "key": "rumor_stamped" } ] },
-        { "id": "ignore", "label": "Ignorar", "effects": [ { "type": "discontent", "scope": "random", "amount": 3 } ] }
+        { "id": "stamp", "label": "Sellar: FALSO", "holdMs": 1000, "holdLabel": "Sellando…", "effects": [ { "type": "discontent", "scope": "random", "amount": -6 }, { "type": "log", "key": "rumor_stamped" } ] },
+        { "id": "ignore", "label": "Ignorar (−10% estabilidad)", "effects": [ { "type": "stability", "amount": -10 } ] }
       ] },
 
     { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "¿Y las llaves?", "folklore": true,

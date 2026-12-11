@@ -19,7 +19,6 @@ export function createModal(el, content, ctx) {
         <header class="modal__head">${portraitHTML(content, def.characterId)}
           <div><h2 id="modal-title">${esc(def.title)}</h2><p class="modal__who">${esc(ch.name)} · <small>${esc(ch.role)}</small></p></div>
         </header>
-        <p class="modal__fiction">${esc(t.fiction)}</p>
         <blockquote class="modal__line">«${esc(a.line)}»</blockquote>
         <div class="modal__timer"><i data-bar></i></div>
         <p class="modal__running">⏱ ${esc(t.simRunning)} <span data-left></span></p>
@@ -39,7 +38,13 @@ export function createModal(el, content, ctx) {
         el.hidden = false;
         ctx.onModalOpen?.();
       }
-      const ready = a.elapsedMs >= a.lockMs;
+      const ready = a.elapsedMs >= a.lockMs && !a.holding;
+      if (a.holding) {
+        const b = el.querySelector(`[data-choice="${a.holding.choiceId}"]`);
+        const def = content.idx.interruptions[a.defId];
+        const label = def.choices.find((c) => c.id === a.holding.choiceId)?.holdLabel;
+        if (b && label && b.textContent !== label) { b.textContent = label; b.classList.add('is-holding'); }
+      }
       el.querySelector('[data-bar]').style.width = `${Math.max(0, 100 - (a.elapsedMs / a.timeoutMs) * 100)}%`;
       el.querySelector('[data-left]').textContent = `${Math.max(0, Math.ceil((a.timeoutMs - a.elapsedMs) / 1000))}s`;
       for (const b of el.querySelectorAll('[data-choice]')) {

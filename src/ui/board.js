@@ -37,6 +37,7 @@ export function createBoard(el, content) {
       <div class="layer layer--environment">
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${floods}</svg>
         <div class="rain"></div>
+        <div class="lightning"></div>
       </div>
       <div class="layer layer--entities"></div>
     </div>`;
@@ -44,6 +45,7 @@ export function createBoard(el, content) {
   const world = el.querySelector('.world');
   const entities = el.querySelector('.layer--entities');
   const rain = el.querySelector('.rain');
+  const lightning = el.querySelector('.lightning');
   const cellEls = Object.fromEntries([...el.querySelectorAll('[data-sector]')].map((n) => [n.dataset.sector, n]));
   const floodEls = Object.fromEntries([...el.querySelectorAll('[data-zone]')].map((n) => [n.dataset.zone, n]));
   const pools = { incident: new Map(), unit: new Map(), group: new Map(), shelter: new Map() };
@@ -118,6 +120,7 @@ export function createBoard(el, content) {
       renderGroups(state, source);
       renderShelters(state, source);
       rain.classList.toggle('is-active', state.storm.active);
+      lightning.classList.toggle('is-active', state.storm.active);
       state.floodZones.forEach((z) => floodEls[z.id].classList.toggle('is-active', z.flooded));
     },
   };
@@ -197,8 +200,7 @@ export function createBoard(el, content) {
       setHTML(n.children[2], tpl.passive ? '' : '●'.repeat(inc.severity));
       setHTML(n.children[3], inc.slots.map((s) => {
         const res = content.idx.resources[s.types[0]];
-        const g = content.idx.assets[res.asset]?.placeholder?.glyph || res.label[0];
-        return `<b class="${s.arrived ? 'is-on' : s.unitId ? 'is-coming' : 'is-missing'}">${esc(g)}</b>`;
+        return `<b class="${s.arrived ? 'is-on' : s.unitId ? 'is-coming' : 'is-missing'}">${assetHTML(content, res.asset)}</b>`;
       }).join(''));
     });
   }

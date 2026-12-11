@@ -6,6 +6,10 @@
 *.md
 !README.md
 
+# Working notes are kept local only
+ICONOS.txt
+docs/
+
 # OS / editor
 .DS_Store
 Thumbs.db

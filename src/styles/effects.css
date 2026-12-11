@@ -44,6 +44,7 @@
 @keyframes floatUp { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -90px; } }
 @keyframes splat { from { transform: rotate(var(--r, 0deg)) scale(0.2); } to { transform: rotate(var(--r, 0deg)) scale(1); } }
 @keyframes modalIn { from { transform: translateY(30px); opacity: 0; } }
+@keyframes lightning { 0%, 100% { opacity: 0; } 2% { opacity: 0.9; } 3% { opacity: 0.1; } 5% { opacity: 0.75; } 8% { opacity: 0; } 61% { opacity: 0; } 62% { opacity: 0.6; } 64% { opacity: 0; } }
 @keyframes rain { to { background-position: -60px 200px; } }
 
 @media (prefers-reduced-motion: reduce) {

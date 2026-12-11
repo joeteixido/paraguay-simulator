@@ -52,6 +52,7 @@
   padding: 0 6px;
 }
 .incident__slots:empty { display: none; }
+.incident__slots .sprite { width: 34px; height: 34px; }
 .incident__slots .is-missing { opacity: 0.35; filter: grayscale(1); }
 .incident__slots .is-coming { opacity: 0.75; }
 .incident.sev-2 { --ring: #e07b2a; }
@@ -74,9 +75,10 @@
   z-index: 3;
 }
 .vehicle > .glyph { font-size: 50px; }
+.vehicle > .sprite { width: 88%; height: 88%; }
 .vehicle.is-returning { opacity: 0.55; }
 .vehicle.is-working { animation: bob 0.5s ease-in-out infinite alternate; }
-.vehicle.is-carrying::after { content: "👪"; position: absolute; right: -24px; top: -20px; font-family: var(--font-emoji); font-size: 36px; }
+.vehicle.is-carrying::after { content: ""; position: absolute; right: -30px; top: -28px; width: 48px; height: 48px; background: url("../../assets/entities/group.png") center / contain no-repeat; }
 .vehicle.is-temporary { border-style: dashed; }
 .vehicle--ande { border-color: #b98a0e; }
 .vehicle--essap { border-color: #2f93b8; }
@@ -93,6 +95,7 @@
   z-index: 4;
 }
 .group > .glyph { position: relative; font-size: 58px; }
+.group > .sprite { position: relative; width: 92%; height: 92%; }
 .group__size {
   position: absolute;
   bottom: -22px;
@@ -104,7 +107,8 @@
   padding: 0 8px;
   border: 2px solid var(--c-ink);
 }
-.group.is-waiting { animation: pulse 1s ease-in-out infinite; }
+/* Evacuee families stay still (no idle animation); urgency is shown by the ring. */
+.group.is-waiting .incident__ring { box-shadow: 0 0 0 6px var(--c-warn), 0 3px 0 rgba(43, 33, 24, 0.35); }
 .group.is-assigned { opacity: 0.7; }
 .group.is-selected .incident__ring { box-shadow: 0 0 0 10px var(--c-ink); }
 

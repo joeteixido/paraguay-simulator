@@ -22,6 +22,7 @@ function quiet() {
   s.incidents = [];
   s.nextSpawnAt = Infinity;
   s.storm.nextStormAt = Infinity;
+  Object.assign(s.storm, { active: false, intensity: 0, recedeUntil: 0 });
   for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
   app.render();
   return s;
@@ -285,4 +286,17 @@ test('ui: missing art file falls back to placeholder glyph', async () => {
   const ok = holder.querySelector('.glyph')?.textContent === a.placeholder.glyph;
   holder.remove();
   assert(ok, 'placeholder glyph replaced broken image');
+});
+
+test('ui: interruption modal has no "diálogo ficticio" line', () => {
+  const s = quiet();
+  s.interruptions.pending = [{ uid: 601, defId: 'rumor', line: 'x', expiresAt: Infinity }];
+  app.ctx.command({ type: 'openPending', uid: 601 });
+  app.render();
+  const modal = fixture.querySelector('.modal');
+  assert(modal, 'modal shown');
+  assert(!/ficticio/i.test(modal.textContent.replace(/Rumor en redes \(ficticio\)/, '')), 'no fiction line');
+  assert(!modal.querySelector('.modal__fiction'));
+  app.ctx.command({ type: 'chooseInterruption', choiceId: 'ignore' });
+  app.render();
 });

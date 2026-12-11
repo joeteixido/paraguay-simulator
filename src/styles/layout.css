@@ -1,6 +1,6 @@
 /* Mobile-first layout: map first, compact toolbar, two latest log lines, tray. */
 body {
-  background: var(--c-paper);
+  background: var(--c-paper) url("../../assets/textures/wood_desk_pattern.jpg") center / 512px repeat;
   color: var(--c-ink);
   font-family: var(--font);
   font-size: 14px;
@@ -51,7 +51,8 @@ body {
 
 .fiction-notice {
   font-size: 10px;
-  color: var(--c-ink-soft);
+  color: var(--c-paper-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   text-align: center;
   padding: 0 6px 3px;
 }

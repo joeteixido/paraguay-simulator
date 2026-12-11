@@ -15,7 +15,6 @@
 .modal__head { display: flex; gap: 12px; align-items: center; }
 .modal__head h2 { font-size: 18px; }
 .modal__who { font-size: 13px; color: var(--c-ink-soft); }
-.modal__fiction { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c-accent-dark); margin-top: 6px; }
 .modal__line { font-size: 18px; font-weight: 700; margin: 8px 0; }
 .modal__timer { height: 8px; border-radius: 6px; background: rgba(43, 33, 24, 0.15); overflow: hidden; }
 .modal__timer i { display: block; height: 100%; background: var(--c-accent); }

@@ -2,7 +2,7 @@
 // identically by the browser clock and by the tests.
 import { createState, addLog, tuning } from './state.js';
 import { updateDifficulty } from './difficulty.js';
-import { updateRiver, scheduleNextStorm } from './river.js';
+import { updateRiver, scheduleNextStorm, startStorm } from './river.js';
 import { updateSpawning, updateIncidents, spawnRandomIncident, spawnStressIncidents } from './incidents.js';
 import { updateUnits } from './resources.js';
 import { updateEvacuation } from './evacuation.js';
@@ -13,7 +13,10 @@ import { updateInterruptions, evaluateTriggers } from './interruptions.js';
 export function newGame(content, opts = {}) {
   const state = createState(content, opts);
   addLog(state, content, 'start', {}, 'stage');
-  scheduleNextStorm(state, content);
+  // The game opens in the middle of a storm (rain + lightning); the next one is scheduled when it ends.
+  const opening = tuning(content).storm.openingMs;
+  if (opening) startStorm(state, content, opening);
+  else scheduleNextStorm(state, content);
   for (let i = 0; i < tuning(content).initialIncidents; i++) spawnRandomIncident(state, content);
   return state;
 }

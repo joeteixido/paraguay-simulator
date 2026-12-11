@@ -7,6 +7,8 @@
   align-items: center;
   gap: 2px 10px;
   padding: 4px 6px;
+  background: var(--c-paper-2);
+  border-bottom: 2px solid var(--c-ink);
 }
 .hud__brand { display: none; }
 .hud__brand strong { display: block; font-size: 15px; }
@@ -57,6 +59,7 @@
   padding: 3px 6px;
   border: 2px dashed var(--c-ink-soft);
   border-radius: var(--radius);
+  background: var(--c-paper-2);
   font-size: 12px;
 }
 .tray__title { font-size: 11px; text-transform: uppercase; }

@@ -119,7 +119,8 @@
   ],
   "tuning": {
     "tickMs": 100,
-    "gameSpeed": 0.7,
+    "gameSpeed": 0.77,
+    "escalationPace": 0.7,
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,
@@ -174,6 +175,10 @@
       "floodHysteresis": 6
     },
     "storm": {
+      "openingMs": [
+        12000,
+        16000
+      ],
       "durationMs": [
         15000,
         25000

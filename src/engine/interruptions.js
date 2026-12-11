@@ -114,9 +114,15 @@ function finishActive(state, content, choiceId, auto) {
 export function chooseInterruption(state, content, choiceId) {
   const a = state.activeInterruption;
   if (!a) return fail('no_interruption');
-  if (a.elapsedMs < a.lockMs) return fail('not_ready');
+  if (a.elapsedMs < a.lockMs || a.holding) return fail('not_ready');
   const def = content.idx.interruptions[a.defId];
-  if (!(def.choices || []).some((c) => c.id === choiceId)) return fail('invalid_command');
+  const choice = (def.choices || []).find((c) => c.id === choiceId);
+  if (!choice) return fail('invalid_command');
+  // A choice with holdMs keeps the modal (and the input block) open that long before it takes effect.
+  if (choice.holdMs > 0) {
+    a.holding = { choiceId, until: a.elapsedMs + choice.holdMs, holdMs: choice.holdMs };
+    return ok();
+  }
   finishActive(state, content, choiceId, false);
   return ok();
 }
@@ -137,7 +143,8 @@ export function updateInterruptions(state, content, dt) {
   const a = state.activeInterruption;
   if (a) {
     a.elapsedMs += dt;
-    if (a.elapsedMs >= a.timeoutMs) finishActive(state, content, content.idx.interruptions[a.defId].defaultChoice ?? null, true);
+    if (a.holding) { if (a.elapsedMs >= a.holding.until) finishActive(state, content, a.holding.choiceId, false); }
+    else if (a.elapsedMs >= a.timeoutMs) finishActive(state, content, content.idx.interruptions[a.defId].defaultChoice ?? null, true);
   }
   if (I.pending.length) {
     for (const p of I.pending.filter((x) => state.elapsedMs >= x.expiresAt)) {
@@ -179,6 +186,7 @@ export function applyEffects(state, content, effects) {
           s.discontent = clamp(s.discontent + e.amount, 0, 100);
         }
         break;
+      case 'stability': state.stability = clamp(state.stability + e.amount, 0, 100); break;
       case 'shelterSupplies': for (const sh of state.shelters) sh.supplies = Math.min(100, sh.supplies + e.amount); break;
       case 'shelterCapacity': {
         const sh = [...state.shelters].sort((a, b) => (a.capacity - a.occupancy - a.reserved) - (b.capacity - b.occupancy - b.reserved))[0];

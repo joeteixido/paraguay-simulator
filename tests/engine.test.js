@@ -16,6 +16,7 @@ function quietGame(seed = 7) {
   s.incidents = [];
   s.nextSpawnAt = Infinity;
   s.storm.nextStormAt = Infinity;
+  Object.assign(s.storm, { active: false, intensity: 0, recedeUntil: 0 });
   for (const d of content.interruptions.interruptions) s.interruptions.cooldownUntil[d.id] = Infinity;
   return s;
 }
@@ -318,8 +319,8 @@ test('ranks: all ten tiers reachable and summary is consistent', () => {
 
 void botAct;
 
-test('clock: gameSpeed 0.7 runs 30% fewer ticks per real second', () => {
-  eq(content.difficulty.tuning.gameSpeed, 0.7);
+test('clock: speed factor scales ticks per real second', () => {
+  eq(content.difficulty.tuning.gameSpeed, 0.77);
   const count = (speed) => {
     let n = 0, cb = null;
     const c = createClock({ tickMs: 100, maxCatchUpTicks: 5, speed, onTick: () => n++, onFrame: () => {}, raf: (f) => { cb = f; return 1; }, caf: () => {} });
@@ -328,6 +329,73 @@ test('clock: gameSpeed 0.7 runs 30% fewer ticks per real second', () => {
     c.stop();
     return n;
   };
-  const normal = count(1), slow = count(0.7);
-  assert(Math.abs(slow / normal - 0.7) < 0.02, `ratio ${slow}/${normal}`);
+  const normal = count(1), slow = count(0.77);
+  assert(Math.abs(slow / normal - 0.77) < 0.02, `ratio ${slow}/${normal}`);
+});
+
+test('difficulty: escalationPace 0.7 delays each stage by 1/0.7', async () => {
+  const { stageIndexAt } = await import('../src/engine/difficulty.js');
+  eq(content.difficulty.tuning.escalationPace, 0.7);
+  const st = content.difficulty.stages;
+  for (let i = 1; i < st.length; i++) {
+    const at = Math.ceil(st[i].fromMs / 0.7);
+    eq(stageIndexAt(content, at - 100), i - 1, `before stage ${st[i].id}`);
+    eq(stageIndexAt(content, at), i, `at stage ${st[i].id}`);
+  }
+});
+
+test('assets: every manifest path exists and is a real image', async () => {
+  const { assetUrl } = await import('../src/engine/content.js');
+  const withPath = content.assets.assets.filter((a) => a.path);
+  assert(withPath.length >= 12, `expected art files, got ${withPath.length}`);
+  for (const a of withPath) {
+    const r = await fetch(assetUrl(content, a.path), { cache: 'no-store' });
+    assert(r.ok, `${a.id}: ${a.path} → HTTP ${r.status}`);
+    assert(/^image\//.test(r.headers.get('content-type') || ''), `${a.id}: not an image`);
+  }
+});
+
+test('storm: the game opens with an active storm that ends and schedules the next one', () => {
+  const s = newGame(content, { seed: 11 });
+  assert(s.storm.active, 'storm active at 00:00');
+  const [lo, hi] = content.difficulty.tuning.storm.openingMs;
+  assert(s.storm.endsAt >= lo && s.storm.endsAt <= hi, `opening storm length ${s.storm.endsAt}`);
+  ticks(s, hi + 200);
+  assert(!s.storm.active, 'opening storm ended');
+  assert(s.storm.nextStormAt > s.elapsedMs, 'next storm scheduled');
+});
+
+function openRumor(s) {
+  const def = content.idx.interruptions.rumor;
+  s.activeInterruption = null;
+  s.interruptions.pending = [{ uid: 501, defId: 'rumor', line: def.lines[0], expiresAt: Infinity }];
+  assert(runCommand(s, content, { type: 'openPending', uid: 501 }).ok, 'rumor opened');
+  return s.activeInterruption;
+}
+
+test('rumor: "Sellar FALSO" takes 1 s (input stays blocked), then applies', () => {
+  const s = quietGame();
+  const a = openRumor(s);
+  eq(a.lockMs, 0, 'no wait before choosing');
+  const lastId = s.log.at(-1)?.id ?? -1;
+  const stampText = [].concat(content.ui.log.rumor_stamped)[0];
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'stamp' }).ok);
+  assert(s.activeInterruption, 'modal still open while stamping');
+  eq(canOperate(s), false, 'operational input still blocked');
+  eq(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'ignore' }).reason, 'not_ready', 'no second choice while stamping');
+  ticks(s, 900);
+  assert(s.activeInterruption, 'still stamping at 0.9 s');
+  ticks(s, 200);
+  eq(s.activeInterruption, null, 'closed after 1 s');
+  assert(s.log.some((l) => l.id > lastId && l.text === stampText), 'stamp effect applied');
+});
+
+test('rumor: "Ignorar" closes immediately and lowers stability by 10', () => {
+  const s = quietGame();
+  openRumor(s);
+  s.stability = 80;
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'ignore' }).ok);
+  eq(s.activeInterruption, null, 'closed at once');
+  eq(s.stability, 70);
+  eq(canOperate(s), true);
 });

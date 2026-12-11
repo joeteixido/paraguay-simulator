@@ -48,7 +48,7 @@
     "flooded": "Zona inundada"
   },
   "services": { "electricity": "Luz", "water": "Agua", "telecom": "Señal", "access": "Acceso" },
-  "modal": { "fiction": "Diálogo ficticio · sátira", "locked": "Esperá…", "auto": "Se resuelve solo en", "simRunning": "La ciudad sigue andando" },
+  "modal": { "locked": "Esperá…", "auto": "Se resuelve solo en", "simRunning": "La ciudad sigue andando" },
   "reasons": {
     "blocked": "Estás ocupado/a con una interrupción. La ciudad sigue andando.",
     "game_over": "La partida terminó.",
@@ -61,7 +61,7 @@
     "invalid_shelter": "Eso no es un albergue. Elegí un ⛺.",
     "shelter_flooded": "{shelter} está inundado.",
     "shelter_full": "{shelter} no tiene lugar suficiente.",
-    "no_communique": "No tenés comunicados. Firmá uno cuando llegue.",
+    "no_communique": "No te quedan inspecciones. Firmá un comunicado para ganar otra.",
     "nothing_to_recall": "No hay unidades para retirar.",
     "not_ready": "Todavía no podés decidir.",
     "no_interruption": "No hay ninguna interrupción activa.",
@@ -100,8 +100,8 @@
     "shelter_low": "{sector}: el albergue se queda sin insumos.",
     "shelter_restocked": "{shelter} recibió insumos.",
     "shelter_capacity": "{shelter} habilitó más lugar (+{amount}).",
-    "communique": "Comunicado oficial para {sector}: «Oñesolucionáta, gua'u».",
-    "communique_gained": "Tenés un comunicado nuevo para usar.",
+    "communique": "Fuiste en persona a {sector}. Foto, abrazo y «Oñesolucionáta, gua'u».",
+    "communique_gained": "Comunicado firmado: tenés una inspección nueva para usar.",
     "pending_new": "Pendiente: {title}.",
     "pending_expired": "Se venció el pendiente: {title}.",
     "interruption": "{name}: «{line}»",
