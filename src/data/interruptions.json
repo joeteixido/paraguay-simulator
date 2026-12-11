@@ -4,14 +4,19 @@
   "interruptions": [
     { "id": "sole_flood", "mode": "mandatory", "characterId": "sole", "title": "Pedido por inundación",
       "trigger": { "type": "signal", "name": "flood" }, "cooldownMs": 30000,
-      "lines": ["Presidente, necesito dos móviles más, na.", "El agua ya está en la esquina, jefe. ¿Me prestás gente?"],
-      "lockMs": 1500, "timeoutMs": 12000, "defaultChoice": "defer",
-      "choices": [
-        { "id": "accept", "label": "Dale, llevá una cuadrilla", "effects": [
-          { "type": "reserveUnits", "resource": "muni", "count": 1, "durationMs": 20000 },
-          { "type": "discontent", "scope": "flooded", "amount": -15 } ] },
-        { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] }
-      ] },
+      "lines": [
+        { "text": "Presidente, necesito dos móviles más, dale na.", "choices": [
+          { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "El agua ya está en la esquina, Sr. Presidente. ¿Me prestás Polis?", "choices": [
+          { "id": "accept", "label": "Dale, llevá 1 patrullera (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "police", "count": 1, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] }
+      ],
+      "lockMs": 1500, "timeoutMs": 12000, "defaultChoice": "defer" },
 
     { "id": "ande_briefing", "mode": "mandatory", "characterId": "ande_head", "title": "Informe de la ANDE",
       "trigger": { "type": "metric", "metric": "electricityDown", "min": 4 }, "cooldownMs": 60000, "minStage": 1,
@@ -46,7 +51,7 @@
       "lines": ["Colchones oĩ. Falta dónde ponerlos.", "Los albergues están al tope, presidente."],
       "lockMs": 1500, "timeoutMs": 10000, "defaultChoice": "aid",
       "choices": [
-        { "id": "aid", "label": "Ayuda humanitaria", "effects": [ { "type": "shelterSupplies", "amount": 50 } ] },
+        { "id": "aid", "label": "Ayuda humanitaria (10 s, −20% malestar)", "holdMs": 10000, "holdLabel": "Repartiendo ayuda…", "effects": [ { "type": "shelterSupplies", "amount": 50 }, { "type": "discontent", "scope": "all", "amount": -20 } ] },
         { "id": "space", "label": "Habilitar más lugar", "effects": [ { "type": "shelterCapacity", "amount": 120 } ] }
       ] },
 
@@ -59,14 +64,25 @@
         { "id": "triage", "label": "Triaje urgente", "effects": [ { "type": "extendDeadlines", "templates": ["accident"], "ms": 12000 } ] }
       ] },
 
-    { "id": "council_session", "mode": "mandatory", "characterId": "councilors", "title": "Sesión de la Junta: 12 concejales", "countsAsMeeting": true,
+    { "id": "council_session", "mode": "mandatory", "characterId": "councilors", "title": "Sesión de la Junta: 12 concejales", "countsAsMeeting": true, "numbers": [1, 12],
       "trigger": { "type": "periodic", "everyMs": [40000, 55000] }, "cooldownMs": 20000, "minStage": 1,
       "lines": [
-        "Concejal 7: Moción para crear una comisión que estudie la comisión.",
-        "Concejala 3: Pido la palabra. Concejal 9: Yo también. Concejal 1: Y yo.",
-        "Concejal 12: ¿Alguien trajo la chipa? Sin chipa no hay quórum.",
-        { "text": "Concejala 5: Les comparto la foto del bache que vamos a declarar de interés municipal.", "image": "meme.pothole" },
-        "Los 12 concejales votaron. Empate 6 a 6. Se pasa a cuarto intermedio."
+        "Concejal {n}: Moción para crear una comisión que estudie la comisión.",
+        "Concejala {n}: Pido la palabra. Concejal {m}: Yo también. Todos: Y yo.",
+        "Concejal {n}: ¿Alguien trajo la chipa? Sin chipa no hay quórum.",
+        { "text": "Concejala {n}: Les comparto la foto del bache que vamos a declarar de interés municipal.", "image": "meme.pothole" },
+        "Los 12 concejales votaron. Empate 6 a 6. Se pasa a cuarto intermedio.",
+        "Concejal {n}: Propongo cambiarle el nombre a la calle inundada. «Avenida Laguna».",
+        "Concejala {n}: Me opongo. Concejal {m}: ¿A qué? Concejala {n}: Todavía no sé, pero me opongo.",
+        "Concejal {n}: Que conste en actas que el concejal {m} se durmió.",
+        "Concejal {m} pide minuto de silencio por el bache de la esquina. Concejal {n} pide dos.",
+        "Concejala {n}: Antes de empezar, ¿quién pone para el tereré de la sesión?",
+        "Concejal {n}: Solicito declarar de interés municipal el pronóstico de lluvia.",
+        "Se cortó la luz en la Junta. Concejal {n}: Che, ¿llamamos a la ANDE? Concejal {m}: Ya llamé, dijo que ya viene.",
+        "Concejala {n} presenta un proyecto. Concejal {m} presenta un proyecto contra el proyecto.",
+        "Concejal {n}: Propongo que la sesión sea más corta. Debate: 40 minutos.",
+        "Falta quórum: el concejal {n} fue a buscar chipa y el concejal {m} fue a buscarle a él.",
+        "Concejala {n}: Pido que se lea el acta anterior. Concejal {m}: No se escribió, estábamos sin luz."
       ],
       "lockMs": [3000, 6000], "choices": [] },
 
@@ -75,7 +91,7 @@
       "lines": ["Oñesolucionáta, gua'u.", "Redactamos un comunicado bien comunicativo."],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "archive",
       "choices": [
-        { "id": "sign", "label": "Firmar (+20% estabilidad)", "holdMs": 2000, "holdLabel": "Firmando…", "effects": [ { "type": "stability", "amount": 20 }, { "type": "logLine", "key": "communique_signed" } ] },
+        { "id": "sign", "label": "Firmar (−20% malestar)", "holdMs": 2000, "holdLabel": "Firmando…", "effects": [ { "type": "discontent", "scope": "all", "amount": -20 }, { "type": "logLine", "key": "communique_signed" } ] },
         { "id": "archive", "label": "No firmar", "effects": [] }
       ] },
 
@@ -89,7 +105,7 @@
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "ignore",
       "choices": [
         { "id": "stamp", "label": "Sellar: FALSO", "holdMs": 1000, "holdLabel": "Sellando…", "effects": [ { "type": "discontent", "scope": "random", "amount": -6 }, { "type": "log", "key": "rumor_stamped" } ] },
-        { "id": "ignore", "label": "Ignorar (−10% estabilidad)", "effects": [ { "type": "stability", "amount": -10 } ] }
+        { "id": "ignore", "label": "Ignorar (+10% malestar)", "effects": [ { "type": "discontent", "scope": "all", "amount": 10 }, { "type": "logLine", "key": "rumor_ignored", "tone": "bad" } ] }
       ] },
 
     { "id": "chipa_meme", "mode": "pending", "characterId": "chipero", "title": "Te mandaron un meme",

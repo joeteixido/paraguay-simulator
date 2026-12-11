@@ -191,7 +191,7 @@ test('ui: evacuation by dragging the group marker to a shelter sector', () => {
   const g = spawnGroup(s, content, 'banado_sur', 'zone_banado_sur');
   app.render();
   const from = screenOf(g);
-  const to = screenOf(s.sectors.sajonia);
+  const to = screenOf(s.sectors.lambare);
   const id = ++pid;
   pe('pointerdown', boardEl(), from.x, from.y, id);
   for (let i = 1; i <= 6; i++) pe('pointermove', boardEl(), from.x + ((to.x - from.x) * i) / 6, from.y + ((to.y - from.y) * i) / 6, id);
@@ -357,4 +357,14 @@ test('ui: messages arrive on the phone: chat list rows, unread badge, mandatory 
   eq(canOperate(s), false, 'input blocked while the chat is open');
   s.activeInterruption = null; s.interruptions.queue = [];
   app.render();
+});
+
+test('board: the most urgent incident of a cell is drawn on top', () => {
+  const s = quiet();
+  const calm = spawnIncident(s, content, 'fallen_tree', 'recoleta', { ignoreCap: true });
+  const hot = spawnIncident(s, content, 'burst_pipe', 'recoleta', { ignoreCap: true });
+  hot.severity = 3;
+  app.render();
+  const z = (i) => Number(fixture.querySelector(`[data-incident="${i.id}"]`)?.style.zIndex ?? -1);
+  assert(z(hot) > z(calm), `severe on top (${z(hot)} > ${z(calm)})`);
 });

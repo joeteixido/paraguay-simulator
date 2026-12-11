@@ -156,7 +156,7 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
     dispatch: { unitType: 'ande', incidentId: tree.id },
     dispatchToSector: { unitType: 'muni', sectorId: 'centro' },
     recall: { incidentId: tree.id },
-    evacuate: { groupId: 999, shelterId: 'shelter_sajonia' },
+    evacuate: { groupId: 999, shelterId: 'shelter_mra' },
     evacuateToSector: { groupId: 999, sectorId: 'sajonia' },
     communique: { sectorId: 'centro' },
     openPending: { uid: 777 },
@@ -217,13 +217,13 @@ test('flood: only eligible cells flood; invalid shelter rejected; evacuation sco
   const g = s.evacuationGroups.find((x) => x.status === 'waiting');
   assert(g, 'group spawned');
   eq(runCommand(s, content, { type: 'evacuateToSector', groupId: g.id, sectorId: 'villa_morra' }).reason, 'invalid_shelter');
-  const fdm = s.shelters.find((x) => x.id === 'shelter_sajonia');
+  const fdm = s.shelters.find((x) => x.id === 'shelter_mra');
   fdm.occupancy = fdm.capacity;
-  eq(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_sajonia' }).reason, 'shelter_full');
+  eq(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_mra' }).reason, 'shelter_full');
   fdm.occupancy = 0;
   eq(avail(s, 'sen'), 2, 'no SEN consumed by invalid drops');
   const before = s.score;
-  assert(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_centro' }).ok);
+  assert(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_lambare' }).ok);
   ticks(s, 40000);
   eq(g.status, 'sheltered');
   assert(s.score >= before + 150, 'evacuation points');
@@ -241,7 +241,8 @@ test('communiqué lowers discontent but never repairs services', () => {
   const d0 = s.sectors.luque.discontent;
   assert(d0 > 5, 'discontent rose');
   assert(runCommand(s, content, { type: 'communique', sectorId: 'luque' }).ok);
-  assert(s.sectors.luque.discontent < d0, 'discontent lowered');
+  eq(s.sectors.luque.discontent, Math.max(0, d0 - 20), 'inspection lowers 20');
+  eq(s.sectors.luque.rebound, 0, 'relief does not bounce back');
   ticks(s, 200);
   assert(!s.sectors.luque.services.electricity, 'electricity still down');
   eq(runCommand(s, content, { type: 'communique', sectorId: 'luque' }).reason, 'no_communique', 'consumable');
@@ -335,13 +336,14 @@ test('clock: speed factor scales ticks per real second', () => {
   assert(Math.abs(slow / normal - 0.77) < 0.02, `ratio ${slow}/${normal}`);
 });
 
-test('difficulty: escalationPace 0.7 delays each stage by 1/0.7', async () => {
+test('difficulty: escalationPace delays each stage by 1/pace', async () => {
   const { stageIndexAt } = await import('../src/engine/difficulty.js');
-  eq(content.difficulty.tuning.escalationPace, 0.7);
+  const pace = content.difficulty.tuning.escalationPace;
+  assert(pace > 0 && pace <= 1, `pace ${pace}`);
   const st = content.difficulty.stages;
   for (let i = 1; i < st.length; i++) {
-    const at = Math.ceil(st[i].fromMs / 0.7);
-    eq(stageIndexAt(content, at - 100), i - 1, `before stage ${st[i].id}`);
+    const at = Math.ceil(st[i].fromMs / pace) + 1;
+    eq(stageIndexAt(content, at - 200), i - 1, `before stage ${st[i].id}`);
     eq(stageIndexAt(content, at), i, `at stage ${st[i].id}`);
   }
 });
@@ -392,13 +394,15 @@ test('rumor: "Sellar FALSO" takes 1 s (input stays blocked), then applies', () =
   assert(s.log.some((l) => l.id > lastId && l.text === stampText), 'stamp effect applied');
 });
 
-test('rumor: "Ignorar" closes immediately and lowers stability by 10', () => {
+test('rumor: "Ignorar" closes immediately and raises discontent by 10 in every sector', () => {
   const s = quietGame();
   openRumor(s);
-  s.stability = 80;
+  s.sectorOrder.forEach((id, i) => { s.sectors[id].discontent = [0, 50, 95][i % 3]; });
+  const stab0 = s.stability;
   assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'ignore' }).ok);
   eq(s.activeInterruption, null, 'closed at once');
-  eq(s.stability, 70);
+  s.sectorOrder.forEach((id, i) => eq(s.sectors[id].discontent, Math.min(100, [0, 50, 95][i % 3] + 10), id));
+  eq(s.stability, stab0, 'stability untouched');
   eq(canOperate(s), true);
 });
 
@@ -424,30 +428,33 @@ test('pending: messages show as "typing" first, then stay until opened (never ex
   assert(runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid }).ok, 'opens');
 });
 
-test('communiqué: signing takes 2 s and adds 20 stability; not signing closes at once with no effect', () => {
+test('communiqué: signing takes 2 s and lowers discontent by 20 in every sector; not signing changes nothing', () => {
   const s = quietGame();
   pushPending(s, 'communique');
   runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid });
-  s.stability = 50;
+  const ids = s.sectorOrder;
+  ids.forEach((id, i) => { s.sectors[id].discontent = [80, 20, 5, 50][i % 4]; });
+  const stab0 = s.stability;
   assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'sign' }).ok);
   ticks(s, 1900);
   assert(s.activeInterruption, 'still signing at 1.9 s');
   eq(canOperate(s), false);
-  const before = s.stability;
+  const before = Object.fromEntries(ids.map((id) => [id, s.sectors[id].discontent]));
   ticks(s, 200);
   eq(s.activeInterruption, null, 'closed after 2 s');
-  const jump = s.stability - before;
-  assert(jump >= 19.5 && jump <= 20.5, `stability jump ${jump}`);
+  for (const id of ids) {
+    const expected = Math.max(0, before[id] - 20);
+    assert(Math.abs(s.sectors[id].discontent - expected) < 1, `${id}: ${before[id]} → ${s.sectors[id].discontent}, expected ≈${expected}`);
+  }
+  assert(Math.abs(s.stability - stab0) < 2, 'stability not used as the lever');
 
   const s2 = quietGame();
   pushPending(s2, 'communique');
   runCommand(s2, content, { type: 'openPending', uid: s2.interruptions.pending[0].uid });
-  s2.stability = 50;
-  const snap = JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques });
+  const snap = JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques, stability: s2.stability });
   assert(runCommand(s2, content, { type: 'chooseInterruption', choiceId: 'archive' }).ok);
   eq(s2.activeInterruption, null, 'closed at once');
-  eq(s2.stability, 50);
-  eq(JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques }), snap, 'nothing changed');
+  eq(JSON.stringify({ sectors: s2.sectors, units: s2.units, communiques: s2.communiques, stability: s2.stability }), snap, 'nothing changed');
 });
 
 test('inspections recharge one at a time up to the maximum', () => {
@@ -480,4 +487,69 @@ test('messages: some lines carry an image that reaches the open dialog', () => {
   pushPending(s, 'chipa_meme');
   runCommand(s, content, { type: 'openPending', uid: s.interruptions.pending[0].uid });
   eq(s.activeInterruption.image, 'meme.chipa');
+});
+
+test('map: Limpio east of the river, Areguá added, anchors and flood zones stay on their rows', () => {
+  const sec = Object.fromEntries(content.sectors.sectors.map((s) => [s.id, s]));
+  eq(`${sec.limpio.row},${sec.limpio.col}`, '0,3', 'Limpio moved');
+  assert(sec.aregua && !sec.mra_norte, 'Areguá in, MRA Norte out');
+  const s = newGame(content, { seed: 3 });
+  eq(s.sectors.banado_norte.x, sec.banado_norte.anchor[0], 'anchor used for markers');
+  const ch = content.sectors.world.height / content.sectors.world.rows;
+  for (const z of content.sectors.floodZones) {
+    const row = sec[z.sectors[0]].row;
+    for (const [, y] of z.polygon) assert(y >= row * ch && y <= (row + 1) * ch, `${z.id} polygon stays in row ${row}`);
+  }
+  eq(content.idx.assets['map.base'].path, 'assets/map/map.svg');
+});
+
+test('shelters: two of 150 each, in MRA and Lambaré', () => {
+  eq(content.sectors.shelters.map((x) => `${x.sectorId}:${x.capacity}`).join(','), 'mra:150,lambare:150');
+});
+
+test('interruptions: Sole asks for SEN or police; accepting lends them and lowers discontent everywhere', () => {
+  for (const [lineIdx, type, n] of [[0, 'sen', 2], [1, 'police', 1]]) {
+    const s = quietGame();
+    for (const id of s.sectorOrder) s.sectors[id].discontent = 50;
+    const free = () => s.units.filter((u) => u.type === type && u.state === 'available').length;
+    const before = free();
+    s.interruptions.queue.push({ uid: 900, defId: 'sole_flood', line: 'x', lineIdx });
+    ticks(s, 100);
+    eq(s.activeInterruption?.defId, 'sole_flood', 'Sole message open');
+    ticks(s, 1600);
+    assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'accept' }).ok, 'accept');
+    eq(free(), before - n, `${n} ${type} lent`);
+    const avg = s.sectorOrder.reduce((a, id) => a + s.sectors[id].discontent, 0) / s.sectorOrder.length;
+    assert(avg <= 40.5 && avg > 36, `average discontent 50 → ~40 (${avg.toFixed(1)})`);
+  }
+});
+
+test('interruptions: humanitarian aid takes 10 s and lowers discontent 20 everywhere', () => {
+  const s = quietGame();
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 60;
+  s.interruptions.queue.push({ uid: 901, defId: 'sen_request', line: 'x', lineIdx: 0 });
+  ticks(s, 1700);
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'aid' }).ok);
+  ticks(s, 9000);
+  assert(s.activeInterruption, 'still busy before 10 s');
+  ticks(s, 1100);
+  assert(!s.activeInterruption, 'done after 10 s');
+  assert(s.sectorOrder.every((id) => s.sectors[id].discontent < 42), 'every sector ~40');
+});
+
+test('interruptions: council lines rotate, never repeat back to back, with random councilor numbers', () => {
+  const s = quietGame();
+  const def = content.idx.interruptions.council_session;
+  const seen = new Set();
+  let prev = null;
+  for (let k = 0; k < 40; k++) {
+    s.activeInterruption = null; s.interruptions.queue = [];
+    s.interruptions.cooldownUntil.council_session = 0;
+    fireInterruption(s, content, def);
+    const e = s.interruptions.queue[0];
+    assert(e.lineIdx !== prev, 'no immediate repeat');
+    assert(!/\{[nm]\}/.test(e.line), 'placeholders filled');
+    prev = e.lineIdx; seen.add(e.line);
+  }
+  assert(seen.size >= 20, `varied lines (${seen.size})`);
 });

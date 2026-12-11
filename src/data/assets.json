@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "notes": "Placeholder manifest. path=null means 'use placeholder glyph'. Paths are relative to index.html so the game works under any static subpath. Replace with final art in Phase 4 (keep id, update path/size/anchor/source/license).",
   "assets": [
-    { "id": "map.base", "category": "map", "path": "assets/map/placeholder-map.svg", "width": 1400, "height": 1050, "anchor": [0, 0], "source": "placeholder", "license": "project-original placeholder" },
+    { "id": "map.base", "category": "map", "path": "assets/map/map.svg", "width": 1400, "height": 1050, "anchor": [0, 0], "source": "project", "license": "proprietary" },
     { "id": "effect.tomato", "category": "effect", "path": "assets/effects/tomato.svg", "width": 128, "height": 128, "anchor": [0.5, 0.5], "placeholder": { "glyph": "🍅" }, "source": "placeholder", "license": "project-original placeholder" },
 
     { "id": "vehicle.ande", "category": "vehicle", "path": "assets/vehicles/ande.png", "placeholder": { "glyph": "⚡", "color": "#f2b632" }, "source": "project", "license": "proprietary" },
@@ -33,6 +33,7 @@
     { "id": "incident.cow_crossing", "category": "incident", "path": "assets/incidents/cow_crossing.png", "placeholder": { "glyph": "🐄" }, "source": "project", "license": "proprietary" },
 
     { "id": "entity.group", "category": "entity", "path": "assets/entities/group.png", "placeholder": { "glyph": "👪" }, "source": "project", "license": "proprietary" },
+    { "id": "texture.felt", "category": "texture", "path": "assets/textures/felt.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "texture.desk", "category": "texture", "path": "assets/textures/wood_desk_pattern.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "meme.chipa", "category": "meme", "path": null, "placeholder": { "glyph": "🥯" }, "source": "placeholder", "license": "n/a" },
     { "id": "meme.cow_driver", "category": "meme", "path": null, "placeholder": { "glyph": "🐄" }, "source": "placeholder", "license": "n/a" },

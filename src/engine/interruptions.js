@@ -44,9 +44,32 @@ function triggered(state, content, def, pressure) {
 }
 
 // A line is either plain text or { "text", "image" } where image is an asset id shown inside the message.
+// Picks a line, never the same one twice in a row. "{n}" and "{m}" become two different
+// random numbers from def.numbers (e.g. which of the 12 councilors is speaking).
 function pickLine(state, def) {
-  const l = def.lines?.length ? pick(state, def.lines) : '';
-  return typeof l === 'string' ? { line: l, image: null } : { line: l.text, image: l.image || null };
+  const lines = def.lines || [];
+  if (!lines.length) return { line: '', image: null, lineIdx: null };
+  const last = state.interruptions.lastLine[def.id];
+  const options = lines.map((_, i) => i).filter((i) => lines.length < 2 || i !== last);
+  const lineIdx = pick(state, options);
+  state.interruptions.lastLine[def.id] = lineIdx;
+  const l = lines[lineIdx];
+  let text = typeof l === 'string' ? l : l.text;
+  if (def.numbers && /\{[nm]\}/.test(text)) {
+    const [lo, hi] = def.numbers;
+    const n = randInt(state, lo, hi);
+    let m = randInt(state, lo, hi - 1);
+    if (m >= n) m++;
+    text = text.replaceAll('{n}', n).replaceAll('{m}', m);
+  }
+  return { line: text, image: (typeof l === 'object' && l.image) || null, lineIdx };
+}
+
+// A line may bring its own reply buttons (e.g. Sole asks for SEN or for police).
+export function choicesFor(content, entry) {
+  const def = content.idx.interruptions[entry.defId];
+  const l = entry.lineIdx != null ? def.lines?.[entry.lineIdx] : null;
+  return (l && typeof l === 'object' && l.choices) || def.choices || [];
 }
 
 export function fireInterruption(state, content, def, { force = false } = {}) {
@@ -54,7 +77,7 @@ export function fireInterruption(state, content, def, { force = false } = {}) {
   const I = state.interruptions;
   I.cooldownUntil[def.id] = state.elapsedMs + (def.cooldownMs || 0);
   const ch = content.idx.characters[def.characterId];
-  const { line, image } = pickLine(state, def);
+  const { line, image, lineIdx } = pickLine(state, def);
   if (def.mode === 'log_only') {
     if (!def.silent) addLog(state, content, 'interruption', { name: ch.name, line }, 'notice');
     applyEffects(state, content, def.effects);
@@ -65,12 +88,12 @@ export function fireInterruption(state, content, def, { force = false } = {}) {
     // Pending messages first show as "typing…" in the tray, then stay until the player opens them.
     if ([...I.incoming, ...I.pending].some((p) => p.defId === def.id)) return false;
     if (I.incoming.length + I.pending.length >= T.pendingMax) return false;
-    I.incoming.push({ uid: state.nextIds.interruption++, defId: def.id, line, image, arriveAt: state.elapsedMs + T.pendingArrivalMs });
+    I.incoming.push({ uid: state.nextIds.interruption++, defId: def.id, line, image, lineIdx, arriveAt: state.elapsedMs + T.pendingArrivalMs });
     return true;
   }
   if (state.activeInterruption?.defId === def.id || I.queue.some((q) => q.defId === def.id)) return false;
   if (!force && I.queue.length >= T.queueMax) return false;
-  const entry = { uid: state.nextIds.interruption++, defId: def.id, line, image };
+  const entry = { uid: state.nextIds.interruption++, defId: def.id, line, image, lineIdx };
   if (force) I.queue.unshift(entry);
   else I.queue.push(entry);
   return true;
@@ -94,7 +117,7 @@ export function openInterruption(state, content, entry) {
   const ch = content.idx.characters[def.characterId];
   const lock = Array.isArray(def.lockMs) ? randInt(state, def.lockMs[0], def.lockMs[1]) : def.lockMs || 0;
   const timeout = Math.max(def.timeoutMs ?? lock, lock);
-  state.activeInterruption = { uid: entry.uid, defId: def.id, line: entry.line, image: entry.image || null, startedAt: state.elapsedMs, elapsedMs: 0, lockMs: lock, timeoutMs: timeout };
+  state.activeInterruption = { uid: entry.uid, defId: def.id, line: entry.line, image: entry.image || null, lineIdx: entry.lineIdx ?? null, startedAt: state.elapsedMs, elapsedMs: 0, lockMs: lock, timeoutMs: timeout };
   state.stats.interruptions++;
   if (def.countsAsMeeting) state.stats.meetings++;
   addLog(state, content, 'interruption', { name: ch.name, line: entry.line }, 'notice');
@@ -105,22 +128,21 @@ export function openInterruption(state, content, entry) {
 function finishActive(state, content, choiceId, auto) {
   const a = state.activeInterruption;
   const def = content.idx.interruptions[a.defId];
-  const choice = (def.choices || []).find((c) => c.id === choiceId);
+  const choice = choicesFor(content, a).find((c) => c.id === choiceId);
   state.activeInterruption = null;
   state.interruptions.lastBlockingEndedAt = state.elapsedMs;
   if (choice) {
     addLog(state, content, auto ? 'auto_choice' : 'choice', { choice: choice.label }, 'notice');
     applyEffects(state, content, choice.effects);
   }
-  emit(state, 'interruption_end', { defId: def.id, choiceId: choice?.id ?? null, auto });
+  emit(state, 'interruption_end', { defId: def.id, choiceId: choice?.id ?? null, choiceLabel: choice?.label ?? null, auto });
 }
 
 export function chooseInterruption(state, content, choiceId) {
   const a = state.activeInterruption;
   if (!a) return fail('no_interruption');
   if (a.elapsedMs < a.lockMs || a.holding) return fail('not_ready');
-  const def = content.idx.interruptions[a.defId];
-  const choice = (def.choices || []).find((c) => c.id === choiceId);
+  const choice = choicesFor(content, a).find((c) => c.id === choiceId);
   if (!choice) return fail('invalid_command');
   // A choice with holdMs keeps the modal (and the input block) open that long before it takes effect.
   if (choice.holdMs > 0) {

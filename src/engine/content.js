@@ -58,6 +58,11 @@ export function validateContent(c) {
     sectorIds.add(s.id);
     const key = `${s.row},${s.col}`;
     if (cells.has(key)) err(`celda duplicada: ${key}`);
+    if (s.anchor) {
+      const { width, height, cols, rows } = c.sectors.world;
+      const [ax, ay] = s.anchor, cw = width / cols, chh = height / rows;
+      if (!(ax >= s.col * cw && ax <= (s.col + 1) * cw && ay >= s.row * chh && ay <= (s.row + 1) * chh)) err(`sector ${s.id}: anchor fuera de su celda`);
+    }
     cells.add(key);
     if (s.row < 0 || s.row >= world.rows || s.col < 0 || s.col >= world.cols) err(`sector fuera de la grilla: ${s.id}`);
   }
@@ -108,15 +113,20 @@ export function validateContent(c) {
   for (const d of c.interruptions.interruptions) {
     if (!chars.has(d.characterId)) err(`interrupción ${d.id}: personaje ${d.characterId} inexistente`);
     if (!['log_only', 'pending', 'mandatory'].includes(d.mode)) err(`interrupción ${d.id}: modo inválido`);
-    if (d.defaultChoice && !(d.choices || []).some((x) => x.id === d.defaultChoice)) err(`interrupción ${d.id}: defaultChoice inexistente`);
+    const lineChoices = (d.lines || []).some((l) => l && typeof l === 'object' && l.choices);
+    if (d.defaultChoice && !lineChoices && !(d.choices || []).some((x) => x.id === d.defaultChoice)) err(`interrupción ${d.id}: defaultChoice inexistente`);
     if (d.mode !== 'log_only' && d.lockMs == null) err(`interrupción ${d.id}: falta lockMs (duración acotada)`);
-    if (d.mode !== 'log_only' && (d.choices || []).length && d.timeoutMs == null) err(`interrupción ${d.id}: falta timeoutMs`);
+    if (d.mode !== 'log_only' && ((d.choices || []).length || lineChoices) && d.timeoutMs == null) err(`interrupción ${d.id}: falta timeoutMs`);
     checkEffects(d.effects, `interrupción ${d.id}`);
     checkEffects(d.onStart, `interrupción ${d.id}`);
     for (const ch of d.choices || []) checkEffects(ch.effects, `interrupción ${d.id}/${ch.id}`);
     for (const l of d.lines || []) {
       if (typeof l === 'string') continue;
       if (!l?.text) err(`interrupción ${d.id}: línea sin texto`);
+      if (l.choices) {
+        for (const ch of l.choices) checkEffects(ch.effects, `interrupción ${d.id}/${ch.id}`);
+        if (d.defaultChoice && !l.choices.some((x) => x.id === d.defaultChoice)) err(`interrupción ${d.id}: una línea no tiene la respuesta por defecto ${d.defaultChoice}`);
+      }
       checkAsset(l?.image, `interrupción ${d.id} (imagen)`);
     }
     if (d.mode === 'log_only' && (d.lines || []).some((l) => typeof l !== 'string')) err(`interrupción ${d.id}: las líneas con imagen solo sirven en mensajes`);

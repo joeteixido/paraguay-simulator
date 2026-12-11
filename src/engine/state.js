@@ -22,7 +22,8 @@ export function createState(content, { seed = 1, debug = false } = {}) {
   for (const d of content.sectors.sectors) {
     sectors[d.id] = {
       id: d.id, label: d.label, row: d.row, col: d.col, tags: [...(d.tags || [])],
-      x: (d.col + 0.5) * cw, y: (d.row + 0.5) * ch,
+      // Markers gather around the cell center, or around an optional anchor on dry land inside the cell.
+      x: d.anchor ? d.anchor[0] : (d.col + 0.5) * cw, y: d.anchor ? d.anchor[1] : (d.row + 0.5) * ch,
       neighbors: [], zoneId: null, discontent: 0,
       services: { electricity: true, water: true, telecom: true, access: true },
       downMs: { electricity: 0, water: 0, telecom: 0, access: 0 },
@@ -66,7 +67,7 @@ export function createState(content, { seed = 1, debug = false } = {}) {
     evacuationGroups: [],
     shelters,
     floodZones,
-    interruptions: { queue: [], incoming: [], pending: [], cooldownUntil: {}, nextAt: {}, lastBlockingEndedAt: -1e9 },
+    interruptions: { queue: [], incoming: [], pending: [], lastLine: {}, cooldownUntil: {}, nextAt: {}, lastBlockingEndedAt: -1e9 },
     activeInterruption: null,
     communiques: T.communique.start,
     communiqueRechargeAt: T.communique.rechargeMs,

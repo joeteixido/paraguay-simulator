@@ -4,6 +4,7 @@
 // Dark messaging-app look with an own name and icon (no third-party names or logos).
 // Rendering only: the engine decides what is pending/active; the UI never pauses anything.
 import { esc, fmtTime, portraitHTML, messageImageHTML } from './dom.js';
+import { choicesFor } from '../engine/interruptions.js';
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>',
@@ -97,7 +98,7 @@ export function createPhone(listEl, chatEl, content, ctx) {
   function build(a) {
     const def = content.idx.interruptions[a.defId];
     const ch = content.idx.characters[def.characterId];
-    const replies = (def.choices || []).map((c) => `<button type="button" class="reply" data-choice="${esc(c.id)}" disabled>${esc(c.label)}</button>`).join('');
+    const replies = choicesFor(content, a).map((c) => `<button type="button" class="reply" data-choice="${esc(c.id)}" disabled>${esc(c.label)}</button>`).join('');
     chatEl.innerHTML = `
       <div class="phone__backdrop"></div>
       <section class="phone phone-chat" role="alertdialog" aria-modal="true" aria-labelledby="phone-title">
@@ -164,11 +165,11 @@ export function createPhone(listEl, chatEl, content, ctx) {
     const clock = fmtTime(state.elapsedMs);
     const clockEl = chatEl.querySelector('[data-clock]');
     if (clockEl.textContent !== clock) clockEl.textContent = clock;
-    const presence = def.choices?.length ? T.online : T.typing;
+    const presence = choicesFor(content, a).length ? T.online : T.typing;
     const pEl = chatEl.querySelector('[data-presence]');
     if (pEl.textContent !== presence) { pEl.textContent = presence; pEl.classList.toggle('is-typing', presence === T.typing); }
     if (a.holding) {
-      const c = def.choices.find((x) => x.id === a.holding.choiceId);
+      const c = choicesFor(content, a).find((x) => x.id === a.holding.choiceId);
       const text = c?.holdLabel ? `${c.label} · ${c.holdLabel}` : c?.label;
       if (chatEl.querySelector('[data-sent-text]').textContent !== text) showSent(text, ICON.tick, state.elapsedMs);
       return;
@@ -190,8 +191,7 @@ export function createPhone(listEl, chatEl, content, ctx) {
     // Called from the app's event loop when an interruption ends: show the sent reply briefly.
     ended(ev, state) {
       if (uid === null) return;
-      const def = content.idx.interruptions[ev.defId];
-      const c = def?.choices?.find((x) => x.id === ev.choiceId);
+      const c = ev.choiceLabel ? { label: ev.choiceLabel } : null;
       if (c) showSent(c.label, ICON.ticks, state.elapsedMs);
       closingUntil = performance.now() + (c ? CLOSE_MS : 250);
       chatEl.classList.add('is-closing');

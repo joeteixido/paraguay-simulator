@@ -24,7 +24,7 @@ export function createBoard(el, content) {
       <span class="cell__more"></span>
     </div>`).join('');
   const labels = [
-    ...content.sectors.decorations.map((d) => `<span class="map-label map-label--${d.kind}" style="left:${d.x}px;top:${d.y}px">${esc(d.label)}</span>`),
+    ...content.sectors.decorations.map((d) => `<span class="map-label map-label--${d.kind}" style="left:${d.x}px;top:${d.y}px;--rot:${Number(d.rotate) || 0}deg">${esc(d.label)}</span>`),
     ...content.sectors.landmarks.map((l) => `<span class="landmark" style="left:${l.x}px;top:${l.y}px"><i></i>${esc(l.label)}</span>`),
   ].join('');
   const floods = content.sectors.floodZones.map((z) => `<polygon class="flood" data-zone="${z.id}" points="${z.polygon.map((p) => p.join(',')).join(' ')}"/>`).join('');
@@ -173,22 +173,34 @@ export function createBoard(el, content) {
     if (n._t !== t) { n._t = t; n.style.transform = t; }
   };
 
+  // Urgency: critical first, then severity, then the one closest to failing or escalating.
+  function urgency(inc) {
+    const tpl = content.idx.templates[inc.templateId];
+    const left = Math.min(inc.deadlineMs != null ? inc.deadlineMs - inc.ageMs : Infinity, inc.nextEscalationMs ?? Infinity);
+    return (tpl.critical ? 1e6 : 0) + inc.severity * 1e5 + (Number.isFinite(left) ? Math.max(0, 99999 - left / 10) : 0);
+  }
+
   function renderIncidents(state, source) {
     const maxPer = content.difficulty.tuning.ui.maxMarkersPerSector;
     const bySector = {};
     for (const inc of state.incidents) if (inc.status === 'open') (bySector[inc.sectorId] ||= []).push(inc);
     const visible = new Set();
+    const stack = new Map();
     for (const list of Object.values(bySector)) {
-      list.sort((a, b) => (content.idx.templates[b.templateId].critical ? 1 : 0) - (content.idx.templates[a.templateId].critical ? 1 : 0) || b.severity - a.severity || a.id - b.id);
-      list.slice(0, maxPer).forEach((i) => visible.add(i.id));
+      list.sort((a, b) => urgency(b) - urgency(a) || a.id - b.id);
+      // Most urgent on top; incidents stay below vehicles and groups (z 3+).
+      list.slice(0, maxPer).forEach((i, k) => { visible.add(i.id); stack.set(i.id, String(Math.max(0, 2 - k))); });
     }
     sync(pools.incident, state.incidents.filter((i) => i.status === 'open'), (i) => i.id, (inc) => {
       const n = document.createElement('div');
+      n.dataset.incident = inc.id;
       n.innerHTML = `<i class="incident__ring"></i>${assetHTML(content, content.idx.templates[inc.templateId].asset)}<span class="incident__sev"></span><span class="incident__slots"></span>`;
       return n;
     }, (n, inc) => {
       const tpl = content.idx.templates[inc.templateId];
       n.hidden = !visible.has(inc.id);
+      const z = stack.get(inc.id) || '0';
+      if (n.style.zIndex !== z) n.style.zIndex = z;
       place(n, inc.x, inc.y);
       const working = inc.slots.length > 0 && inc.slots.every((s) => s.arrived);
       const targeted = source?.kind === 'resource' && inc.slots.some((s) => !s.unitId && s.types.includes(source.type));

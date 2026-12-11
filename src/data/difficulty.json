@@ -120,7 +120,7 @@
   "tuning": {
     "tickMs": 100,
     "gameSpeed": 0.77,
-    "escalationPace": 0.7,
+    "escalationPace": 0.4,
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,
@@ -203,7 +203,7 @@
       "max": 3,
       "relief": 20,
       "rechargeMs": 30000,
-      "reboundFraction": 0.5,
+      "reboundFraction": 0,
       "durationMs": 25000
     },
     "interruptions": {

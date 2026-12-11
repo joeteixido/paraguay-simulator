@@ -60,7 +60,6 @@
 .incident.sev-2 { --ring: #e07b2a; }
 .incident.sev-3 { --ring: var(--c-bad); }
 .incident.is-critical .incident__ring::after { border-color: var(--c-bad); border-width: 6px; }
-.incident.is-critical { z-index: 2; }
 .incident.is-working { --ring: var(--c-good); }
 .incident.is-working > .glyph, .incident.is-working > .sprite { animation: work 0.6s ease-in-out infinite alternate; }
 .incident.is-passive .incident__ring { background: rgba(79, 143, 191, 0.6); }

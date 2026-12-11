@@ -36,3 +36,6 @@ node_modules/
 # Test artifacts
 tests/output/
 *.log
+
+# Preview renders are not part of the game
+assets/map/map-preview.png
