@@ -55,6 +55,7 @@
     { "id": "portrait.massivo_bro", "category": "portrait", "path": "assets/portraits/massivo_bro.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.jasy_jatere", "category": "portrait", "path": "assets/portraits/jasy_jatere.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.chipero", "category": "portrait", "path": "assets/portraits/chipero.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
-    { "id": "portrait.radio", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" }
+    { "id": "portrait.radio", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
+    { "id": "ui.result_card", "category": "ui", "path": "assets/ui/result-card.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" }
   ]
 }

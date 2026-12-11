@@ -2,13 +2,15 @@
 import { esc, fmtTime } from './dom.js';
 import { track } from './analytics.js';
 import { load, save } from './storage.js';
+import { loadCardTemplate, buildCard, renderCardPng, cardObjectUrl, preparePhoto } from './sharecard.js';
 
 export function createScreens(el, content, ctx) {
   const R = content.results;
   const U = content.ui;
   let current = null;
 
-  function hide() { el.hidden = true; el.innerHTML = ''; current = null; }
+  let cleanup = () => {};
+  function hide() { cleanup(); el.hidden = true; el.innerHTML = ''; current = null; }
 
   function showStart() {
     current = 'start';
@@ -26,6 +28,7 @@ export function createScreens(el, content, ctx) {
   }
 
   function showResults(summary) {
+    cleanup();
     current = 'results';
     const best = Number(load('best', 0)) || 0;
     const isBest = !summary.debug && summary.score > best;
@@ -41,7 +44,17 @@ export function createScreens(el, content, ctx) {
         <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span></p>
         <dl class="results__stats"><div><dt>${esc(RU.time)}</dt><dd>${fmtTime(summary.timeMs)}</dd></div>${stats}</dl>
         <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
-        <label class="results__nick">${esc(R.ui.nameLabel)} <input type="text" maxlength="24" autocomplete="nickname" placeholder="${esc(RU.nicknamePlaceholder)}" data-nick></label>
+        <div class="results__share">
+          <img class="results__preview" alt="${esc(R.ui.cardPreview)}" width="1080" height="1920" data-card-preview hidden>
+          <div class="results__share-controls">
+            <label class="results__nick">${esc(R.ui.nameLabel)} <input type="text" maxlength="24" autocomplete="nickname" placeholder="${esc(RU.nicknamePlaceholder)}" data-nick></label>
+            <div class="results__photo" data-photo-controls hidden>
+              <label class="btn btn--small results__photo-btn"><span data-photo-label>${esc(R.ui.photoAdd)}</span><input class="visually-hidden" type="file" accept="image/*" data-photo></label>
+              <button type="button" class="btn btn--small" data-photo-remove hidden>${esc(R.ui.photoRemove)}</button>
+              <p class="results__photo-note">${esc(R.ui.photoNote)}</p>
+            </div>
+          </div>
+        </div>
         <div class="results__actions">
           <button type="button" class="btn" data-download>${esc(R.ui.downloadImage)}</button>
           <button type="button" class="btn" data-share>${esc(R.ui.share)}</button>
@@ -50,17 +63,70 @@ export function createScreens(el, content, ctx) {
         <p class="screen__fiction">${esc(R.ui.fictionNotice)}</p>
       </div>`;
     const nick = () => el.querySelector('[data-nick]').value.trim().slice(0, 24);
+    // Optional player photo: only in memory while this screen is open.
+    let photo = null;
+    let previewUrl = null;
+    let previewTimer = 0;
+    let alive = true;
+    const preview = el.querySelector('[data-card-preview]');
+    const photoInput = el.querySelector('[data-photo]');
+    const removeBtn = el.querySelector('[data-photo-remove]');
+    const cardOpts = () => ({ nickname: nick(), url: gameUrl(content), photo });
+    const refreshPreview = async () => {
+      try {
+        const tpl = await loadCardTemplate(content);
+        if (!alive) return;
+        const next = cardObjectUrl(buildCard(tpl, content, summary, cardOpts()));
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = next;
+        preview.src = next;
+        preview.hidden = false;
+        el.querySelector('[data-photo-controls]').hidden = false;
+      } catch {
+        // Template unavailable: the classic card is used for download/share.
+      }
+    };
+    cleanup = () => {
+      alive = false;
+      clearTimeout(previewTimer);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      photo = null;
+      cleanup = () => {};
+    };
+    const setPhoto = (dataUrl) => {
+      photo = dataUrl;
+      removeBtn.hidden = !photo;
+      el.querySelector('[data-photo-label]').textContent = photo ? R.ui.photoChange : R.ui.photoAdd;
+      refreshPreview();
+    };
+    el.querySelector('[data-nick]').addEventListener('input', () => {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(refreshPreview, 250);
+    });
+    photoInput.addEventListener('change', async () => {
+      const file = photoInput.files?.[0];
+      photoInput.value = '';
+      if (!file) return;
+      try {
+        setPhoto(await preparePhoto(file));
+      } catch {
+        ctx.toast(R.ui.photoInvalid, 'bad');
+      }
+    });
+    removeBtn.addEventListener('click', () => setPhoto(null));
+    refreshPreview();
     el.querySelector('[data-again]').addEventListener('click', () => ctx.startGame());
     el.querySelector('[data-download]').addEventListener('click', async () => {
       track('share', { method: 'download', score: summary.score });
-      const blob = await makeShareCard(content, summary, { nickname: nick(), url: gameUrl(content) });
+      const blob = await makeShareCard(content, summary, cardOpts());
       if (blob) downloadBlob(blob, `presidencia-py-${summary.score}.png`);
     });
     el.querySelector('[data-share]').addEventListener('click', async () => {
       track('share', { method: 'share', score: summary.score });
       const url = gameUrl(content);
       const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
-      const blob = await makeShareCard(content, summary, { nickname: nick(), url });
+      const blob = await makeShareCard(content, summary, { ...cardOpts(), url });
       try {
         const file = blob ? new File([blob], `presidencia-py-${summary.score}.png`, { type: 'image/png' }) : null;
         if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
@@ -189,7 +255,17 @@ export function drawShareCard(canvas, content, summary, { nickname = '', url = '
   return canvas;
 }
 
-export function makeShareCard(content, summary, opts) {
+// New SVG-based card first; the classic canvas card stays as fallback.
+export async function makeShareCard(content, summary, opts = {}) {
+  try {
+    const tpl = await loadCardTemplate(content);
+    return await renderCardPng(buildCard(tpl, content, summary, opts));
+  } catch {
+    return makeClassicCard(content, summary, opts);
+  }
+}
+
+export function makeClassicCard(content, summary, opts) {
   const canvas = drawShareCard(document.createElement('canvas'), content, summary, opts);
   return new Promise((resolve) => {
     try { canvas.toBlob((b) => resolve(b), 'image/png'); } catch { resolve(null); }

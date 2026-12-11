@@ -421,3 +421,159 @@ test('analytics: off in tests/localhost; events carry only game numbers', async 
   eq(sent[0][1], 'game_over');
   assert(!('nickname' in sent[0][2]) && !('email' in sent[0][2]), 'no personal data');
 });
+
+// ---- Result card from the SVG master (assets/ui/result-card.svg) ----
+async function cardKit() {
+  const sc = await import('../src/ui/sharecard.js');
+  const tpl = await sc.loadCardTemplate(content);
+  const s = newQuiet();
+  s.score = 12586; s.elapsedMs = 383000;
+  Object.assign(s.stats, { resolved: 85, prevented: 52, evacuated: 3, meetings: 4 });
+  return { sc, tpl, base: summarize(s, content) };
+}
+function newQuiet() {
+  app.startGame(7);
+  const s = app.state;
+  s.nextSpawnAt = Infinity;
+  return s;
+}
+function measure(svg) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-5000px;top:0;width:1080px;height:1920px;';
+  const node = document.importNode(svg, true);
+  host.appendChild(node);
+  document.body.appendChild(host);
+  const box = (id) => node.querySelector(`[id="${id}"]`).getBBox();
+  return { node, box, done: () => host.remove() };
+}
+// Width/height straight from the PNG IHDR header (createImageBitmap stalls under headless virtual time).
+async function pngSize(blob) {
+  const v = new DataView(await blob.arrayBuffer());
+  assert(v.getUint32(0) === 0x89504e47 && v.getUint32(12) === 0x49484452, 'is a PNG');
+  return [v.getUint32(16), v.getUint32(20)];
+}
+async function photoFile(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c33'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#33c'; g.fillRect(w / 4, h / 4, w / 2, h / 2);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  return new File([blob], 'p.png', { type: 'image/png' });
+}
+
+test('result card: SVG master fills real stats, rank and message; texts set safely', async () => {
+  const { sc, tpl, base } = await cardKit();
+  const svg = sc.buildCard(tpl, content, base, { nickname: '<b>Che</b>', url: 'https://example.test/juego/' });
+  const $ = (id) => svg.querySelector(`[id="${id}"]`);
+  eq($('rank-title').textContent, base.rank.title.toLocaleUpperCase('es'));
+  eq($('score').textContent, (12586).toLocaleString('es-PY'));
+  eq($('incidents-resolved').textContent, '85');
+  eq($('cascades-prevented').textContent, '52');
+  eq($('groups-evacuated').textContent, '3');
+  eq($('meetings-survived').textContent, '4');
+  assert($('score-caption').textContent.includes('06:23'), 'time in caption');
+  eq($('player-name').textContent, '<b>Che</b>');
+  eq(svg.querySelectorAll('b').length, 0, 'nickname never parsed as markup');
+  assert($('rank-message').textContent.includes(base.message), 'rank message');
+  eq($('game-url').textContent, content.results.shareCard.displayUrl || 'example.test/juego');
+  eq($('brand-line-1').textContent, 'PRESIDENCIA PY');
+  eq($('player-photo').getAttribute('visibility'), 'hidden', 'no photo by default');
+  assert(tpl.documentElement.querySelector('[id="score"]').textContent !== '' && tpl.documentElement.querySelector('[id="player-name"]').textContent === '', 'template untouched (cloned per render)');
+});
+
+test('result card: long title, long message, long nickname and huge score never overflow', async () => {
+  const { sc, tpl, base } = await cardKit();
+  const long = {
+    ...base,
+    score: 987654321,
+    rank: { ...base.rank, title: 'Leyenda del Palacio de López y de todo el Gran Asunción' },
+    message: 'Te van a poner una estatua sin bache alrededor, por primera vez en la historia, y el chipero, Massivo Bro, Monseñor y los doce concejales van a votar a favor por unanimidad mientras llueve sobre Ñemby, Lambaré y Fernando de la Mora sin parar.',
+  };
+  const m = measure(sc.buildCard(tpl, content, long, { nickname: 'WWWWWWWWWWWWWWWWWWWWWWWW', url: 'https://joeteixido.github.io/paraguay-simulator/' }));
+  try {
+    for (const id of ['rank-title', 'player-name', 'score', 'score-caption']) {
+      const b = m.box(id);
+      assert(b.x >= 95 && b.x + b.width <= 985, `${id} inside 888 px (x ${Math.round(b.x)}..${Math.round(b.x + b.width)})`);
+    }
+    const msg = m.box('rank-message');
+    const lines = m.node.querySelector('[id="rank-message"]').querySelectorAll('tspan').length;
+    assert(lines >= 1 && lines <= 3, `message lines ${lines}`);
+    assert(msg.y >= 1380 && msg.y + msg.height <= 1522, `message between stats and footer (${Math.round(msg.y)}..${Math.round(msg.y + msg.height)})`);
+    assert(msg.x >= 95 && msg.x + msg.width <= 985, 'message width');
+    const url = m.box('game-url');
+    assert(url.x >= 226 && url.x + url.width <= 854, 'url inside pill');
+    for (const id of ['brand-line-1', 'brand-line-2']) assert(m.box(id).x >= 415, `${id} clear of the crest`);
+  } finally {
+    m.done();
+  }
+});
+
+test('result card: photo is cropped square 512×512 locally; invalid files rejected; removal', async () => {
+  const { sc, tpl, base } = await cardKit();
+  for (const [w, h] of [[300, 600], [900, 400]]) {
+    const url = await sc.preparePhoto(await photoFile(w, h));
+    assert(url.startsWith('data:image/jpeg'), 'embedded data URL');
+    const img = new Image();
+    await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+    eq(`${img.naturalWidth}x${img.naturalHeight}`, '512x512', `crop of ${w}x${h}`);
+    const svg = sc.buildCard(tpl, content, base, { photo: url });
+    eq(svg.querySelector('[id="player-photo"]').getAttribute('visibility'), 'visible');
+    eq(svg.querySelector('[id="photo-placeholder"]').getAttribute('visibility'), 'hidden');
+  }
+  let err = '';
+  try { await sc.preparePhoto(new File(['hola'], 'x.txt', { type: 'text/plain' })); } catch (e) { err = e.message; }
+  eq(err, 'type');
+  err = '';
+  try { await sc.preparePhoto({ type: 'image/png', size: sc.PHOTO_MAX_BYTES + 1 }); } catch (e) { err = e.message; }
+  eq(err, 'size');
+  err = '';
+  try { await sc.preparePhoto(new File(['not an image'], 'x.png', { type: 'image/png' })); } catch (e) { err = e.message; }
+  eq(err, 'decode');
+});
+
+test('result card: exported PNG is exactly 1080×1920, with and without photo', async () => {
+  const { sc, tpl, base } = await cardKit();
+  const plain = await sc.renderCardPng(sc.buildCard(tpl, content, base, { nickname: 'Tester' }));
+  eq((await pngSize(plain)).join('x'), '1080x1920');
+  const photo = await sc.preparePhoto(await photoFile(640, 480));
+  const withPhoto = await sc.renderCardPng(sc.buildCard(tpl, content, base, { photo }));
+  eq((await pngSize(withPhoto)).join('x'), '1080x1920');
+  const viaShare = await makeShareCard(content, base, { nickname: 'X', url: 'https://example.test/', photo });
+  eq((await pngSize(viaShare)).join('x'), '1080x1920');
+  const pixel = async (blob) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+    URL.revokeObjectURL(url);
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1920;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    return [...g.getImageData(540, 550, 1, 1).data];
+  };
+  const [r, gr, b] = await pixel(withPhoto);
+  assert(b > 150 && r < 100 && gr < 100, `photo centre drawn (rgb ${r},${gr},${b})`);
+  const [r2, , b2] = await pixel(plain);
+  assert(r2 > 200 && b2 > 200, 'placeholder area light without photo');
+  return `PNG ${plain.size} / ${withPhoto.size} bytes`;
+});
+
+test('ui: results screen shows card preview and photo controls; screen cleans up', async () => {
+  const s = newQuiet();
+  s.score = 15000;
+  s.stability = 0;
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
+  app.tick(40);
+  app.render();
+  const screen = fixture.querySelector('[data-screen]');
+  const preview = screen.querySelector('[data-card-preview]');
+  for (let i = 0; i < 100 && preview.hidden; i++) await new Promise((r) => setTimeout(r, 20));
+  assert(!preview.hidden && preview.src.startsWith('blob:'), 'preview shown');
+  assert(!screen.querySelector('[data-photo-controls]').hidden, 'photo controls');
+  eq(screen.querySelector('[data-photo]').getAttribute('accept'), 'image/*');
+  assert(screen.querySelector('[data-photo-remove]').hidden, 'no remove button without photo');
+  assert(!screen.querySelector('.results__preview')?.closest('[data-download]'), 'controls outside the exported graphic');
+  screen.querySelector('[data-again]').click();
+  assert(screen.hidden && !screen.querySelector('[data-card-preview]'), 'cleaned on restart');
+});

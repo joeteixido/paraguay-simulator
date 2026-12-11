@@ -133,13 +133,24 @@
     "nameLabel": "Nombre o apodo",
     "emailLabel": "Correo electrónico (opcional)",
     "privacyNotice": "Tu correo nunca aparece en el ranking ni en la imagen compartida.",
-    "fictionNotice": "Juego de ficción satírica, no oficial. La calificación corresponde al jugador."
+    "fictionNotice": "Juego de ficción satírica, no oficial. La calificación corresponde al jugador.",
+    "cardPreview": "Vista previa de tu tarjeta",
+    "photoAdd": "📷 Agregar mi foto",
+    "photoChange": "📷 Cambiar foto",
+    "photoRemove": "Quitar foto",
+    "photoNote": "Opcional. Tu foto queda solo en este dispositivo: no se sube ni se guarda.",
+    "photoInvalid": "Esa imagen no sirve. Probá con otra foto (máx. 15 MB)."
   },
   "shareCard": {
     "width": 1080,
     "height": 1920,
     "headline": "Presidencia Py Simulator",
     "subtitle": "Dificultad: Paraguay",
-    "challenge": "¿Podés superar mi récord, che ra'a?"
+    "challenge": "¿Podés superar mi récord, che ra'a?",
+    "displayUrl": "presidencia.webrecce.com",
+    "brandLines": [
+      "PRESIDENCIA PY",
+      "SIMULATOR"
+    ]
   }
 }
