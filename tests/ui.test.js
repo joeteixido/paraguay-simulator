@@ -368,3 +368,17 @@ test('board: the most urgent incident of a cell is drawn on top', () => {
   const z = (i) => Number(fixture.querySelector(`[data-incident="${i.id}"]`)?.style.zIndex ?? -1);
   assert(z(hot) > z(calm), `severe on top (${z(hot)} > ${z(calm)})`);
 });
+
+test('board: a shelter shows its free places and drops by the group size when a group is sent', () => {
+  const s = quiet();
+  const sh = s.shelters.find((x) => x.id === 'shelter_mra');
+  const label = () => fixture.querySelectorAll('.shelter__count')[s.shelters.indexOf(sh)].textContent;
+  app.render();
+  eq(label(), String(sh.capacity), 'empty shelter shows full capacity');
+  sh.reserved = 30;
+  app.render();
+  eq(label(), String(sh.capacity - 30), 'minus 30 on the way');
+  sh.reserved = 0; sh.occupancy = sh.capacity;
+  app.render();
+  eq(label(), 'Lleno', 'full');
+});

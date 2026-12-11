@@ -261,7 +261,10 @@ export function createBoard(el, content) {
       const cls = `marker shelter${low ? ' is-low' : ''}${targets?.has(sh.sectorId) ? ' is-target' : ''}${targets && !targets.has(sh.sectorId) ? ' is-invalid' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       n.children[1].firstChild.style.width = `${Math.min(100, ((sh.occupancy + sh.reserved) / sh.capacity) * 100)}%`;
-      setHTML(n.children[2], `${sh.occupancy}/${sh.capacity}`);
+      // Shows the places still free: sending a group subtracts its size right away (on the way counts too).
+      const free = Math.max(0, sh.capacity - sh.occupancy - sh.reserved);
+      setHTML(n.children[2], free > 0 ? String(free) : esc(content.ui.shelterFull || 'Lleno'));
+      n.title = `${sh.label}: ${free} lugares libres de ${sh.capacity}`;
     });
   }
 
