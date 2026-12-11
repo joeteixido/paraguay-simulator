@@ -575,3 +575,12 @@ test('interruptions: Monseñor calls only after 3:00; praying lowers discontent 
   assert(s.sectorOrder.every((id) => s.sectors[id].discontent <= 21), 'discontent 50 → ~20');
   assert(s.stability - before > 19, `stability +20 (${before.toFixed(1)} → ${s.stability.toFixed(1)})`);
 });
+
+test('interruptions: the first message (communiqué) reaches the phone at 0:30', () => {
+  const s = newGame(content, { seed: 4 });
+  s.nextSpawnAt = Infinity;
+  ticks(s, 29000);
+  assert(!s.interruptions.pending.some((p) => p.defId === 'communique'), 'not yet at 0:29');
+  ticks(s, 1500);
+  assert(s.interruptions.pending.some((p) => p.defId === 'communique'), 'arrived by 0:30');
+});

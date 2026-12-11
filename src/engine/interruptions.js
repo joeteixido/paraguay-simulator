@@ -34,7 +34,8 @@ function triggered(state, content, def, pressure) {
     case 'metric': return metric(state, content, tr.metric) >= tr.min;
     case 'random': return chance(state, (tr.perMin / 60) * pressure);
     case 'periodic': {
-      if (I.nextAt[def.id] == null) I.nextAt[def.id] = state.elapsedMs + randRange(state, tr.everyMs) / pressure;
+      // Optional firstAtMs: the first message comes at a fixed game time, the rest at the usual pace.
+      if (I.nextAt[def.id] == null) I.nextAt[def.id] = tr.firstAtMs ?? state.elapsedMs + randRange(state, tr.everyMs) / pressure;
       if (state.elapsedMs < I.nextAt[def.id]) return false;
       I.nextAt[def.id] = state.elapsedMs + randRange(state, tr.everyMs) / pressure;
       return true;

@@ -63,6 +63,15 @@
   font-weight: 900;
   font-size: 18px;
 }
+img.portrait {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--c-paper-2);
+}
 .portrait--sm { width: 30px; height: 30px; font-size: 10px; border-width: 2px; }
 .portrait__glyph { font-family: var(--font-emoji); font-size: 1.7em; line-height: 1; }
 .portrait--sm .portrait__glyph { font-size: 16px; }

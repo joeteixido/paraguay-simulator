@@ -5,7 +5,7 @@
     { "id": "sole_flood", "mode": "mandatory", "characterId": "sole", "title": "Pedido por inundación",
       "trigger": { "type": "signal", "name": "flood" }, "cooldownMs": 30000,
       "lines": [
-        { "text": "Presidente, necesito dos móviles más, dale na.", "choices": [
+        { "text": "Presidente, necesito dos móviles SEM más, dale na.", "choices": [
           { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
             { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
             { "type": "discontent", "scope": "all", "amount": -10 } ] },
@@ -29,7 +29,7 @@
 
     { "id": "essap_explanation", "mode": "mandatory", "characterId": "essap_head", "title": "Explicación de ESSAP",
       "trigger": { "type": "metric", "metric": "waterDown", "min": 4 }, "cooldownMs": 60000, "minStage": 1,
-      "lines": ["Técnicamente inviable, presidente.", "El agua está. Lo que no está es la presión."],
+      "lines": ["Técnicamente inviable, presidente.", "El agua está. Lo que nos falta es la presión."],
       "lockMs": 3000, "timeoutMs": 9000, "defaultChoice": "ok",
       "choices": [
         { "id": "generator", "label": "¿Y el generador?", "effects": [
@@ -87,8 +87,8 @@
       "lockMs": [3000, 6000], "choices": [] },
 
     { "id": "communique", "mode": "pending", "characterId": "press", "title": "Comunicado listo para firmar",
-      "trigger": { "type": "periodic", "everyMs": [28000, 42000] }, "cooldownMs": 15000,
-      "lines": ["Oñesolucionáta, gua'u.", "Redactamos un comunicado bien comunicativo."],
+      "trigger": { "type": "periodic", "everyMs": [28000, 42000], "firstAtMs": 27000 }, "cooldownMs": 15000,
+      "lines": ["Oñesolucionáta presi, tranquilo.", "Redactamos un comunicado bien purete."],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "archive",
       "choices": [
         { "id": "sign", "label": "Firmar (−20% malestar)", "holdMs": 2000, "holdLabel": "Firmando…", "effects": [ { "type": "discontent", "scope": "all", "amount": -20 }, { "type": "logLine", "key": "communique_signed" } ] },
@@ -143,9 +143,9 @@
       "lockMs": 2500, "timeoutMs": 6000, "defaultChoice": "search",
       "choices": [ { "id": "search", "label": "Buscar debajo del asiento", "effects": [] } ] },
 
-    { "id": "pombero", "mode": "log_only", "characterId": "pombero", "title": "Pombero", "folklore": true,
+    { "id": "massivo_bro", "mode": "log_only", "characterId": "massivo_bro", "title": "Massivo Bro", "folklore": true,
       "trigger": { "type": "random", "perMin": 0.35 }, "cooldownMs": 60000, "minStage": 2,
-      "lines": ["Alguien dejó caña para el Pombero cerca de un transformador. Mala idea."],
+      "lines": ["Massivo Bro colgó su parlante en un transformador para el live. Se fue la luz, pero el live siguió.", "Massivo Bro hizo un challenge con un poste de luz. El poste perdió.", "Massivo Bro: «Bro, ¿y si conectamos el aire al transformador?». Nadie lo detuvo a tiempo."],
       "effects": [ { "type": "spawnIncident", "template": "pombero_mishap", "sector": "random" } ] },
 
     { "id": "chipero", "mode": "log_only", "characterId": "chipero", "title": "Chipero",

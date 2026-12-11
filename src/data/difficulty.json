@@ -120,7 +120,7 @@
   "tuning": {
     "tickMs": 100,
     "gameSpeed": 0.77,
-    "escalationPace": 0.4,
+    "escalationPace": 0.5,
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,

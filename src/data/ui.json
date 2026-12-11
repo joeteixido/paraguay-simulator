@@ -32,7 +32,7 @@
   "logTitle": "Radio",
   "logExpand": "Ver todo",
   "logCollapse": "Ver menos",
-  "phone": { "appName": "Chats", "empty": "Sin mensajes nuevos", "queued": "{count} mensaje(s) más en camino…", "typing": "escribiendo…", "photo": "Foto", "online": "en línea", "today": "HOY", "cityRunning": "La ciudad sigue andando", "placeholder": "Elegí una respuesta", "wait": "Esperá que terminen…" },
+  "phone": { "appName": "Guassak", "empty": "Sin mensajes nuevos", "queued": "{count} mensaje(s) más en camino…", "typing": "escribiendo…", "photo": "Foto", "online": "en línea", "today": "HOY", "cityRunning": "La ciudad sigue andando", "placeholder": "Elegí una respuesta", "wait": "Esperá que terminen…" },
   "info": {
     "close": "Cerrar",
     "discontent": "Malestar",

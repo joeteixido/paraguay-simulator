@@ -1,5 +1,5 @@
 // The president's phone: every message (pending or mandatory interruption) arrives here.
-// - Chat list ("Chats"): pending messages, "typing…" countdowns and messages on the way.
+// - Chat list ("Guassak"): pending messages, "typing…" countdowns and messages on the way.
 // - Open chat: the active interruption as a conversation; the choices are quick replies.
 // Dark messaging-app look with an own name and icon (no third-party names or logos).
 // Rendering only: the engine decides what is pending/active; the UI never pauses anything.

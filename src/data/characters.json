@@ -14,7 +14,7 @@
     { "id": "press", "name": "Prensa de Palacio", "role": "Comunicación", "initials": "PR", "glyph": "🎙️", "color": "#8a5aa8", "asset": "portrait.press" },
     { "id": "weather", "name": "Meteorología", "role": "Pronóstico (puede fallar)", "initials": "MET", "glyph": "🌦️", "color": "#4f8fbf", "asset": "portrait.weather" },
     { "id": "redes", "name": "Redes sociales", "role": "Rumores", "initials": "#", "glyph": "📱", "color": "#555555", "asset": "portrait.redes" },
-    { "id": "pombero", "name": "Pombero", "role": "Folklore", "initials": "P", "glyph": "👣", "color": "#3b2e22", "asset": "portrait.pombero", "folklore": true },
+    { "id": "massivo_bro", "name": "Massivo Bro", "role": "Influencer de la ciudad", "initials": "MB", "glyph": "🕶️", "color": "#3b2e22", "asset": "portrait.massivo_bro", "folklore": true },
     { "id": "jasy_jatere", "name": "Jasy Jatere", "role": "Folklore", "initials": "JJ", "glyph": "✨", "color": "#c9a227", "asset": "portrait.jasy_jatere", "folklore": true },
     { "id": "chipero", "name": "Chipero", "role": "Folklore urbano", "initials": "CH", "glyph": "🧺", "color": "#b5812c", "asset": "portrait.chipero" },
     { "id": "radio", "name": "Radio", "role": "Central de emergencias", "initials": "RAD", "glyph": "📻", "color": "#444444", "asset": "portrait.radio" }
