@@ -721,3 +721,13 @@ test('newspaper: the two briefs come from the journal (neighbourhood and fastest
   eq(p.briefs[0], 'Vecinos de Capiatá aprueban su gestión');
   assert(p.briefs[1].includes('incendio') && p.briefs[1].includes('Centro'), p.briefs[1]);
 });
+
+test('debug: debugEnd ends the game at once (optionally at a rank); refused without debug', () => {
+  const s = newGame(content, { seed: 3, debug: true });
+  assert(runCommand(s, content, { type: 'debugEnd', rankId: 'purete' }).ok);
+  eq(s.status, 'over');
+  eq(s.score, content.results.ranks.find((r) => r.id === 'purete').minScore);
+  assert(s.debugUsed, 'marked as debug (no best score saved)');
+  const n = newGame(content, { seed: 3 });
+  assert(!runCommand(n, content, { type: 'debugEnd' }).ok && n.status === 'running', 'normal games cannot use it');
+});

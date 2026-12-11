@@ -8,6 +8,7 @@ import { useCommunique } from './city.js';
 import { chooseInterruption, openPending, fireInterruption, openInterruption } from './interruptions.js';
 import { spawnIncident } from './incidents.js';
 import { startStorm, updateFloodZones } from './river.js';
+import { gameOver } from './city.js';
 import { addLog, clamp } from './state.js';
 import { pick } from './rng.js';
 
@@ -72,6 +73,15 @@ function runDebug(state, content, cmd) {
     case 'debugStability':
       state.stability = clamp(state.stability + (cmd.delta || 0), 0, 100);
       return { ok: true };
+    case 'debugEnd': {
+      // Ends the game right now (to check the final screen). Optional rank: jumps the score to it.
+      const rank = cmd.rankId && content.results.ranks.find((r) => r.id === cmd.rankId);
+      if (cmd.rankId && !rank) return fail('invalid_command');
+      if (rank) state.score = rank.minScore;
+      note(`fin de partida${rank ? ` (${rank.title})` : ''}`);
+      gameOver(state, content);
+      return { ok: true };
+    }
     default: return fail('unknown_command');
   }
 }
