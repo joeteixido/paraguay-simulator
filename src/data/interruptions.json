@@ -120,6 +120,22 @@
         { "id": "mute", "label": "Silenciar el grupo", "effects": [] }
       ] },
 
+    { "id": "monsenor_call", "mode": "mandatory", "characterId": "monsenor", "title": "Llamada de Monseñor",
+      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 90000, "minElapsedMs": 180000,
+      "lines": [
+        "Hijo mío, la ciudad está muy nerviosa. ¿Rezamos un Padrenuestro juntos?",
+        "Presidente, con tanta lluvia la gente necesita paz. Recemos un momento.",
+        "Te llamo desde la Catedral. Un Padrenuestro no le hace mal a nadie, ¿verdad?"
+      ],
+      "lockMs": 1500, "timeoutMs": 10000, "defaultChoice": "later",
+      "choices": [
+        { "id": "pray", "label": "Rezar un Padrenuestro (−30% malestar, +20% estabilidad)", "holdMs": 5000, "holdLabel": "Rezando…", "effects": [
+          { "type": "discontent", "scope": "all", "amount": -30 },
+          { "type": "stability", "amount": 20 },
+          { "type": "logLine", "key": "monsenor_prayed" } ] },
+        { "id": "later", "label": "Ahora no, Monseñor", "effects": [] }
+      ] },
+
     { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "¿Y las llaves?", "folklore": true,
       "trigger": { "type": "random", "perMin": 0.35 }, "cooldownMs": 70000, "minStage": 2,
       "lines": ["El Jasy Jatere escondió las llaves de una camioneta. Ya aparece.", "Siesta + Jasy Jatere = llaves perdidas."],

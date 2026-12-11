@@ -9,6 +9,7 @@
     { "id": "police_chief", "name": "Comandancia de Policía", "role": "Seguridad y tránsito", "initials": "PO", "glyph": "👮", "color": "#2f4b8a", "asset": "portrait.police_chief" },
     { "id": "sen_head", "name": "Titular de la SEN", "role": "Albergues y evacuación", "initials": "SEN", "glyph": "🛟", "color": "#e07b2a", "asset": "portrait.sen_head" },
     { "id": "health_minister", "name": "Ministerio de Salud", "role": "Ambulancias", "initials": "SA", "glyph": "🩺", "color": "#c8373b", "asset": "portrait.health_minister" },
+    { "id": "monsenor", "name": "Monseñor", "role": "Arzobispado (personaje ficticio)", "initials": "M", "glyph": "⛪", "color": "#7a2e3a", "asset": "portrait.monsenor" },
     { "id": "councilors", "name": "Junta Municipal", "role": "12 concejales", "initials": "12", "glyph": "🏛️", "color": "#6b5b4b", "asset": "portrait.councilors" },
     { "id": "press", "name": "Prensa de Palacio", "role": "Comunicación", "initials": "PR", "glyph": "🎙️", "color": "#8a5aa8", "asset": "portrait.press" },
     { "id": "weather", "name": "Meteorología", "role": "Pronóstico (puede fallar)", "initials": "MET", "glyph": "🌦️", "color": "#4f8fbf", "asset": "portrait.weather" },

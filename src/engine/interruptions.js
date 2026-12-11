@@ -105,6 +105,7 @@ export function evaluateTriggers(state, content) {
   const I = state.interruptions;
   for (const def of defsOf(content)) {
     if ((def.minStage || 0) > state.difficulty.stageIndex) continue;
+    if ((def.minElapsedMs || 0) > state.elapsedMs) continue;
     if (def.folklore && !st.folklore) continue;
     if ((I.cooldownUntil[def.id] || 0) > state.elapsedMs) continue;
     if (!triggered(state, content, def, st.interruptionPressure)) continue;

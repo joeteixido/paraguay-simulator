@@ -6,7 +6,7 @@ import { spawnIncident } from '../src/engine/incidents.js';
 import { rankFor, summarize } from '../src/engine/scoring.js';
 import { playSession, botAct } from './bot.js';
 import { createClock } from '../src/engine/clock.js';
-import { fireInterruption } from '../src/engine/interruptions.js';
+import { fireInterruption, evaluateTriggers } from '../src/engine/interruptions.js';
 
 const content = await loadContent();
 const TICK = content.difficulty.tuning.tickMs;
@@ -552,4 +552,26 @@ test('interruptions: council lines rotate, never repeat back to back, with rando
     prev = e.lineIdx; seen.add(e.line);
   }
   assert(seen.size >= 20, `varied lines (${seen.size})`);
+});
+
+test('interruptions: Monseñor calls only after 3:00; praying lowers discontent 30 and raises stability 20', () => {
+  const s = quietGame();
+  const def = content.idx.interruptions.monsenor_call;
+  s.interruptions.cooldownUntil.monsenor_call = 0;
+  for (let k = 0; k < 200; k++) evaluateTriggers(s, content);
+  assert(!s.interruptions.queue.some((q) => q.defId === 'monsenor_call'), 'not before 3 minutes');
+  s.elapsedMs = 180000;
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 50;
+  s.stability = 50;
+  fireInterruption(s, content, def);
+  ticks(s, 1700);
+  eq(s.activeInterruption?.defId, 'monsenor_call');
+  assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'pray' }).ok);
+  ticks(s, 4700);
+  assert(s.activeInterruption, 'still praying');
+  const before = s.stability;
+  ticks(s, 400);
+  assert(!s.activeInterruption, 'prayer done after 5 s');
+  assert(s.sectorOrder.every((id) => s.sectors[id].discontent <= 21), 'discontent 50 → ~20');
+  assert(s.stability - before > 19, `stability +20 (${before.toFixed(1)} → ${s.stability.toFixed(1)})`);
 });

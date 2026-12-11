@@ -103,6 +103,7 @@
     "shelter_capacity": "{shelter} habilitó más lugar (+{amount}).",
     "communique": "Fuiste en persona a {sector}. Foto, abrazo y «Oñesolucionáta, gua'u».",
     "communique_gained": "Tenés una inspección nueva para usar.",
+    "monsenor_prayed": "Rezaste un Padrenuestro con Monseñor. La ciudad respira un poco más tranquila.",
     "communique_signed": "Comunicado firmado: baja 20 el malestar en todos los barrios.",
     "inspection_ready": "Agenda libre: podés volver a inspeccionar en persona.",
     "pending_new": "Pendiente: {title}.",
