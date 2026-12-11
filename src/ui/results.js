@@ -2,7 +2,8 @@
 import { esc, fmtTime } from './dom.js';
 import { track } from './analytics.js';
 import { load, save } from './storage.js';
-import { loadCardTemplate, buildCard, renderCardPng, cardObjectUrl, preparePhoto } from './sharecard.js';
+import { renderCardPng, cardObjectUrl, preparePhoto } from './sharecard.js';
+import { loadNewspaperTemplate, buildNewspaperSvg, loadRankPhoto } from './newspaper-card.js';
 
 export function createScreens(el, content, ctx) {
   const R = content.results;
@@ -74,9 +75,9 @@ export function createScreens(el, content, ctx) {
     const cardOpts = () => ({ nickname: nick(), url: gameUrl(content), photo });
     const refreshPreview = async () => {
       try {
-        const tpl = await loadCardTemplate(content);
+        const [tpl, rankPhoto] = await Promise.all([loadNewspaperTemplate(content), loadRankPhoto(content, summary.rank.id)]);
         if (!alive) return;
-        const next = cardObjectUrl(buildCard(tpl, content, summary, cardOpts()));
+        const next = cardObjectUrl(buildNewspaperSvg(tpl, content, summary, { ...cardOpts(), rankPhoto }));
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = next;
         preview.src = next;
@@ -255,11 +256,11 @@ export function drawShareCard(canvas, content, summary, { nickname = '', url = '
   return canvas;
 }
 
-// New SVG-based card first; the classic canvas card stays as fallback.
+// Newspaper front page first; the classic canvas card stays as fallback.
 export async function makeShareCard(content, summary, opts = {}) {
   try {
-    const tpl = await loadCardTemplate(content);
-    return await renderCardPng(buildCard(tpl, content, summary, opts));
+    const [tpl, rankPhoto] = await Promise.all([loadNewspaperTemplate(content), loadRankPhoto(content, summary.rank.id)]);
+    return await renderCardPng(buildNewspaperSvg(tpl, content, summary, { ...opts, rankPhoto }));
   } catch {
     return makeClassicCard(content, summary, opts);
   }

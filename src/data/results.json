@@ -127,14 +127,14 @@
   "ui": {
     "title": "¡OPÁMA!",
     "saveScore": "Guardar mi récord",
-    "downloadImage": "Descargar mi resultado",
+    "downloadImage": "Descargar mi tapa",
     "share": "Compartir",
     "playAgain": "Otro round, che ra'a",
     "nameLabel": "Nombre o apodo",
     "emailLabel": "Correo electrónico (opcional)",
     "privacyNotice": "Tu correo nunca aparece en el ranking ni en la imagen compartida.",
     "fictionNotice": "Juego de ficción satírica, no oficial. La calificación corresponde al jugador.",
-    "cardPreview": "Vista previa de tu tarjeta",
+    "cardPreview": "Vista previa de tu tapa",
     "photoAdd": "📷 Agregar mi foto",
     "photoChange": "📷 Cambiar foto",
     "photoRemove": "Quitar foto",
@@ -152,5 +152,266 @@
       "PRESIDENCIA",
       "SIMULATOR"
     ]
+  },
+  "newspaper": {
+    "name": "El Kashiai",
+    "tagline": "El diario que llega cuando puede",
+    "strip": "EDICIÓN FICTICIA · JUEGO SATÍRICO · NO OFICIAL",
+    "place": "Gran Asunción",
+    "edition": "Año I · N.º {n}",
+    "price": "Precio: una chipa",
+    "headlines": [
+      {
+        "minApproval": 85,
+        "text": "{rank} cierra su gestión con un histórico {approval}% de aprobación"
+      },
+      {
+        "minApproval": 60,
+        "text": "{rank} cierra su gestión con {approval}% de aprobación"
+      },
+      {
+        "minApproval": 35,
+        "text": "{rank} cierra su gestión con {approval}% de aprobación y la frente en alto"
+      },
+      {
+        "minApproval": 0,
+        "text": "{rank} se despide con {approval}% de aprobación: «Fue una tarde movida»"
+      }
+    ],
+    "caption": "El presidente, en plena gestión. (Foto: archivo)",
+    "captionNick": "El presidente {nick}, en plena gestión.",
+    "worksTitle": "Sus principales obras",
+    "works": [
+      {
+        "id": "light",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "outage",
+            "fallen_pole",
+            "live_cable"
+          ]
+        },
+        "weight": 3,
+        "one": "Devolvió la luz en {sector}",
+        "many": "Devolvió la luz {n} veces, sobre todo en {sector}"
+      },
+      {
+        "id": "water",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "water_outage",
+            "burst_pipe"
+          ]
+        },
+        "weight": 3,
+        "one": "Hizo volver el agua en {sector}",
+        "many": "Hizo volver el agua {n} veces, sobre todo en {sector}"
+      },
+      {
+        "id": "fire",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "fire"
+          ]
+        },
+        "weight": 5,
+        "one": "Apagó un incendio en {sector}",
+        "many": "Apagó {n} incendios en Gran Asunción"
+      },
+      {
+        "id": "accident",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "accident"
+          ]
+        },
+        "weight": 4,
+        "one": "Atendió un accidente en {sector}",
+        "many": "Atendió {n} accidentes de tránsito"
+      },
+      {
+        "id": "streets",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "fallen_tree",
+            "blocked_road",
+            "cow_crossing",
+            "fallen_antenna"
+          ]
+        },
+        "weight": 2,
+        "one": "Despejó una calle en {sector}",
+        "many": "Despejó {n} calles y rutas"
+      },
+      {
+        "id": "protest",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "protest"
+          ]
+        },
+        "weight": 4,
+        "one": "Calmó una protesta con diálogo en {sector}",
+        "many": "Calmó {n} protestas con diálogo"
+      },
+      {
+        "id": "security",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "security_alert"
+          ]
+        },
+        "weight": 3,
+        "one": "Atendió una alerta de seguridad en {sector}",
+        "many": "Atendió {n} alertas de seguridad"
+      },
+      {
+        "id": "massivo",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "pombero_mishap"
+          ]
+        },
+        "weight": 3,
+        "one": "Arregló una travesura de Massivo Bro",
+        "many": "Arregló {n} travesuras de Massivo Bro"
+      },
+      {
+        "id": "shelters",
+        "match": {
+          "type": "resolved",
+          "templates": [
+            "shelter_aid"
+          ]
+        },
+        "weight": 3,
+        "one": "Reabasteció un albergue",
+        "many": "Reabasteció albergues {n} veces"
+      },
+      {
+        "id": "evacuated",
+        "match": {
+          "type": "evacuated"
+        },
+        "weight": 5,
+        "one": "Puso a salvo a {people} vecinos de {sector}",
+        "many": "Puso a salvo a {people} vecinos de zonas inundadas"
+      },
+      {
+        "id": "inspected",
+        "match": {
+          "type": "inspected"
+        },
+        "weight": 2,
+        "one": "Inspeccionó en persona {sector}",
+        "many": "Inspeccionó en persona {n} barrios"
+      },
+      {
+        "id": "communiques",
+        "match": {
+          "type": "choice",
+          "def": "communique",
+          "choice": "sign"
+        },
+        "weight": 1,
+        "one": "Firmó un comunicado bien purete",
+        "many": "Firmó {n} comunicados bien purete"
+      },
+      {
+        "id": "prayed",
+        "match": {
+          "type": "choice",
+          "def": "monsenor_call",
+          "choice": "pray"
+        },
+        "weight": 6,
+        "one": "Rezó un Padrenuestro con Monseñor",
+        "many": "Rezó {n} Padrenuestros con Monseñor"
+      },
+      {
+        "id": "sole",
+        "match": {
+          "type": "choice",
+          "def": "sole_flood",
+          "choice": "accept"
+        },
+        "weight": 3,
+        "one": "Le prestó refuerzos a Sole en plena inundación",
+        "many": "Le prestó refuerzos a Sole {n} veces"
+      },
+      {
+        "id": "rumors",
+        "match": {
+          "type": "choice",
+          "def": "rumor",
+          "choice": "stamp"
+        },
+        "weight": 2,
+        "one": "Desmintió un rumor en redes",
+        "many": "Desmintió {n} rumores en redes"
+      },
+      {
+        "id": "aid",
+        "match": {
+          "type": "choice",
+          "def": "sen_request",
+          "choice": "aid"
+        },
+        "weight": 3,
+        "one": "Repartió ayuda humanitaria en los albergues",
+        "many": "Repartió ayuda humanitaria {n} veces"
+      }
+    ],
+    "fallbackWorks": [
+      "Aguantó {time} en el cargo",
+      "Sobrevivió a {meetings} sesiones de la Junta",
+      "Llegó hasta el nivel de caos «{stage}»",
+      "No perdió la calma (casi nunca)"
+    ],
+    "neighbors": {
+      "title": "Vecinos de {sector} aprueban su gestión",
+      "titleNone": "Vecinos de Gran Asunción opinan sobre su gestión",
+      "bodies": [
+        "«Resolvió {n} problemas en el barrio. Ni el chipero lo puede creer», dijo una vecina.",
+        "«Vino, vio y arregló. {n} veces», contó un vecino desde la vereda.",
+        "Los vecinos ya preparan un asado en su honor. Van {n} problemas resueltos."
+      ],
+      "bodiesNone": [
+        "«Estuvo, que es lo que importa», resumió un vecino tomando tereré."
+      ]
+    },
+    "feat": {
+      "titles": {
+        "fire": "Apagó un incendio en {sector}",
+        "accident": "Atendió un accidente en {sector}",
+        "live_cable": "Aseguró un cable energizado en {sector}",
+        "outage": "Devolvió la luz en {sector}",
+        "water_outage": "Hizo volver el agua en {sector}",
+        "burst_pipe": "Arregló un caño roto en {sector}",
+        "protest": "Calmó una protesta en {sector}",
+        "security_alert": "Atendió una alerta en {sector}",
+        "cow_crossing": "Convenció a una vaca de salir de la ruta en {sector}",
+        "pombero_mishap": "Arregló una travesura de Massivo Bro en {sector}"
+      },
+      "titleDefault": "Resolvió un caso de «{incident}» en {sector}",
+      "bodies": [
+        "Lo resolvió en apenas {s} segundos. Los vecinos todavía aplauden.",
+        "En {s} segundos, más rápido que un delivery de chipa.",
+        "Tardó {s} segundos. Testigos aseguran que ni se despeinó."
+      ],
+      "titleNone": "Sobrevivió a la sesión de la Junta",
+      "bodyNone": "Doce concejales, cero acuerdos y un presidente que siguió de pie."
+    },
+    "scoreLabel": "PUNTAJE FINAL",
+    "timeLine": "{time} en el cargo · Nivel de caos: {stage}",
+    "footer": "Diario y noticias ficticios. Juego de ficción satírica, no oficial. Hecho por Jose y Mario."
   }
 }

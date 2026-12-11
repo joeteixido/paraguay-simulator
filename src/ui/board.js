@@ -250,7 +250,7 @@ export function createBoard(el, content) {
       place(n, inc.x, inc.y);
       const working = inc.slots.length > 0 && inc.slots.every((s) => s.arrived);
       const targeted = source?.kind === 'resource' && inc.slots.some((s) => !s.unitId && s.types.includes(source.type));
-      const cls = `marker incident sev-${inc.severity}${tpl.critical ? ' is-critical' : ''}${tpl.passive ? ' is-passive' : ''}${working ? ' is-working' : ''}${inc.managed ? ' is-managed' : ''}${targeted ? ' is-target' : ''}`;
+      const cls = `marker incident sev-${inc.severity}${tpl.critical ? ' is-critical' : ''}${tpl.passive ? ' is-passive' : ''}${working ? ' is-working' : ''}${inc.managed ? ' is-managed' : ''}${targeted ? ' is-target' : ''}${source?.kind === 'group' ? ' is-faded' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       const p = inc.deadlineMs ? Math.min(1, inc.ageMs / inc.deadlineMs) : 0;
       const pr = (working ? 1 : 1 - p).toFixed(2);
@@ -304,7 +304,7 @@ export function createBoard(el, content) {
       const pos = shelterPosition(state, content, sh);
       place(n, pos.x, pos.y);
       const low = sh.supplies < content.difficulty.tuning.shelter.aidThreshold;
-      const cls = `marker shelter${low ? ' is-low' : ''}${targets?.has(sh.sectorId) ? ' is-target' : ''}${targets && !targets.has(sh.sectorId) ? ' is-invalid' : ''}`;
+      const cls = `marker shelter${low ? ' is-low' : ''}${targets ? ' is-dropzone' : ''}${targets?.has(sh.sectorId) ? ' is-target' : ''}${targets && !targets.has(sh.sectorId) ? ' is-invalid' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       n.children[1].firstChild.style.width = `${Math.min(100, ((sh.occupancy + sh.reserved) / sh.capacity) * 100)}%`;
       // Shows the places still free: sending a group subtracts its size right away (on the way counts too).

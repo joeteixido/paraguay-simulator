@@ -56,6 +56,19 @@
     { "id": "portrait.jasy_jatere", "category": "portrait", "path": "assets/portraits/jasy_jatere.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.chipero", "category": "portrait", "path": "assets/portraits/chipero.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.radio", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
-    { "id": "ui.result_card", "category": "ui", "path": "assets/ui/result-card.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" }
+    { "id": "ui.result_card", "category": "ui", "path": "assets/ui/result-card.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" },
+    { "id": "ui.newspaper", "category": "ui", "path": "assets/ui/newspaper.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" },
+    { "id": "rank.presidente_i", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.nde_tavy", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.reunion", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.aguante", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.hendy", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.guapo", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.purete", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.mburuvicha", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.karai_guasu", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.nandejara", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.tupa", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" },
+    { "id": "rank.leyenda", "category": "rank", "path": null, "width": 1440, "height": 705, "source": "placeholder", "license": "n/a" }
   ]
 }

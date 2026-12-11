@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920" role="img" aria-label="Tapa de diario ficticio con el resultado del juego">
+<defs>
+  <clipPath id="photo-clip"><rect x="60" y="660" width="960" height="470"/></clipPath>
+  <clipPath id="inset-clip"><circle cx="905" cy="1035" r="100"/></clipPath>
+  <pattern id="halftone" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#b9ad98"/></pattern>
+  <linearGradient id="newsprint" x2="0" y2="1"><stop stop-color="#f6f1e5"/><stop offset="1" stop-color="#ece3d1"/></linearGradient>
+</defs>
+<rect width="1080" height="1920" fill="url(#newsprint)"/>
+<g font-family="Georgia, 'Times New Roman', 'Liberation Serif', 'DejaVu Serif', serif" fill="#1d1813">
+  <!-- Ficticious-edition strip: always visible -->
+  <rect x="60" y="62" width="960" height="40" fill="#1d1813"/>
+  <text id="strip" x="540" y="90" font-size="22" font-weight="700" fill="#f6f1e5" text-anchor="middle" letter-spacing="3">EDICIÓN FICTICIA · JUEGO SATÍRICO · NO OFICIAL</text>
+  <!-- Masthead -->
+  <text id="paper-name" x="540" y="222" font-size="128" font-weight="900" text-anchor="middle">El Kashiai</text>
+  <text id="paper-tagline" x="540" y="262" font-size="26" font-style="italic" text-anchor="middle" fill="#4a4036">El diario que llega cuando puede</text>
+  <rect x="60" y="280" width="960" height="5"/>
+  <rect x="60" y="291" width="960" height="1.5"/>
+  <g font-size="22" fill="#3a3129">
+    <text id="paper-date" x="60" y="326">Gran Asunción, jueves 11 de diciembre de 2026</text>
+    <text id="paper-edition" x="700" y="326" text-anchor="middle">Año I · N.º 123</text>
+    <text id="paper-price" x="1020" y="326" text-anchor="end">Precio: una chipa</text>
+  </g>
+  <rect x="60" y="342" width="960" height="1.5"/>
+  <!-- Headline (wrapped by the game, up to 3 lines) -->
+  <text id="headline" x="540" y="440" font-size="80" font-weight="900" text-anchor="middle">Ñandejára Simulator cierra su gestión con 87% de aprobación</text>
+  <!-- Rank photo -->
+  <rect x="60" y="660" width="960" height="470" fill="#ddd3c1"/>
+  <g id="rank-photo-placeholder">
+    <rect x="60" y="660" width="960" height="470" fill="url(#halftone)"/>
+    <text id="rank-photo-label" x="540" y="905" font-size="44" font-weight="900" text-anchor="middle" fill="#7d705d">FOTO</text>
+  </g>
+  <image id="rank-photo" x="60" y="660" width="960" height="470" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo-clip)" visibility="hidden"/>
+  <g id="player-inset" visibility="hidden">
+    <circle cx="905" cy="1035" r="106" fill="#f6f1e5"/>
+    <image id="player-photo" x="805" y="935" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#inset-clip)"/>
+  </g>
+  <rect x="60" y="660" width="960" height="470" fill="none" stroke="#1d1813" stroke-width="2"/>
+  <text id="caption" x="60" y="1166" font-size="24" font-style="italic" fill="#3a3129">El presidente, en plena gestión. (Foto: archivo)</text>
+  <rect x="60" y="1188" width="960" height="1.5"/>
+  <!-- Left column: main works -->
+  <text id="works-title" x="60" y="1240" font-size="30" font-weight="900" letter-spacing="1">SUS PRINCIPALES OBRAS</text>
+  <rect x="60" y="1254" width="560" height="3"/>
+  <g font-size="30">
+    <text id="work-1" x="60" y="1305">Obra 1</text>
+    <text id="work-2" x="60" y="1405">Obra 2</text>
+    <text id="work-3" x="60" y="1505">Obra 3</text>
+    <text id="work-4" x="60" y="1605">Obra 4</text>
+  </g>
+  <rect x="648" y="1212" width="1.5" height="460"/>
+  <!-- Right column: two short stories -->
+  <text id="side1-title" x="676" y="1240" font-size="31" font-weight="900">Vecinos de Capiatá aprueban su gestión</text>
+  <text id="side1-body" x="676" y="1350" font-size="23" font-style="italic" fill="#3a3129">«Resolvió 12 problemas en el barrio»</text>
+  <rect x="676" y="1446" width="344" height="1.5"/>
+  <text id="side2-title" x="676" y="1494" font-size="31" font-weight="900">Apagó un incendio en el Centro</text>
+  <text id="side2-body" x="676" y="1604" font-size="23" font-style="italic" fill="#3a3129">Lo resolvió en apenas 9 segundos.</text>
+  <!-- Final score -->
+  <rect x="60" y="1700" width="960" height="122" fill="#1d1813"/>
+  <text id="score-label" x="96" y="1750" font-size="26" font-weight="900" fill="#f2c14e" letter-spacing="2">PUNTAJE FINAL</text>
+  <text id="score-time" x="96" y="1794" font-size="22" fill="#f6f1e5">8:32 en el cargo · Nivel de caos: Kore</text>
+  <text id="score" x="996" y="1792" font-size="78" font-weight="900" fill="#f6f1e5" text-anchor="end">15.730</text>
+  <!-- Footer -->
+  <text id="game-url" x="540" y="1862" font-size="30" font-weight="900" text-anchor="middle">presidencia.webrecce.com</text>
+  <text id="footer" x="540" y="1896" font-size="18" text-anchor="middle" fill="#4a4036">Diario y noticias ficticios. Juego de ficción satírica, no oficial. Hecho por Jose y Mario.</text>
+</g>
+</svg>

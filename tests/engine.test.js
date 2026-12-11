@@ -678,3 +678,51 @@ test('interruptions: Monseñor jumps the queue when stability is low; a dropped 
   evaluateTriggers(s, content);
   eq(s.interruptions.queue[0]?.defId, 'monsenor_call', 'Monseñor first in line');
 });
+
+// ---- Newspaper front page (journal → headline, works, stories) ----
+test('journal: records resolves, losses, evacuations, inspections and player choices', async () => {
+  const s = quietGame();
+  const inc = spawnIncident(s, content, 'fire', 'recoleta', { ignoreCap: true });
+  inc.ageMs = inc.deadlineMs - 1;
+  ticks(s, 300);
+  assert(s.journal.some((e) => e.type === 'failed' && e.tpl === 'fire' && e.sector === 'recoleta'), 'failure noted');
+  s.communiques = 1;
+  assert(runCommand(s, content, { type: 'communique', sectorId: 'centro' }).ok);
+  assert(s.journal.some((e) => e.type === 'inspected' && e.sector === 'centro'), 'inspection noted');
+  const { summarize: sumUp } = await import('../src/engine/scoring.js');
+  assert(Array.isArray(sumUp(s, content).journal), 'journal in summary');
+});
+
+test('newspaper: headline names the rank and approval; tiers by approval', async () => {
+  const { buildNewspaper, approvalOf } = await import('../src/engine/newspaper.js');
+  eq(approvalOf({ resolved: 87, failed: 13 }), 87);
+  eq(approvalOf({ resolved: 0, failed: 0 }), 50);
+  const rank = content.results.ranks.find((r) => r.id === 'nandejara');
+  const base = { score: 33000, timeMs: 600000, rank, seed: 3, stageIndex: 5, stats: { resolved: 90, failed: 10, meetings: 2 }, journal: [] };
+  const hi = buildNewspaper(content, base);
+  assert(hi.headline.startsWith('Ñandejára Simulator') && hi.headline.includes('90%'), hi.headline);
+  const lo = buildNewspaper(content, { ...base, stats: { resolved: 2, failed: 8 } });
+  assert(lo.headline.includes('20%') && lo.headline !== hi.headline.replace('90', '20'), 'low tier wording');
+  eq(hi.works.length, 4, 'always four works (fallbacks)');
+  eq(JSON.stringify(buildNewspaper(content, base)), JSON.stringify(hi), 'deterministic');
+});
+
+test('newspaper: works, neighbours and feat come from the journal; auto choices ignored', async () => {
+  const { buildNewspaper } = await import('../src/engine/newspaper.js');
+  const rank = content.results.ranks[5];
+  const journal = [
+    ...Array.from({ length: 5 }, (_, i) => ({ t: i, type: 'resolved', tpl: 'outage', sector: 'capiata', ms: 20000 })),
+    { t: 9, type: 'resolved', tpl: 'fire', sector: 'centro', ms: 9000 },
+    { t: 10, type: 'evacuated', sector: 'banado_sur', people: 70 },
+    { t: 11, type: 'choice', def: 'monsenor_call', choice: 'pray' },
+    { t: 12, type: 'choice', def: 'communique', choice: 'sign', auto: true },
+  ];
+  const p = buildNewspaper(content, { score: 9000, timeMs: 300000, rank, seed: 1, stageIndex: 3, stats: { resolved: 6, failed: 1, meetings: 1 }, journal }, { nickname: 'Che' });
+  const all = p.works.join(' | ');
+  assert(all.includes('luz 5 veces') && all.includes('Capiatá'), all);
+  assert(all.includes('incendio') && all.includes('Padrenuestro') && all.includes('70 vecinos'), all);
+  assert(!all.includes('comunicado'), 'auto-archived communique is not a work');
+  eq(p.neighbors.title, 'Vecinos de Capiatá aprueban su gestión');
+  assert(p.feat.title.includes('incendio') && p.feat.title.includes('Centro') && p.feat.body.includes('9'), p.feat.title);
+  assert(p.caption.includes('Che'), 'nickname only in caption');
+});

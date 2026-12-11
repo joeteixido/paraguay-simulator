@@ -76,6 +76,8 @@ export function createState(content, { seed = 1, debug = false } = {}) {
     events: [],
     signals: [],
     cascadeCooldowns: {},
+    // Game journal: what the player did and what happened, for the final newspaper. In memory only.
+    journal: [],
     stats: { resolved: 0, failed: 0, prevented: 0, evacuated: 0, stranded: 0, meetings: 0, tomatoes: 0, protests: 0, interruptions: 0, communiques: 0, storms: 0 },
     nextIds: { incident: 1, group: 1, unit: 1, log: 1, interruption: 1 },
     nextSpawnAt: T.firstSpawnMs,
@@ -110,6 +112,10 @@ export function addLog(state, content, key, params = {}, tone = 'info') {
   state.log.push({ id: state.nextIds.log++, t: state.elapsedMs, text: format(tpl, params), tone });
   const max = tuning(content).logMax;
   if (state.log.length > max) state.log.splice(0, state.log.length - max);
+}
+
+export function note(state, type, data = {}) {
+  state.journal.push({ t: state.elapsedMs, type, ...data });
 }
 
 export function emit(state, type, data = {}) {

@@ -10,6 +10,7 @@
 ICONOS.txt
 RETRATOS.txt
 SONIDOS.txt
+FOTOS_TAPA.txt
 docs/
 
 # OS / editor
@@ -41,3 +42,4 @@ tests/output/
 
 # Preview renders are not part of the game
 assets/map/map-preview.png
+/_*.html

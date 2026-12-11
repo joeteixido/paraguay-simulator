@@ -14,13 +14,46 @@
           { "id": "accept", "label": "Dale, llevá 1 patrullera (−10% malestar)", "effects": [
             { "type": "reserveUnits", "resource": "police", "count": 1, "durationMs": 30000 },
             { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "Presi, el arroyo se desbordó otra vez. ¿Me largás dos móviles de la SEN?", "choices": [
+          { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "Sr. Presidente, la gente ya está arriba del techo esperando. Con dos móviles lo resolvemos.", "choices": [
+          { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "Ya me mojé hasta las rodillas, presi. ¿Dos móviles más de la SEN, porfa?", "choices": [
+          { "id": "accept", "label": "Dale, llevá 2 móviles de la SEN (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "sen", "count": 2, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "Presi, la gente no quiere salir sin escolta. ¿Me prestás una patrullera?", "choices": [
+          { "id": "accept", "label": "Dale, llevá 1 patrullera (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "police", "count": 1, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
+          { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] },
+        { "text": "Hay un tránsito terrible donde estamos evacuando. ¿Una patrullera, Sr. Presidente?", "choices": [
+          { "id": "accept", "label": "Dale, llevá 1 patrullera (−10% malestar)", "effects": [
+            { "type": "reserveUnits", "resource": "police", "count": 1, "durationMs": 30000 },
+            { "type": "discontent", "scope": "all", "amount": -10 } ] },
           { "id": "defer", "label": "Ahora no, Sole", "effects": [ { "type": "discontent", "scope": "flooded", "amount": 10 } ] } ] }
       ],
       "lockMs": 1500, "timeoutMs": 12000, "defaultChoice": "defer" },
 
     { "id": "ande_briefing", "mode": "mandatory", "characterId": "ande_head", "title": "Informe de la ANDE",
       "trigger": { "type": "metric", "metric": "electricityDown", "min": 4 }, "cooldownMs": 60000, "minStage": 1,
-      "lines": ["Oĩ progreso, jefe. Falta un poquito...", "Estamos trabajando en el transformador del transformador."],
+      "lines": [
+        "Oĩ progreso, jefe. Falta un poquito...",
+        "Estamos trabajando en el transformador del transformador.",
+        "Ya ubicamos el problema, jefe. Ahora estamos ubicando al que sabe arreglarlo.",
+        "Es un tema del alimentador, jefe. El alimentador anda sin alimentarse.",
+        "La cuadrilla está en camino. Un poquito lejos, pero en camino.",
+        "Tranquilo, jefe: la luz vuelve. La pregunta es cuándo, nomás.",
+        "Ya cambiamos el fusible. Ahora el fusible nos quiere cambiar a nosotros."
+      ],
       "lockMs": 3000, "timeoutMs": 9000, "defaultChoice": "thanks",
       "choices": [
         { "id": "thanks", "label": "¿Y si me prestás una cuadrilla?", "effects": [
@@ -29,7 +62,16 @@
 
     { "id": "essap_explanation", "mode": "mandatory", "characterId": "essap_head", "title": "Explicación de ESSAP",
       "trigger": { "type": "metric", "metric": "waterDown", "min": 4 }, "cooldownMs": 60000, "minStage": 1,
-      "lines": ["Técnicamente inviable, presidente.", "El agua está.. en el rio. Lo que nos falta es la presión presi."],
+      "lines": [
+        "Técnicamente inviable, presidente.",
+        "El agua está.. en el rio. Lo que nos falta es la presión presi.",
+        "Presi, el caño no está roto. Tiene una fisura emocional, nomás.",
+        "El agua sale, presidente. Pero sale para otro lado.",
+        "Estamos en la etapa de diagnóstico del diagnóstico.",
+        "No es falta de agua, presi. Es exceso de sequedad en la cañería.",
+        "Ya pedimos el repuesto. Viene de lejos, pero viene con ganas.",
+        "El tanque está lleno, presi. Lo que está vacío es la canilla."
+      ],
       "lockMs": 3000, "timeoutMs": 9000, "defaultChoice": "ok",
       "choices": [
         { "id": "generator", "label": "¿Y el generador?", "effects": [
@@ -39,7 +81,13 @@
 
     { "id": "police_request", "mode": "pending", "characterId": "police_chief", "title": "Pedido de patrulleras",
       "trigger": { "type": "metric", "metric": "safetyBacklog", "min": 3 }, "cooldownMs": 50000, "minStage": 1,
-      "lines": ["Hendy la tránsito, jefe.", "Necesitamos más patrulleras para ordenar esto."],
+      "lines": [
+        "Hendy la tránsito, jefe.",
+        "Necesitamos más patrulleras para ordenar esto.",
+        "Jefe, las patrulleras están bien. El tránsito, no tanto.",
+        "Tenemos un embotellamiento con su propio embotellamiento, jefe.",
+        "Los agentes están, jefe. Las patrulleras, más o menos."
+      ],
       "lockMs": 1000, "timeoutMs": 10000, "defaultChoice": "defer",
       "choices": [
         { "id": "patrol", "label": "Mandá otra patrullera", "effects": [ { "type": "addUnits", "resource": "police", "count": 1, "durationMs": 40000 } ] },
@@ -48,7 +96,13 @@
 
     { "id": "sen_request", "mode": "mandatory", "characterId": "sen_head", "title": "Albergues al límite",
       "trigger": { "type": "metric", "metric": "shelterPressure", "min": 0.65 }, "cooldownMs": 60000,
-      "lines": ["Colchones oĩ. Falta dónde ponerlos.", "Los albergues están al tope, presidente."],
+      "lines": [
+        "Colchones oĩ. Falta dónde ponerlos.",
+        "Los albergues están al tope, presidente.",
+        "Ya repartimos las frazadas. Ahora nos piden almohadas, presi.",
+        "En el albergue hay más gente que en un clásico, presidente.",
+        "Tenemos colchones de sobra y lugar de falta, presi."
+      ],
       "lockMs": 1500, "timeoutMs": 10000, "defaultChoice": "aid",
       "choices": [
         { "id": "aid", "label": "Ayuda humanitaria (10 s, −20% malestar)", "holdMs": 10000, "holdLabel": "Repartiendo ayuda…", "effects": [ { "type": "shelterSupplies", "amount": 50 }, { "type": "discontent", "scope": "all", "amount": -20 } ] },
@@ -57,7 +111,13 @@
 
     { "id": "health_call", "mode": "mandatory", "characterId": "health_minister", "title": "Llamada de Salud",
       "trigger": { "type": "metric", "metric": "medicalBacklog", "min": 2 }, "cooldownMs": 50000,
-      "lines": ["Cháke, necesitamos otro móvil.", "Las guardias están llenas, presidente."],
+      "lines": [
+        "Cháke, necesitamos otro móvil.",
+        "Las guardias están llenas, presidente.",
+        "Presi, la ambulancia ya salió. La sirena todavía está arrancando.",
+        "Las guardias están tan llenas que hasta los médicos esperan turno.",
+        "Necesitamos otro móvil, presi. El que tenemos ya hizo diez viajes."
+      ],
       "lockMs": 1500, "timeoutMs": 10000, "defaultChoice": "triage",
       "choices": [
         { "id": "reinforce", "label": "Refuerzo de ambulancia", "effects": [ { "type": "addUnits", "resource": "medical", "count": 1, "durationMs": 40000 } ] },
@@ -88,7 +148,20 @@
 
     { "id": "communique", "mode": "pending", "characterId": "press", "title": "Comunicado listo para firmar",
       "trigger": { "type": "periodic", "everyMs": [28000, 42000], "firstAtMs": 27000 }, "cooldownMs": 15000,
-      "lines": ["Oñesolucionáta presi, tranquilo.", "Redactamos un comunicado bien purete."],
+      "lines": [
+        "Oñesolucionáta presi, tranquilo.",
+        "Redactamos un comunicado bien purete.",
+        "Presi, ya está el comunicado. Dice «la situación está bajo control», en negrita.",
+        "Le puse «se trabaja incansablemente». Con mayúscula, presi.",
+        "Comunicado listo: «Se está monitoreando». Monitoreando queda lindo, ¿verdad?",
+        "Tranquilo, presi. Le agregamos su foto mirando un plano. Queda bien serio.",
+        "Ya hicimos el flyer, el reel y el comunicado. Solo falta su firmita.",
+        "Redacté tres versiones: formal, muy formal y «ya se soluciona, ndaje».",
+        "Presi, el comunicado ya tiene hashtag: #TodoBajoControlPy",
+        "Puse «ante la coyuntura climática». Coyuntura siempre funciona, presi.",
+        "Ya le corregí la coma. Ahora sí está purete para firmar.",
+        "Le saqué el «más o menos». Ahora dice «totalmente». Firme nomás, presi."
+      ],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "archive",
       "choices": [
         { "id": "sign", "label": "Firmar (−20% malestar)", "holdMs": 2000, "holdLabel": "Firmando…", "effects": [ { "type": "discontent", "scope": "all", "amount": -20 }, { "type": "logLine", "key": "communique_signed" } ] },
@@ -101,7 +174,16 @@
 
     { "id": "rumor", "mode": "pending", "characterId": "redes", "title": "Rumor en redes (ficticio)",
       "trigger": { "type": "random", "perMin": 0.6 }, "cooldownMs": 40000, "minStage": 2,
-      "lines": ["Dicen que el río se va a secar mañana porque sí.", "Circula que van a inaugurar un bache con banda de música.", { "text": "Alguien jura que vio una vaca manejando una motoniveladora. Hay foto.", "image": "meme.cow_driver" }],
+      "lines": [
+        "Dicen que el río se va a secar mañana porque sí.",
+        "Circula que van a inaugurar un bache con banda de música.",
+        { "text": "Alguien jura que vio una vaca manejando una motoniveladora. Hay foto.", "image": "meme.cow_driver" },
+        "Circula que el bache de la esquina ya tiene su propia cuenta en redes.",
+        "Aseguran que la lluvia para si todos descuelgan la ropa al mismo tiempo.",
+        "Se viralizó que el semáforo de la avenida está de paro. Sigue en rojo.",
+        "Un audio reenviado muchas veces dice que mañana es feriado por la lluvia.",
+        "Corre el rumor de que el río ya pidió su propia bancada en la Junta."
+      ],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "ignore",
       "choices": [
         { "id": "stamp", "label": "Sellar: FALSO", "holdMs": 1000, "holdLabel": "Sellando…", "effects": [ { "type": "discontent", "scope": "random", "amount": -6 }, { "type": "log", "key": "rumor_stamped" } ] },
@@ -136,19 +218,29 @@
         { "id": "later", "label": "Ahora no, Monseñor", "effects": [] }
       ] },
 
-    { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "¿Y las llaves?", "folklore": true,
+    { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "Silbido a la siesta", "folklore": true,
       "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 70000, "minStage": 2,
-      "lines": ["El Jasy Jatere escondió las llaves de una camioneta. Ya aparece.", "Siesta + Jasy Jatere = llaves perdidas."],
+      "lines": [
+        "Hora de la siesta y se escucha un silbido. Una cuadrilla se quedó dormida.",
+        "Una cuadrilla siguió un silbido raro y terminó en el monte. Ya vuelven.",
+        "El Jasy Jatere le pidió miel a la cuadrilla. Están negociando.",
+        "El chofer jura que un rubiecito con bastón dorado le cambió la ruta.",
+        "Siesta + Jasy Jatere = cuadrilla perdida en el monte.",
+        "El Jasy Jatere se subió a la camioneta y no quiere bajar. Le gusta la sirena."
+      ],
       "onStart": [ { "type": "reserveUnits", "resource": "random", "count": 1, "durationMs": 10000 } ],
       "lockMs": 2500, "timeoutMs": 6000, "defaultChoice": "search",
-      "choices": [ { "id": "search", "label": "Buscar debajo del asiento", "effects": [] } ] },
+      "choices": [ { "id": "search", "label": "¡Despierten, che!", "effects": [] } ] },
 
     { "id": "massivo_bro", "mode": "pending", "characterId": "massivo_bro", "title": "Massivo Bro", "folklore": true,
       "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 60000, "minStage": 2,
       "lines": [
         "Bro, colgué mi parlante en un transformador para el live. Se fue la luz, pero el live siguió 😎",
         "Hice un challenge con un poste de luz. El poste perdió, bro.",
-        "Bro, ¿y si conectamos el aire al transformador? Ya está, ya lo hice."
+        "Bro, ¿y si conectamos el aire al transformador? Ya está, ya lo hice.",
+        "Bro, abrí un lavadero de autos en la calle inundada. Emprendedurismo 💪",
+        "Puse luces LED en el poste para el reel. El poste no aguantó la vibra, bro.",
+        "Bro, hice un unboxing de un transformador. Ya no anda, pero quedó viral."
       ],
       "effects": [ { "type": "spawnIncident", "template": "pombero_mishap", "sector": "random" } ],
       "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "block",
@@ -159,7 +251,7 @@
 
     { "id": "chipero", "mode": "log_only", "characterId": "chipero", "title": "Chipero",
       "trigger": { "type": "random", "perMin": 0.25 }, "cooldownMs": 45000, "minStage": 1,
-      "lines": ["¡Chipa, chipa calentitooo! El chipero sigue como si nada.", "El chipero cruzó el agua flotando sobre su canasto. Leyenda."] },
+      "lines": ["¡Chipa, chipa calentitooo! El chipero sigue como si nada.", "El chipero cruzó el agua flotando sobre su canasto. Leyenda.", "El chipero vende chipa en la fila de reclamos. Negocio redondo.", "El chipero llegó antes que los bomberos. Y trajo cocido.", "Pasó el chipero gritando «¡chipa!» y medio barrio se olvidó del corte."] },
 
     { "id": "cow", "mode": "log_only", "characterId": "radio", "title": "Vaca", "folklore": true,
       "trigger": { "type": "random", "perMin": 0.3 }, "cooldownMs": 60000, "minStage": 2,

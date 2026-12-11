@@ -148,6 +148,11 @@
 .shelter__count { position: absolute; bottom: 2px; font-size: 20px; font-weight: 800; }
 .shelter.is-low { border-color: var(--c-bad); animation: pulse 1s ease-in-out infinite; }
 .shelter.is-target { box-shadow: 0 0 0 10px var(--c-good); }
+/* Shelters are evacuation targets: always above incidents, vehicles and groups. */
+.shelter { z-index: 6; }
+.shelter.is-dropzone { z-index: 8; }
+/* While a family group is picked, incidents step back so the shelters stay visible. */
+.incident.is-faded { opacity: 0.3; }
 .shelter.is-invalid { opacity: 0.45; }
 
 .float-text {

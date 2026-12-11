@@ -607,3 +607,62 @@ test('engine: interruption choices that raise discontent announce it (city-wide 
   applyFx(s, [{ type: 'discontent', scope: 'all', amount: -20 }], 'x');
   assert(!s.events.slice(ev1).some((e) => e.type === 'discontent_spike'), 'relief is not a spike');
 });
+
+// ---- Newspaper front page export ----
+test('newspaper: exported PNG is 1080×1920; long texts stay inside their boxes', async () => {
+  const { loadNewspaperTemplate, buildNewspaperSvg } = await import('../src/ui/newspaper-card.js');
+  const sc = await import('../src/ui/sharecard.js');
+  const tpl = await loadNewspaperTemplate(content);
+  const rank = content.results.ranks.find((r) => r.id === 'leyenda');
+  const longSector = { type: 'resolved', tpl: 'cow_crossing', sector: 'mra', ms: 4000 };
+  const journal = [
+    ...Array.from({ length: 300 }, (_, i) => ({ t: i, type: 'resolved', tpl: i % 2 ? 'outage' : 'water_outage', sector: 'mra', ms: 30000 })),
+    ...Array.from({ length: 40 }, (_, i) => ({ t: i, type: 'evacuated', sector: 'banado_sur', people: 90 })),
+    longSector,
+  ];
+  const summary = { score: 987654321, timeMs: 1500000, rank, seed: 77, stageIndex: 10, stats: { resolved: 341, failed: 2, meetings: 12 }, journal, message: '' };
+  const svg = buildNewspaperSvg(tpl, content, summary, { nickname: 'WWWWWWWWWWWWWWWWWWWWWWWW' });
+  const m = measure(svg);
+  try {
+    const inside = (id, x0, x1, y0, y1) => {
+      const b = m.box(id);
+      assert(b.x >= x0 - 1 && b.x + b.width <= x1 + 1 && b.y >= y0 - 1 && b.y + b.height <= y1 + 1, `${id} in box (${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}×${Math.round(b.height)})`);
+    };
+    inside('headline', 60, 1020, 350, 650);
+    for (let i = 1; i <= 4; i++) inside(`work-${i}`, 60, 620, 1260, 1690);
+    inside('side1-title', 676, 1020, 1205, 1440);
+    inside('side1-body', 676, 1020, 1205, 1440);
+    inside('side2-title', 676, 1020, 1455, 1690);
+    inside('side2-body', 676, 1020, 1455, 1690);
+    inside('score', 600, 1000, 1700, 1822);
+    inside('paper-name', 60, 1020, 100, 280);
+    inside('caption', 60, 1020, 1135, 1188);
+  } finally {
+    m.done();
+  }
+  const png = await sc.renderCardPng(svg);
+  eq((await pngSize(png)).join('x'), '1080x1920');
+  const viaShare = await makeShareCard(content, summary, { nickname: 'X' });
+  eq((await pngSize(viaShare)).join('x'), '1080x1920');
+  assert(svg.querySelector('[id="strip"]').textContent.includes('FICTICIA'), 'fiction strip');
+});
+
+test('ui: shelters stay above incidents; incidents fade while a group is picked; spawns avoid shelter side', async () => {
+  const s = quiet();
+  const sh = s.shelters[0];
+  const inc = spawnIncident(s, content, 'fire', sh.sectorId, { ignoreCap: true });
+  assert(inc.x < s.sectors[sh.sectorId].x, 'incident spawned on the side opposite the shelter');
+  app.render();
+  const shelterEl = fixture.querySelector('.marker.shelter');
+  const incEl = fixture.querySelector(`[data-incident="${inc.id}"]`);
+  const z = (el) => Number(getComputedStyle(el).zIndex) || 0;
+  assert(z(shelterEl) > z(incEl), `shelter above incident (${z(shelterEl)} > ${z(incEl)})`);
+  const g = spawnGroup(s, content, 'banado_sur', 'zone_banado_sur');
+  app.input.select({ kind: 'group', id: g.id });
+  app.render();
+  assert(incEl.classList.contains('is-faded'), 'incident faded while picking a group');
+  assert(shelterEl.classList.contains('is-dropzone'), 'shelter marked as drop zone');
+  app.input.select(null);
+  app.render();
+  assert(!incEl.classList.contains('is-faded'), 'back to normal');
+});

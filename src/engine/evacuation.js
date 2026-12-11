@@ -1,6 +1,6 @@
 // Evacuation groups (one marker per group, no individual micromanagement) and shelters.
 import { rand, randInt } from './rng.js';
-import { cellSize, tuning, addLog, emit, clamp, fail, ok } from './state.js';
+import { cellSize, tuning, addLog, emit, clamp, fail, ok, note } from './state.js';
 import { startTravel, sendHome, nearestAvailable } from './resources.js';
 import { spawnIncident } from './incidents.js';
 import { addScore } from './scoring.js';
@@ -83,6 +83,7 @@ export function onDeliver(state, content, unit) {
   const zone = state.floodZones.find((z) => z.id === g.zoneId);
   if (zone && !zone.flooded) g.returnAt = state.elapsedMs + tuning(content).evacuation.returnHomeDelayMs;
   state.stats.evacuated++;
+  note(state, 'evacuated', { sector: g.sectorId, people: g.size });
   addScore(state, pts);
   addLog(state, content, 'evacuated', { size: g.size, shelter: sh.label, points: pts }, 'good');
   emit(state, 'evacuated', { id: g.id, x: p.x, y: p.y, points: pts });

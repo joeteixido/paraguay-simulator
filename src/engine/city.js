@@ -1,6 +1,6 @@
 // Sector services (with delayed dependency failures), discontent, communiqués
 // and global stability / game over.
-import { tuning, addLog, emit, clamp, fail, ok } from './state.js';
+import { tuning, addLog, emit, clamp, fail, ok, note } from './state.js';
 
 const SERVICES = ['electricity', 'water', 'telecom', 'access'];
 
@@ -83,6 +83,7 @@ export function useCommunique(state, content, sectorId) {
   s.calmUntil = state.elapsedMs + C.durationMs;
   s.rebound += Math.round(relief * C.reboundFraction);
   state.stats.communiques++;
+  note(state, 'inspected', { sector: sectorId });
   addLog(state, content, 'communique', { sector: s.label }, 'notice');
   emit(state, 'communique', { sectorId });
   return ok();

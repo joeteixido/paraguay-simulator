@@ -17,52 +17,59 @@ const MESSAGE = { maxLines: 3, size: 36, minSize: 24, centerY: 1452, top: 1388, 
 const BRAND_MAX_W = 490; // room right of the crest, centred on x = 670
 const URL_MAX_W = 580; // inside the blue pill
 
-let templatePromise = null;
+const templates = new Map();
 
-export function loadCardTemplate(content) {
-  if (!templatePromise) {
-    const asset = content.idx.assets['ui.result_card'];
-    templatePromise = (asset?.path ? fetch(assetUrl(content, asset.path)) : Promise.reject(new Error('no template')))
+// Same-origin SVG master from assets.json, parsed once and cloned for every render.
+export function loadSvgTemplate(content, assetId) {
+  if (!templates.has(assetId)) {
+    const asset = content.idx.assets[assetId];
+    const p = (asset?.path ? fetch(assetUrl(content, asset.path)) : Promise.reject(new Error('no template')))
       .then((r) => { if (!r.ok) throw new Error(`template ${r.status}`); return r.text(); })
       .then((text) => {
         const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
         if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'svg') throw new Error('invalid template');
         return doc;
       })
-      .catch((e) => { templatePromise = null; throw e; });
+      .catch((e) => { templates.delete(assetId); throw e; });
+    templates.set(assetId, p);
   }
-  return templatePromise;
+  return templates.get(assetId);
 }
 
+export const loadCardTemplate = (content) => loadSvgTemplate(content, 'ui.result_card');
+
 let measureCtx = null;
-function textWidth(text, size, weight = 'normal', style = 'normal') {
+export function textWidth(text, size, weight = 'normal', style = 'normal', family = FONT) {
   measureCtx ??= document.createElement('canvas').getContext('2d');
-  measureCtx.font = `${style} ${weight} ${size}px ${FONT}`;
+  measureCtx.font = `${style} ${weight} ${size}px ${family}`;
   return measureCtx.measureText(text).width;
 }
 
 // Shrinks the font until the text fits; textLength only as a last resort.
-function fitText(el, text, maxW, minSize) {
+export function fitText(el, text, maxW, minSize, family = FONT) {
   el.textContent = text;
   el.removeAttribute('textLength');
   el.removeAttribute('lengthAdjust');
-  const weight = el.getAttribute('font-weight') || 'normal';
-  let size = Number(el.getAttribute('font-size'));
-  while (size > minSize && textWidth(text, size, weight) > maxW) size -= 1;
+  // Attributes may be inherited from a parent <g>.
+  const attr = (name) => { for (let n = el; n && n.getAttribute; n = n.parentNode) { const v = n.getAttribute(name); if (v) return v; } return null; };
+  const weight = attr('font-weight') || 'normal';
+  const style = attr('font-style') || 'normal';
+  let size = Number(attr('font-size')) || 24;
+  while (size > minSize && textWidth(text, size, weight, style, family) > maxW) size -= 1;
   el.setAttribute('font-size', size);
-  if (textWidth(text, size, weight) > maxW) {
+  if (textWidth(text, size, weight, style, family) > maxW) {
     el.setAttribute('textLength', maxW);
     el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
   }
   return size;
 }
 
-function wrapLines(text, size, maxW) {
+export function wrapLines(text, size, maxW, { weight = 'normal', style = 'italic', family = FONT } = {}) {
   const lines = [];
   let line = '';
   for (const word of String(text).split(/\s+/).filter(Boolean)) {
     const test = line ? `${line} ${word}` : word;
-    if (line && textWidth(test, size, 'normal', 'italic') > maxW) { lines.push(line); line = word; } else line = test;
+    if (line && textWidth(test, size, weight, style, family) > maxW) { lines.push(line); line = word; } else line = test;
   }
   if (line) lines.push(line);
   return lines;
@@ -132,7 +139,7 @@ export function buildCard(templateDoc, content, summary, { nickname = '', url = 
   return svg;
 }
 
-function loadImage(src) {
+export function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);

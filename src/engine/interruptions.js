@@ -2,7 +2,7 @@
 // interruption is active; the simulation keeps running while it is open, and
 // commands.js rejects every operational command until it resolves.
 import { randInt, randRange, chance, pick } from './rng.js';
-import { tuning, addLog, emit, clamp, fail, ok } from './state.js';
+import { tuning, addLog, emit, clamp, fail, ok, note } from './state.js';
 import { stage } from './difficulty.js';
 import { reserveUnits, addTemporaryUnits } from './resources.js';
 import { spawnIncident } from './incidents.js';
@@ -152,6 +152,7 @@ function finishActive(state, content, choiceId, auto) {
   state.interruptions.lastBlockingEndedAt = state.elapsedMs;
   if (choice) {
     addLog(state, content, auto ? 'auto_choice' : 'choice', { choice: choice.label }, 'notice');
+    note(state, 'choice', { def: def.id, choice: choice.id, auto: !!auto });
     applyEffects(state, content, choice.effects, def.title);
   }
   emit(state, 'interruption_end', { defId: def.id, choiceId: choice?.id ?? null, choiceLabel: choice?.label ?? null, auto });

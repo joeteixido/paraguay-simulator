@@ -1,7 +1,7 @@
 // Incident lifecycle: spawn (deduplicated, capped), escalation, bounded
 // propagation, work progress, resolution and failure.
 import { rand, randRange, chance, pick, weightedPick } from './rng.js';
-import { cellSize, tuning, addLog, emit, clamp } from './state.js';
+import { cellSize, tuning, addLog, emit, clamp, note } from './state.js';
 import { stage, overtimeMinutes } from './difficulty.js';
 import { releaseUnits } from './resources.js';
 import { addScore } from './scoring.js';
@@ -40,11 +40,13 @@ export function spawnIncident(state, content, templateId, sectorId, { depth = 0,
     if (countActive(state, content) >= cap) return null;
   }
   const { cw, ch } = cellSize(content);
+  // Cells with a shelter (drawn on the right): incidents appear on the left so they never cover it.
+  const hasShelter = state.shelters.some((sh) => sh.sectorId === sectorId);
   const inc = {
     id: state.nextIds.incident++, templateId, sectorId, severity: 1, ageMs: 0,
     deadlineMs: tpl.deadlineMs ?? null, nextEscalationMs: tpl.escalateEveryMs ?? null,
     slots: buildSlots(tpl, 1), status: 'open', workDoneMs: 0, depth, escalated: false, managed: false, ref,
-    x: sector.x + (rand(state) - 0.5) * cw * 0.45,
+    x: hasShelter ? sector.x - cw * 0.2 + (rand(state) - 0.5) * cw * 0.1 : sector.x + (rand(state) - 0.5) * cw * 0.45,
     // Kept inside the sector's own cell: marker (124 px) plus its vehicle pill must not spill into the row below.
     y: sector.y + (rand(state) - 0.5) * ch * 0.1 - ch * 0.1,
     nextTomatoMs: tpl.tomatoes ? randRange(state, tpl.tomatoes.everyMs) : null,
@@ -126,11 +128,13 @@ function complete(state, content, inc) {
     inc.slots = [];
     inc.workDoneMs = 0;
     addLog(state, content, 'managed', { sector: sector.label }, 'good');
+    note(state, 'resolved', { tpl: tpl.id, sector: inc.sectorId, ms: Math.round(inc.ageMs || 0) });
     emit(state, 'managed', { id: inc.id });
     return;
   }
   inc.status = 'resolved';
   state.stats.resolved++;
+  note(state, 'resolved', { tpl: tpl.id, sector: inc.sectorId, ms: Math.round(inc.ageMs || 0) });
   const points = T.scoring.resolve + T.scoring.severityBonus * (inc.severity - 1);
   addScore(state, points);
   addLog(state, content, 'resolved', { incident: tpl.label, sector: sector.label, points }, 'good');
@@ -157,6 +161,7 @@ function failIncident(state, content, inc) {
   releaseUnits(state, content, inc);
   inc.status = 'failed';
   state.stats.failed++;
+  note(state, 'failed', { tpl: tpl.id, sector: inc.sectorId });
   state.stability = clamp(state.stability - (tpl.failStability || 0), 0, 100);
   sector.discontent = clamp(sector.discontent + T.discontent.failSpike, 0, 100);
   emit(state, 'discontent_spike', { sectorIds: [inc.sectorId], amount: T.discontent.failSpike, reasonKey: 'spikeLost', params: { incident: tpl.label } });

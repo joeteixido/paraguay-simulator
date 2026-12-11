@@ -40,6 +40,8 @@ export function summarize(state, content) {
     message: rankMessage(rank, state.seed, state.score),
     stats: { ...state.stats },
     seed: state.seed,
+    stageIndex: state.difficulty.stageIndex,
+    journal: state.journal.slice(),
     debug: state.debug || state.debugUsed,
   };
 }
