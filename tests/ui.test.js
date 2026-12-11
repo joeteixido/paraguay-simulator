@@ -183,7 +183,7 @@ test('ui: evacuation by dragging the group marker to a shelter sector', () => {
   const g = spawnGroup(s, content, 'banado_sur', 'zone_banado_sur');
   app.render();
   const from = screenOf(g);
-  const to = screenOf(s.sectors.recoleta);
+  const to = screenOf(s.sectors.sajonia);
   const id = ++pid;
   pe('pointerdown', boardEl(), from.x, from.y, id);
   for (let i = 1; i <= 6; i++) pe('pointermove', boardEl(), from.x + ((to.x - from.x) * i) / 6, from.y + ((to.y - from.y) * i) / 6, id);
@@ -198,7 +198,7 @@ test('ui: invalid evacuation target (not a shelter) is rejected, SEN not consume
   app.render();
   tap(boardEl(), screenOf(g));
   eq(app.input.selection?.kind, 'group', 'group selected by tap');
-  tap(boardEl(), screenOf(s.sectors.centro));
+  tap(boardEl(), screenOf(s.sectors.villa_morra));
   eq(g.status, 'waiting');
   eq(avail(s, 'sen'), 2);
   eq(toastText(), content.ui.reasons.invalid_shelter);

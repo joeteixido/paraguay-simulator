@@ -5,6 +5,7 @@ import { runCommand, canOperate, OPERATIONAL_COMMANDS } from '../src/engine/comm
 import { spawnIncident } from '../src/engine/incidents.js';
 import { rankFor, summarize } from '../src/engine/scoring.js';
 import { playSession, botAct } from './bot.js';
+import { createClock } from '../src/engine/clock.js';
 
 const content = await loadContent();
 const TICK = content.difficulty.tuning.tickMs;
@@ -152,8 +153,8 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
     dispatch: { unitType: 'ande', incidentId: tree.id },
     dispatchToSector: { unitType: 'muni', sectorId: 'centro' },
     recall: { incidentId: tree.id },
-    evacuate: { groupId: 999, shelterId: 'shelter_fdm' },
-    evacuateToSector: { groupId: 999, sectorId: 'fdm' },
+    evacuate: { groupId: 999, shelterId: 'shelter_sajonia' },
+    evacuateToSector: { groupId: 999, sectorId: 'sajonia' },
     communique: { sectorId: 'centro' },
     openPending: { uid: 777 },
   };
@@ -212,14 +213,14 @@ test('flood: only eligible cells flood; invalid shelter rejected; evacuation sco
   eq(flooded.join(), 'banado_sur', 'only the lowest zone floods');
   const g = s.evacuationGroups.find((x) => x.status === 'waiting');
   assert(g, 'group spawned');
-  eq(runCommand(s, content, { type: 'evacuateToSector', groupId: g.id, sectorId: 'centro' }).reason, 'invalid_shelter');
-  const fdm = s.shelters.find((x) => x.id === 'shelter_fdm');
+  eq(runCommand(s, content, { type: 'evacuateToSector', groupId: g.id, sectorId: 'villa_morra' }).reason, 'invalid_shelter');
+  const fdm = s.shelters.find((x) => x.id === 'shelter_sajonia');
   fdm.occupancy = fdm.capacity;
-  eq(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_fdm' }).reason, 'shelter_full');
+  eq(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_sajonia' }).reason, 'shelter_full');
   fdm.occupancy = 0;
   eq(avail(s, 'sen'), 2, 'no SEN consumed by invalid drops');
   const before = s.score;
-  assert(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_recoleta' }).ok);
+  assert(runCommand(s, content, { type: 'evacuate', groupId: g.id, shelterId: 'shelter_centro' }).ok);
   ticks(s, 40000);
   eq(g.status, 'sheltered');
   assert(s.score >= before + 150, 'evacuation points');
@@ -316,3 +317,17 @@ test('ranks: all ten tiers reachable and summary is consistent', () => {
 });
 
 void botAct;
+
+test('clock: gameSpeed 0.7 runs 30% fewer ticks per real second', () => {
+  eq(content.difficulty.tuning.gameSpeed, 0.7);
+  const count = (speed) => {
+    let n = 0, cb = null;
+    const c = createClock({ tickMs: 100, maxCatchUpTicks: 5, speed, onTick: () => n++, onFrame: () => {}, raf: (f) => { cb = f; return 1; }, caf: () => {} });
+    c.start();
+    for (let t = 0; t <= 10000; t += 16) cb(t); // ~10 s of 60 fps frames
+    c.stop();
+    return n;
+  };
+  const normal = count(1), slow = count(0.7);
+  assert(Math.abs(slow / normal - 0.7) < 0.02, `ratio ${slow}/${normal}`);
+});

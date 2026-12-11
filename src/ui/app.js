@@ -90,6 +90,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   const clock = createClock({
     tickMs: content.difficulty.tuning.tickMs,
     maxCatchUpTicks: content.difficulty.tuning.maxCatchUpTicks,
+    speed: content.difficulty.tuning.gameSpeed ?? 1,
     onTick: (dt) => step(state, content, dt),
     onFrame: render,
   });

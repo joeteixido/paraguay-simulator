@@ -56,11 +56,11 @@
       "polygon": [[338,10],[500,6],[566,70],[546,162],[420,170],[344,120]] }
   ],
   "shelters": [
-    { "id": "shelter_recoleta", "label": "Albergue Recoleta", "sectorId": "recoleta", "capacity": 260 },
-    { "id": "shelter_fdm", "label": "Polideportivo FdM", "sectorId": "fdm", "capacity": 220 },
-    { "id": "shelter_mra", "label": "Albergue MRA", "sectorId": "mra", "capacity": 180 },
-    { "id": "shelter_luque", "label": "Albergue Luque", "sectorId": "luque", "capacity": 200 },
-    { "id": "shelter_lambare", "label": "Albergue Lambaré", "sectorId": "lambare", "capacity": 160 }
+    { "id": "shelter_mra_norte", "label": "Albergue MRA Norte", "sectorId": "mra_norte", "capacity": 160 },
+    { "id": "shelter_mra", "label": "Albergue MRA", "sectorId": "mra", "capacity": 200 },
+    { "id": "shelter_centro", "label": "Albergue Centro", "sectorId": "centro", "capacity": 260 },
+    { "id": "shelter_sajonia", "label": "Polideportivo Sajonia", "sectorId": "sajonia", "capacity": 220 },
+    { "id": "shelter_lambare", "label": "Albergue Lambaré", "sectorId": "lambare", "capacity": 180 }
   ],
   "landmarks": [
     { "id": "palacio", "label": "Palacio de López", "x": 455, "y": 395 },

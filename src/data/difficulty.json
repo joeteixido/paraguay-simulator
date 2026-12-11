@@ -119,6 +119,7 @@
   ],
   "tuning": {
     "tickMs": 100,
+    "gameSpeed": 0.7,
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,
