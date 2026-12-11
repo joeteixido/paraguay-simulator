@@ -236,7 +236,7 @@ test('ui: tomato splat appears on protest event and clears on tap', () => {
   assert(t.classList.contains('is-cleared'), 'cleared on tap');
 });
 
-test('ui: game over shows results; PNG export 1080×1350; restart resets cleanly', async () => {
+test('ui: game over shows results; PNG export 1080×1920 (Story); restart resets cleanly', async () => {
   const s = quiet();
   s.score = 2600;
   s.stability = 0;
@@ -249,7 +249,7 @@ test('ui: game over shows results; PNG export 1080×1350; restart resets cleanly
   const sum = summarize(s, content);
   const canvas = drawShareCard(document.createElement('canvas'), content, sum, { nickname: 'Tester', url: 'https://example.test/' });
   eq(canvas.width, 1080);
-  eq(canvas.height, 1350);
+  eq(canvas.height, 1920);
   const blob = await makeShareCard(content, sum, { nickname: '', url: '' });
   assert(blob && blob.type === 'image/png' && blob.size > 10000, `png blob (${blob?.size} bytes)`);
   screen.querySelector('[data-again]').click();

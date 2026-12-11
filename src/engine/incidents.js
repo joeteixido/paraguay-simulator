@@ -86,6 +86,7 @@ export function propagate(state, content, inc, mult) {
       target = pick(state, options);
       if (!target) continue;
     }
+    if (sectorBusy(state, content, target) && !(target === inc.sectorId && rule.to === inc.templateId)) continue;
     const key = `${target}:${rule.to}`;
     if ((state.cascadeCooldowns[key] || 0) > state.elapsedMs) continue;
     state.cascadeCooldowns[key] = state.elapsedMs + T.cascadeCooldownMs;
@@ -94,6 +95,20 @@ export function propagate(state, content, inc, mult) {
 }
 
 const workMsFor = (content, tpl, inc) => tpl.workMs * (1 + tuning(content).severityWorkFactor * (inc.severity - 1));
+
+// A sector is busy while it has an open incident that is less than `sectorLockProgress` done
+// (0.5 = half the repair work). Random spawns, cascades and safety alerts skip busy sectors,
+// so the player is not hit twice in the same place before the first job is well under way.
+export function sectorBusy(state, content, sectorId) {
+  const lock = tuning(content).sectorLockProgress ?? 0;
+  if (lock <= 0) return false;
+  return state.incidents.some((inc) => {
+    if (inc.status !== 'open' || inc.sectorId !== sectorId || inc.managed) return false;
+    const tpl = content.idx.templates[inc.templateId];
+    if (tpl.passive) return false;
+    return inc.workDoneMs / workMsFor(content, tpl, inc) < lock;
+  });
+}
 
 export function closeIncident(state, content, inc, status = 'resolved') {
   releaseUnits(state, content, inc);
@@ -199,7 +214,7 @@ export function spawnRandomIncident(state, content) {
   const templates = content.incidents.templates.filter((t) => t.spawnWeight && (!t.folklore || st.folklore));
   const tpl = weightedPick(state, templates, (t) => (storm ? t.spawnWeight.storm : t.spawnWeight.base));
   if (!tpl) return null;
-  const sectors = state.sectorOrder.filter((id) => !state.sectors[id].flooded);
+  const sectors = state.sectorOrder.filter((id) => !state.sectors[id].flooded && !sectorBusy(state, content, id));
   const sid = pick(state, sectors);
   return sid ? spawnIncident(state, content, tpl.id, sid) : null;
 }
@@ -218,7 +233,7 @@ export function updateSpawning(state, content) {
 export function spawnStressIncidents(state, content) {
   const T = tuning(content);
   const D = T.discontent;
-  const stressed = state.sectorOrder.filter((id) => state.sectors[id].discontent >= D.stressThreshold);
+  const stressed = state.sectorOrder.filter((id) => state.sectors[id].discontent >= D.stressThreshold && !sectorBusy(state, content, id));
   if (stressed.length && chance(state, D.securityChancePerMin / 60)) {
     spawnIncident(state, content, 'security_alert', pick(state, stressed), { cause: 'stress' });
   }

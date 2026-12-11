@@ -1,4 +1,4 @@
-// Start screen, results screen, local best score and the 1080×1350 share card.
+// Start screen, results screen, local best score and the 1080×1920 (Instagram Story) share card.
 import { esc, fmtTime } from './dom.js';
 import { load, save } from './storage.js';
 
@@ -114,28 +114,33 @@ export function drawShareCard(canvas, content, summary, { nickname = '', url = '
   canvas.height = H;
   const g = canvas.getContext('2d');
   const font = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  // Story format (1080×1920): Instagram covers ~250 px at the top and bottom with its own UI,
+  // so all text stays between y = safe and y = H - safe.
+  const safe = 250;
+  const fit = (text, weight, px, maxW) => { let s = px; g.font = font(weight, s); while (s > 20 && g.measureText(text).width > maxW) g.font = font(weight, --s); };
   g.fillStyle = '#f4e9d8';
   g.fillRect(0, 0, W, H);
   // Header band
+  const headH = safe + 220;
   g.fillStyle = '#d64b2a';
-  g.fillRect(0, 0, W, 230);
+  g.fillRect(0, 0, W, headH);
   g.fillStyle = '#fff8ec';
   g.textAlign = 'center';
-  g.font = font(800, 62);
-  g.fillText(S.headline, W / 2, 110);
+  fit(S.headline, 800, 62, W - 100);
+  g.fillText(S.headline, W / 2, safe + 85);
   g.font = font(600, 40);
-  g.fillText(S.subtitle, W / 2, 175);
+  g.fillText(S.subtitle, W / 2, safe + 150);
   // Decorative river stripe
   g.strokeStyle = '#5f9ccc';
   g.lineWidth = 26;
   g.beginPath();
-  g.moveTo(-20, 330);
-  g.bezierCurveTo(300, 260, 700, 420, W + 20, 300);
+  g.moveTo(-20, headH + 60);
+  g.bezierCurveTo(300, headH - 10, 700, headH + 150, W + 20, headH + 30);
   g.stroke();
   // Rank & message
   g.fillStyle = '#2b2118';
   g.font = font(800, 84);
-  let y = wrap(g, summary.rank.title, W / 2, 470, W - 140, 92);
+  let y = wrap(g, summary.rank.title, W / 2, headH + 190, W - 140, 92);
   g.font = font('italic 500', 44);
   g.fillStyle = '#5b4a3a';
   y = wrap(g, `«${summary.message}»`, W / 2, y + 10, W - 180, 56);
@@ -149,37 +154,35 @@ export function drawShareCard(canvas, content, summary, { nickname = '', url = '
   // Stats
   const st = content.ui.results.stats;
   const entries = Object.entries(st).slice(0, 6);
-  const top = y + 330;
-  g.font = font(500, 32);
+  const top = y + 340;
   entries.forEach(([k, label], i) => {
     const cx = i % 2 === 0 ? W * 0.28 : W * 0.72;
-    const cy = top + Math.floor(i / 2) * 92;
+    const cy = top + Math.floor(i / 2) * 96;
     g.fillStyle = '#fff8ec';
-    g.fillRect(cx - 230, cy - 52, 460, 78);
+    g.fillRect(cx - 230, cy - 52, 460, 80);
     g.fillStyle = '#2b2118';
     g.font = font(800, 38);
     g.fillText(String(summary.stats[k] ?? 0), cx, cy - 8);
     g.font = font(500, 24);
-    g.fillText(label, cx, cy + 18);
+    g.fillText(label, cx, cy + 20);
   });
   // Nickname
-  let fy = top + 3 * 92 + 30;
   if (nickname) {
-    g.font = font(700, 40);
+    g.font = font(700, 44);
     g.fillStyle = '#2b2118';
-    g.fillText(`— ${nickname.slice(0, 24)}`, W / 2, fy);
-    fy += 56;
+    g.fillText(`— ${nickname.slice(0, 24)}`, W / 2, top + 3 * 96 + 40);
   }
   // Footer
+  const footH = safe + 160;
   g.fillStyle = '#2b2118';
-  g.fillRect(0, H - 190, W, 190);
+  g.fillRect(0, H - footH, W, footH);
   g.fillStyle = '#fff8ec';
-  g.font = font(700, 38);
-  g.fillText(S.challenge, W / 2, H - 125);
-  g.font = font(500, 28);
-  if (url) g.fillText(url.replace(/^https?:\/\//, '').slice(0, 60), W / 2, H - 80);
-  g.font = font(400, 22);
-  g.fillText(content.results.ui.fictionNotice, W / 2, H - 40);
+  g.font = font(700, 40);
+  g.fillText(S.challenge, W / 2, H - footH + 60);
+  g.font = font(500, 30);
+  if (url) g.fillText(url.replace(/^https?:\/\//, '').slice(0, 60), W / 2, H - footH + 105);
+  fit(content.results.ui.fictionNotice, 400, 22, W - 80);
+  g.fillText(content.results.ui.fictionNotice, W / 2, H - footH + 142);
   return canvas;
 }
 

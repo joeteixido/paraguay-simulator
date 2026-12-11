@@ -125,6 +125,7 @@
       "spawnSpeedupPerMin": 0.3,
       "maxActivePerMin": 2
     },
+    "sectorLockProgress": 0.5,
     "maxCatchUpTicks": 5,
     "initialIncidents": 2,
     "firstSpawnMs": 5000,

@@ -1,4 +1,4 @@
-# Presidencia del Paraguay Simulator
+# Presidencia Py Simulator
 
 > **Dificultad: Paraguay.** Te dejaron encargado un ratito nomás.
 
@@ -18,7 +18,7 @@ Version `0.1.0-alpha`. Fully playable, with placeholder art.
 - **Interruptions that never pause the game:** cabinet meetings, urgent calls and requests block your orders while the city keeps running underneath.
 - **Discontent and protests:** neglected sectors protest. Tomatoes may land on your screen (tap to clean).
 - **Escalating difficulty**, from *Tranquilopa* to *Ñandejára*, and ten end-of-game ranks.
-- **Shareable result card:** a downloadable 1080×1350 image, plus Web Share where supported.
+- **Shareable result card:** a downloadable 1080×1920 image (Instagram Story format), plus Web Share where supported.
 - Spanish / Jopara interface.
 
 ## Play locally

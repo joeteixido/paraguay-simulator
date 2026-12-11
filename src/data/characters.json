@@ -17,6 +17,6 @@
     { "id": "massivo_bro", "name": "Massivo Bro", "role": "Influencer de la ciudad", "initials": "MB", "glyph": "🕶️", "color": "#3b2e22", "asset": "portrait.massivo_bro", "folklore": true },
     { "id": "jasy_jatere", "name": "Jasy Jatere", "role": "Folklore", "initials": "JJ", "glyph": "✨", "color": "#c9a227", "asset": "portrait.jasy_jatere", "folklore": true },
     { "id": "chipero", "name": "Chipero", "role": "Folklore urbano", "initials": "CH", "glyph": "🧺", "color": "#b5812c", "asset": "portrait.chipero" },
-    { "id": "radio", "name": "Radio", "role": "Central de emergencias", "initials": "RAD", "glyph": "📻", "color": "#444444", "asset": "portrait.radio" }
+    { "id": "radio", "name": "Radio Cardenal", "role": "Central de emergencias", "initials": "RAD", "glyph": "📻", "color": "#444444", "asset": "portrait.radio" }
   ]
 }

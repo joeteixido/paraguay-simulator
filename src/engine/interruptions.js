@@ -17,6 +17,7 @@ function metric(state, content, name) {
     case 'waterDown': return state.sectorOrder.filter((id) => !state.sectors[id].services.water).length;
     case 'safetyBacklog': return unfilled('police') + open.filter((i) => i.templateId === 'protest' && !i.managed && !i.slots.length).length;
     case 'medicalBacklog': return unfilled('medical');
+    case 'stability': return state.stability;
     case 'shelterPressure': {
       const low = tuning(content).shelter.aidThreshold;
       return Math.max(0, ...state.shelters.map((s) => (s.supplies < low ? 1 : (s.occupancy + s.reserved) / s.capacity)));
@@ -31,7 +32,11 @@ function triggered(state, content, def, pressure) {
   const I = state.interruptions;
   switch (tr.type) {
     case 'signal': return state.signals.includes(tr.name);
-    case 'metric': return metric(state, content, tr.metric) >= tr.min;
+    case 'metric': {
+      // min: fires at or above it; max: fires below it (e.g. stability under 30).
+      const v = metric(state, content, tr.metric);
+      return (tr.min == null || v >= tr.min) && (tr.max == null || v < tr.max);
+    }
     case 'random': return chance(state, (tr.perMin / 60) * pressure);
     case 'periodic': {
       // Optional firstAtMs: the first message comes at a fixed game time, the rest at the usual pace.
@@ -180,6 +185,8 @@ export function updateInterruptions(state, content, dt) {
     I.pending.push({ ...entry, receivedAt: arriveAt });
     const def = content.idx.interruptions[entry.defId];
     addLog(state, content, 'pending_new', { title: def.title }, 'notice');
+    // A pending message may carry consequences that happen when it lands (e.g. Massivo Bro's outage).
+    applyEffects(state, content, def.effects);
     emit(state, 'pending', { defId: entry.defId });
   }
   if (!state.activeInterruption && I.queue.length && state.elapsedMs - I.lastBlockingEndedAt >= T.minGapMs) {

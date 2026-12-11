@@ -2,7 +2,7 @@ import { test, assert, eq } from './harness.js';
 import { loadContent, validateContent } from '../src/engine/content.js';
 import { newGame, step, runFor, snapshot } from '../src/engine/sim.js';
 import { runCommand, canOperate, OPERATIONAL_COMMANDS } from '../src/engine/commands.js';
-import { spawnIncident } from '../src/engine/incidents.js';
+import { spawnIncident, spawnRandomIncident, sectorBusy } from '../src/engine/incidents.js';
 import { rankFor, summarize } from '../src/engine/scoring.js';
 import { playSession, botAct } from './bot.js';
 import { createClock } from '../src/engine/clock.js';
@@ -594,4 +594,40 @@ test('difficulty: overtime in the final stage keeps tightening spawns so every s
   eq(overtimeMinutes(s, content), 0, 'no overtime before the final stage');
   s.elapsedMs = startMs + 120000; step(s, content, TICK);
   assert(Math.abs(overtimeMinutes(s, content) - 2) < 0.01, 'two minutes of overtime');
+});
+
+test('spawning: no new incident in a sector until the one there is at least 50% repaired', () => {
+  const s = quietGame();
+  const first = spawnIncident(s, content, 'fallen_tree', 'recoleta', { ignoreCap: true });
+  assert(sectorBusy(s, content, 'recoleta'), 'fresh incident locks the sector');
+  for (let k = 0; k < 300; k++) {
+    const inc = spawnRandomIncident(s, content);
+    if (inc && inc.id !== first.id) assert(inc.sectorId !== 'recoleta', 'random spawn avoided the busy sector');
+    s.incidents = s.incidents.filter((i) => i.id === first.id);
+  }
+  first.workDoneMs = content.idx.templates.fallen_tree.workMs * 0.5;
+  assert(!sectorBusy(s, content, 'recoleta'), 'free again at 50% repaired');
+});
+
+test('interruptions: Massivo Bro writes to the phone and his outage lands with the message', () => {
+  const s = quietGame();
+  const def = content.idx.interruptions.massivo_bro;
+  eq(def.mode, 'pending');
+  eq(def.choices.map((c) => c.label).join(' | '), 'Bloquear | Ejei na nde vairo');
+  fireInterruption(s, content, def);
+  ticks(s, content.difficulty.tuning.interruptions.pendingArrivalMs + 200);
+  assert(s.interruptions.pending.some((p) => p.defId === 'massivo_bro'), 'message on the phone');
+  assert(s.incidents.some((i) => i.templateId === 'pombero_mishap' && i.status === 'open'), 'outage spawned on arrival');
+});
+
+test('interruptions: Monseñor calls when stability drops below 30', () => {
+  const s = quietGame();
+  s.interruptions.cooldownUntil.monsenor_call = 0;
+  s.elapsedMs = 200000;
+  s.stability = 45;
+  for (let k = 0; k < 20; k++) evaluateTriggers(s, content);
+  assert(!s.interruptions.queue.some((q) => q.defId === 'monsenor_call') && s.activeInterruption?.defId !== 'monsenor_call', 'no call at 45');
+  s.stability = 29;
+  evaluateTriggers(s, content);
+  assert(s.interruptions.queue.some((q) => q.defId === 'monsenor_call'), 'calls at 29');
 });

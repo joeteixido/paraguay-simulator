@@ -109,7 +109,7 @@
       ] },
 
     { "id": "chipa_meme", "mode": "pending", "characterId": "chipero", "title": "Te mandaron un meme",
-      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 45000, "minStage": 1,
+      "trigger": { "type": "random", "perMin": 0.3 }, "cooldownMs": 45000, "minStage": 1,
       "lines": [
         { "text": "¿Chipa o chipá? Debate nacional en el grupo. Votá ya.", "image": "meme.chipa" },
         { "text": "Chipa de emergencia para el comité de crisis. Llegó fría.", "image": "meme.chipa" }
@@ -121,7 +121,7 @@
       ] },
 
     { "id": "monsenor_call", "mode": "mandatory", "characterId": "monsenor", "title": "Llamada de Monseñor",
-      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 90000, "minElapsedMs": 180000,
+      "trigger": { "type": "metric", "metric": "stability", "max": 30 }, "cooldownMs": 90000, "minElapsedMs": 180000,
       "lines": [
         "Hijo mío, la ciudad está muy nerviosa. ¿Rezamos un Padrenuestro juntos?",
         "Presidente, con tanta lluvia la gente necesita paz. Recemos un momento.",
@@ -137,19 +137,28 @@
       ] },
 
     { "id": "jasy_jatere", "mode": "mandatory", "characterId": "jasy_jatere", "title": "¿Y las llaves?", "folklore": true,
-      "trigger": { "type": "random", "perMin": 0.35 }, "cooldownMs": 70000, "minStage": 2,
+      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 70000, "minStage": 2,
       "lines": ["El Jasy Jatere escondió las llaves de una camioneta. Ya aparece.", "Siesta + Jasy Jatere = llaves perdidas."],
       "onStart": [ { "type": "reserveUnits", "resource": "random", "count": 1, "durationMs": 10000 } ],
       "lockMs": 2500, "timeoutMs": 6000, "defaultChoice": "search",
       "choices": [ { "id": "search", "label": "Buscar debajo del asiento", "effects": [] } ] },
 
-    { "id": "massivo_bro", "mode": "log_only", "characterId": "massivo_bro", "title": "Massivo Bro", "folklore": true,
-      "trigger": { "type": "random", "perMin": 0.35 }, "cooldownMs": 60000, "minStage": 2,
-      "lines": ["Massivo Bro colgó su parlante en un transformador para el live. Se fue la luz, pero el live siguió.", "Massivo Bro hizo un challenge con un poste de luz. El poste perdió.", "Massivo Bro: «Bro, ¿y si conectamos el aire al transformador?». Nadie lo detuvo a tiempo."],
-      "effects": [ { "type": "spawnIncident", "template": "pombero_mishap", "sector": "random" } ] },
+    { "id": "massivo_bro", "mode": "pending", "characterId": "massivo_bro", "title": "Massivo Bro", "folklore": true,
+      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 60000, "minStage": 2,
+      "lines": [
+        "Bro, colgué mi parlante en un transformador para el live. Se fue la luz, pero el live siguió 😎",
+        "Hice un challenge con un poste de luz. El poste perdió, bro.",
+        "Bro, ¿y si conectamos el aire al transformador? Ya está, ya lo hice."
+      ],
+      "effects": [ { "type": "spawnIncident", "template": "pombero_mishap", "sector": "random" } ],
+      "lockMs": 0, "timeoutMs": 8000, "defaultChoice": "block",
+      "choices": [
+        { "id": "block", "label": "Bloquear", "effects": [] },
+        { "id": "scold", "label": "Ejei na nde vairo", "effects": [] }
+      ] },
 
     { "id": "chipero", "mode": "log_only", "characterId": "chipero", "title": "Chipero",
-      "trigger": { "type": "random", "perMin": 0.5 }, "cooldownMs": 45000, "minStage": 1,
+      "trigger": { "type": "random", "perMin": 0.25 }, "cooldownMs": 45000, "minStage": 1,
       "lines": ["¡Chipa, chipa calentitooo! El chipero sigue como si nada.", "El chipero cruzó el agua flotando sobre su canasto. Leyenda."] },
 
     { "id": "cow", "mode": "log_only", "characterId": "radio", "title": "Vaca", "folklore": true,

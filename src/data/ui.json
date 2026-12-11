@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "locale": "es-PY",
   "gameUrl": "",
-  "title": "Presidencia del Paraguay Simulator",
+  "title": "Presidencia Py Simulator",
   "subtitle": "Dificultad: Paraguay",
   "shelterFull": "Lleno",
   "tagline": "Te dejaron encargado un ratito nomás.",
@@ -30,7 +30,7 @@
     "paused": "Pausa: volvé a la pestaña para seguir."
   },
   "toolbar": { "label": "Recursos", "available": "disponibles" },
-  "logTitle": "Radio",
+  "logTitle": "Radio Cardenal",
   "logExpand": "Ver todo",
   "logCollapse": "Ver menos",
   "phone": { "appName": "Guassak", "empty": "Sin mensajes nuevos", "queued": "{count} mensaje(s) más en camino…", "typing": "escribiendo…", "photo": "Foto", "online": "en línea", "today": "HOY", "cityRunning": "La ciudad sigue andando", "placeholder": "Elegí una respuesta", "wait": "Esperá que terminen…" },
@@ -75,7 +75,7 @@
     "drop_outside": "Soltaste fuera del mapa. No se gastó nada."
   },
   "log": {
-    "start": "Radio: asumiste el mando. Te dejaron encargado un ratito nomás.",
+    "start": "Radio Cardenal: asumiste el mando. Te dejaron encargado un ratito nomás.",
     "stage": "Nivel de caos: {stage}.",
     "incident_new": "{incident} en {sector}.",
     "incident_cascade": "Efecto dominó: {incident} en {sector}.",
@@ -136,7 +136,7 @@
       "failed": "Incidentes perdidos"
     },
     "copied": "Texto copiado. ¡Pegalo donde quieras!",
-    "shareText": "Saqué {score} puntos como «{rank}» en Presidencia del Paraguay Simulator. ¿Podés superarme, che ra'a? {url}",
+    "shareText": "Saqué {score} puntos como «{rank}» en Presidencia Py Simulator. ¿Podés superarme, che ra'a? {url}",
     "debugNote": "Partida con debug: no se guarda récord.",
     "nicknamePlaceholder": "Opcional"
   },
