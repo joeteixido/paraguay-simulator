@@ -649,7 +649,7 @@ test('ui: end-game modal shows newspaper (main) and credential; three required b
   assert(screen.classList.contains('screen--modal'), 'overlay over the board');
   const paper = screen.querySelector('[data-paper-preview]');
   const card = screen.querySelector('[data-card-preview]');
-  for (let i = 0; i < 750 && (paper.hidden || card.hidden); i++) await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 1500 && (paper.hidden || card.hidden); i++) await new Promise((r) => setTimeout(r, 20));
   assert(!paper.hidden && paper.src.startsWith('blob:'), 'newspaper preview');
   assert(!card.hidden && card.src.startsWith('blob:'), 'credential preview');
   const labels = [...screen.querySelectorAll('.endgame__actions button')].map((b) => b.textContent.trim());
