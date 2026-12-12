@@ -247,7 +247,7 @@ test('ui: game over shows results; PNG export 1080×1920 (Story); restart resets
   app.render();
   eq(s.status, 'over');
   const screen = fixture.querySelector('[data-screen]');
-  assert(!screen.hidden && screen.textContent.includes('Presidente guapo'), 'results with rank');
+  assert(!screen.hidden && screen.querySelector('[data-paper-preview]').alt.includes('Presidente guapo'), 'results with rank (newspaper alt text)');
   const sum = summarize(s, content);
   const canvas = drawShareCard(document.createElement('canvas'), content, sum, { nickname: 'Tester', url: 'https://example.test/' });
   eq(canvas.width, 1080);
@@ -799,4 +799,22 @@ test('newspaper: every rank quote fits the front page uncut, inside the score pa
     const lastBaseline = Number(q.getAttribute('y')) + (n - 1) * Number(q.querySelectorAll('tspan')[1]?.getAttribute('dy') || 0);
     assert(n <= 4 && lastBaseline + size * 0.25 <= 1454, `${rank.id}: inside the panel (${n} lines, ${size}px, last ${lastBaseline})`);
   }
+});
+
+test('ui: end-game modal — no rank/message lines under the title; credential controls top-aligned with the preview', async () => {
+  const s = quiet();
+  s.score = 5000;
+  s.stability = 0;
+  for (const id of s.sectorOrder) s.sectors[id].discontent = 100;
+  app.tick(40);
+  app.render();
+  const screen = fixture.querySelector('[data-screen]');
+  const head = screen.querySelector('.endgame__head');
+  assert(!head.querySelector('.results__rank') && !head.querySelector('.results__msg'), 'rank and message lines removed');
+  assert(head.querySelector('.results__score'), 'score line kept');
+  const card = screen.querySelector('[data-card-preview]');
+  for (let i = 0; i < 1500 && card.hidden; i++) await new Promise((r) => setTimeout(r, 20));
+  const top = card.getBoundingClientRect().top;
+  const title = screen.querySelector('.endgame__card-title').getBoundingClientRect().top;
+  assert(Math.abs(title - top) <= 4, `"Tu credencial" aligned with the preview top (${Math.round(title)} vs ${Math.round(top)})`);
 });

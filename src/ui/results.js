@@ -69,13 +69,11 @@ export function createScreens(el, content, ctx) {
     el.innerHTML = `
       <div class="endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
         <figure class="endgame__paper">
-          <img class="endgame__paper-img" alt="${esc(RI.paperPreview)}" width="1080" height="1920" data-paper-preview hidden>
+          <img class="endgame__paper-img" alt="${esc(`${RI.paperPreview}: ${summary.rank.title}`)}" width="1080" height="1920" data-paper-preview hidden>
           <figcaption class="endgame__loading" data-paper-loading>${esc(RI.generating)}</figcaption>
         </figure>
         <header class="endgame__head">
           <h1 id="endgame-title">${esc(RI.endTitle)}</h1>
-          <p class="results__rank">${esc(summary.rank.title)}</p>
-          <p class="results__msg">${esc(summary.message)}</p>
           <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span> · ${fmtTime(summary.timeMs)}</p>
           <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
         </header>

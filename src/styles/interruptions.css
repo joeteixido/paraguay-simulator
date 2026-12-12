@@ -161,10 +161,10 @@
 .endgame__actions .btn { flex: 1 1 140px; }
 .endgame__actions .btn:disabled { opacity: 0.6; cursor: progress; }
 .btn--dark { background: var(--c-ink); color: var(--c-paper-2); }
-.endgame__card { grid-area: card; display: flex; gap: 10px; align-items: center; justify-content: center; border-top: 2px dashed rgba(43, 33, 24, 0.25); padding-top: 10px; }
+.endgame__card { grid-area: card; display: flex; gap: 10px; align-items: flex-start; justify-content: center; border-top: 2px dashed rgba(43, 33, 24, 0.25); padding-top: 10px; }
 .endgame__actions { border-top: 2px dashed rgba(43, 33, 24, 0.25); padding-top: 10px; }
 .endgame__card .results__preview { width: min(120px, 32vw); }
-.endgame__card-title { margin: 0; font-weight: 900; text-align: left; }
+.endgame__card-title { margin: 0; font-weight: 900; text-align: left; line-height: 1.1; }
 .endgame__fiction { grid-area: fiction; margin: 0; }
 
 @media (min-width: 860px) {
