@@ -10,10 +10,10 @@
 <text id="edition" x="40" y="337" font-size="24" font-weight="700" fill="#181512" text-anchor="start"><tspan x="40" dy="0">Asunción, Paraguay  |  Edición especial</tspan></text>
 <path d="M38 354H1042" stroke="#332c25" stroke-width="2"/>
 <text id="game-name" x="55" y="405" font-size="38" font-weight="700" fill="#c91918" text-anchor="start"><tspan x="55" dy="0">PRESIDENCIA SIMULATOR</tspan></text>
-<text id="rank-title" x="55" y="493" font-size="78" font-weight="900" fill="#181512" text-anchor="start"><tspan x="55" dy="0">Ñandejára Simulator</tspan></text>
-<text id="headline" x="55" y="584" font-size="78" font-weight="900" fill="#181512" text-anchor="start"><tspan x="55" dy="0">cierra su gestión con</tspan><tspan x="55" dy="90">aprobación ciudadana</tspan></text>
+<text id="rank-title" x="55" y="493" font-size="74" font-weight="900" font-family="'Arial Black', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif" fill="#181512" text-anchor="start"><tspan x="55" dy="0">Ñandejára Simulator</tspan></text>
+<text id="headline" x="55" y="584" font-size="74" font-weight="900" font-family="'Arial Black', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif" fill="#181512" text-anchor="start"><tspan x="55" dy="0">cierra su gestión con</tspan><tspan x="55" dy="90">aprobación ciudadana</tspan></text>
 <text id="deck" x="55" y="751" font-size="34" font-weight="400" fill="#181512" text-anchor="start" font-style="italic"><tspan x="55" dy="0">Tras una intensa jornada de crisis, el presidente logró</tspan><tspan x="55" dy="39">gestionar los recursos y evitar el colapso de la capital.</tspan></text>
-<rect x="40" y="840" width="594" height="414" fill="#eee5d9" stroke="#25211e" stroke-width="3"/><g id="photo-placeholder" fill="#92877b"><rect x="282" y="970" width="110" height="78" rx="8" fill="none" stroke="#92877b" stroke-width="7"/><circle cx="365" cy="990" r="10"/><path d="M288 1040l36-38 23 24 14-14 27 28z"/>
+<g id="below-deck" transform="translate(0 -10)"><rect x="40" y="840" width="594" height="414" fill="#eee5d9" stroke="#25211e" stroke-width="3"/><g id="photo-placeholder" fill="#92877b"><rect x="282" y="970" width="110" height="78" rx="8" fill="none" stroke="#92877b" stroke-width="7"/><circle cx="365" cy="990" r="10"/><path d="M288 1040l36-38 23 24 14-14 27 28z"/>
 <text id="photo-label" x="337" y="1090" font-size="26" font-weight="700" fill="#92877b" text-anchor="middle" font-style="italic"><tspan x="337" dy="0">FOTO DE PORTADA</tspan><tspan x="337" dy="29.120000000000005">(según el rango obtenido)</tspan></text>
 </g><image id="cover-photo" x="40" y="840" width="594" height="414" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo-clip)"/>
 <rect x="657" y="840" width="385" height="54" rx="7" fill="#d71919"/>
@@ -45,4 +45,4 @@
 <text id="disclaimer" x="540" y="1760" font-size="25" font-weight="400" fill="#181512" text-anchor="middle"><tspan x="540" dy="0">Ficción satírica. Resultados de una partida, no noticias reales.</tspan></text>
 <path d="M38 1800H1042" stroke="#332c25" stroke-width="2"/>
 <text id="public-url" x="540" y="1858" font-size="43" font-weight="700" fill="#181512" text-anchor="middle"><tspan x="540" dy="0">presidencia.webrecce.com</tspan></text>
-</g></svg>
+</g></g></svg>

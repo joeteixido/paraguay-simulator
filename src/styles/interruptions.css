@@ -129,12 +129,12 @@
 /* ---- End-of-game modal: newspaper (main) + credential (secondary) ---- */
 .screen.screen--modal { background: rgba(24, 16, 9, 0.72); align-items: flex-start; }
 .endgame {
-  width: min(1120px, 100%);
+  width: min(460px, 100%);
   margin: auto;
   display: grid;
   gap: 10px 18px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "paper" "actions" "card" "stats" "fiction";
+  grid-template-areas: "head" "paper" "card" "actions" "fiction";
   background: var(--c-paper-2);
   border: 3px solid var(--c-ink);
   border-radius: 18px;
@@ -162,20 +162,21 @@
 .endgame__actions .btn:disabled { opacity: 0.6; cursor: progress; }
 .btn--dark { background: var(--c-ink); color: var(--c-paper-2); }
 .endgame__card { grid-area: card; display: flex; gap: 10px; align-items: center; justify-content: center; border-top: 2px dashed rgba(43, 33, 24, 0.25); padding-top: 10px; }
+.endgame__actions { border-top: 2px dashed rgba(43, 33, 24, 0.25); padding-top: 10px; }
 .endgame__card .results__preview { width: min(120px, 32vw); }
 .endgame__card-title { margin: 0; font-weight: 900; text-align: left; }
-.endgame__stats { grid-area: stats; margin: 0; }
 .endgame__fiction { grid-area: fiction; margin: 0; }
 
 @media (min-width: 860px) {
   .screen.screen--modal { align-items: center; }
   .endgame {
-    grid-template-columns: auto minmax(320px, 1fr);
+    width: auto;
+    max-width: calc(100vw - 24px);
+    grid-template-columns: auto 340px;
     grid-template-areas:
       "paper head"
-      "paper actions"
       "paper card"
-      "paper stats"
+      "paper actions"
       "paper fiction";
     align-items: start;
     max-height: calc(100dvh - 24px);
@@ -189,4 +190,72 @@
   .endgame__actions { justify-content: flex-start; }
   .endgame__card { justify-content: flex-start; }
   .endgame__card .results__preview { width: 130px; }
+}
+
+/* Pre-game welcome modal: simulation not started yet; idle board dimmed behind. */
+.screen.screen--welcome { align-items: safe center; padding: 12px; }
+.welcome {
+  box-sizing: border-box;
+  width: min(700px, 100%);
+  margin: auto;
+  padding: clamp(14px, 3vw, 28px) clamp(14px, 4vw, 40px) clamp(12px, 2.4vw, 20px);
+  background: #fdf1dc; /* same cream as the hero illustration */
+  color: var(--c-ink);
+  border: 3px solid var(--c-ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 rgba(43, 33, 24, 0.2);
+  text-align: center;
+}
+.welcome__hero { display: block; width: min(100%, 560px); height: auto; max-height: 26vh; object-fit: contain; margin: 0 auto 2px; }
+.welcome__title { font-size: clamp(25px, 5.2vw, 46px); line-height: 1.1; font-weight: 900; margin: 0; letter-spacing: -0.01em; }
+.welcome__beta {
+  display: inline-block;
+  vertical-align: 0.18em;
+  font-size: 0.6em;
+  font-style: italic;
+  font-weight: 900;
+  color: #fff;
+  background: var(--c-accent);
+  border-radius: 10px;
+  padding: 0.08em 0.38em 0.12em;
+  white-space: nowrap;
+}
+.welcome__difficulty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 14px;
+  color: var(--c-accent-dark);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: clamp(13px, 2.2vw, 19px);
+}
+.welcome__difficulty::before, .welcome__difficulty::after { content: ""; flex: 1; max-width: 150px; height: 2px; background: var(--c-ink); }
+.welcome__slogan { font-size: clamp(22px, 4.4vw, 38px); font-weight: 900; font-style: italic; line-height: 1.14; margin: 0 auto 14px; max-width: 560px; text-wrap: balance; }
+.welcome__text { font-size: clamp(15px, 2.2vw, 19px); line-height: 1.38; margin: 0 auto 10px; max-width: 520px; text-wrap: balance; }
+.welcome__start {
+  font: inherit;
+  font-size: clamp(18px, 2.8vw, 23px);
+  font-weight: 800;
+  color: #fff;
+  background: var(--c-accent);
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  min-height: 48px;
+  padding: 10px 32px;
+  margin: 8px auto 12px;
+  box-shadow: 0 3px 0 rgba(43, 33, 24, 0.35);
+  cursor: pointer;
+}
+.welcome__start:hover { background: var(--c-accent-dark); }
+.welcome__start:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(43, 33, 24, 0.35); }
+.welcome__start:focus-visible { outline: 3px solid #174a99; outline-offset: 4px; }
+.welcome__disclaimer { font-size: clamp(11px, 1.5vw, 13px); font-style: italic; line-height: 1.4; margin: 0; color: var(--c-ink-soft); }
+@media (max-height: 700px) {
+  .welcome__hero { max-height: 20vh; }
+  .welcome__difficulty { margin: 6px 0 10px; }
+  .welcome__slogan { margin-bottom: 10px; }
+  .welcome__text { margin-bottom: 8px; }
 }

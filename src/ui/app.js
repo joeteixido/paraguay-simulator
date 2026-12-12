@@ -6,7 +6,7 @@ import { runCommand, canOperate } from '../engine/commands.js';
 import { createClock } from '../engine/clock.js';
 import { summarize } from '../engine/scoring.js';
 import { format } from '../engine/state.js';
-import { installImageFallback } from './dom.js';
+import { installImageFallback, esc } from './dom.js';
 import { createBoard } from './board.js';
 import { createInput } from './input.js';
 import { createHud, createToolbar, createLog, createInfo } from './panels.js';
@@ -35,7 +35,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
       </div>
       <nav class="toolbar" data-toolbar aria-label="${U.toolbar.label}"></nav>
     </main>
-    <footer class="footer"><p class="credit">${U.credit}</p><p class="fiction-notice">${U.fictionNotice} ${U.analyticsNotice || ''}</p></footer>
+    <footer class="footer"><p class="credit">${U.creditHandle ? esc(U.credit).replace('{handle}', `<a href="${esc(U.creditUrl)}" target="_blank" rel="noopener noreferrer">${esc(U.creditHandle)}</a>`) : esc(U.credit)}</p><p class="fiction-notice">${U.fictionNotice} ${U.analyticsNotice || ''}</p></footer>
     </div>
     <div class="effects-layer" data-effects></div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>
@@ -249,5 +249,6 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
     tick(n = 1) { for (let i = 0; i < n; i++) step(state, content, content.difficulty.tuning.tickMs); },
     render,
     stop: () => clock.stop(),
+    get running() { return clock.running; },
   };
 }

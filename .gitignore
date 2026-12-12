@@ -43,3 +43,4 @@ tests/output/
 # Preview renders are not part of the game
 assets/map/map-preview.png
 /_*.html
+/integration/

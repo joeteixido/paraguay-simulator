@@ -1,5 +1,6 @@
 // Start screen, results screen, local best score and the 1080×1920 (Instagram Story) share card.
 import { esc, fmtTime } from './dom.js';
+import { assetUrl } from '../engine/content.js';
 import { track } from './analytics.js';
 import { load, save } from './storage.js';
 import { renderCardPng, cardObjectUrl, preparePhoto, loadCardTemplate, buildCard } from './sharecard.js';
@@ -13,19 +14,44 @@ export function createScreens(el, content, ctx) {
   let cleanup = () => {};
   function hide() { cleanup(); el.hidden = true; el.innerHTML = ''; current = null; }
 
+  // Pre-game welcome modal. The simulation has not started yet (no clock, no audio):
+  // this is not an in-game interruption. Background is the idle board, dimmed.
   function showStart() {
+    cleanup();
     current = 'start';
+    const W = U.welcome;
+    const hero = content.idx.assets['ui.welcome_hero'];
     el.hidden = false;
+    el.classList.add('screen--modal', 'screen--welcome');
     el.innerHTML = `
-      <div class="screen__card start">
-        <p class="start__kicker">${esc(U.subtitle)}</p>
-        <h1>${esc(U.title)}</h1>
-        <p class="start__tagline">${esc(U.tagline)}</p>
-        <ul class="start__how">${U.start.howTo.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-        <button type="button" class="btn btn--primary" data-play>${esc(U.start.play)}</button>
-        <p class="screen__fiction">${esc(U.fictionNotice)}</p>
-      </div>`;
-    el.querySelector('[data-play]').addEventListener('click', () => ctx.startGame());
+      <section class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-desc">
+        ${hero ? `<img class="welcome__hero" src="${esc(assetUrl(content, hero.path))}" width="${hero.width}" height="${hero.height}" alt="${esc(W.heroAlt)}">` : ''}
+        <h1 id="welcome-title" class="welcome__title">${esc(U.title)} <span class="welcome__beta">${esc(W.beta)}</span></h1>
+        <p class="welcome__difficulty">${esc(W.difficulty)}</p>
+        <p class="welcome__slogan">${esc(W.slogan)}</p>
+        <div id="welcome-desc">${W.paragraphs.map((p) => `<p class="welcome__text">${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>
+        <button type="button" class="welcome__start" data-play>${esc(W.cta)}</button>
+        <p class="welcome__disclaimer">${esc(W.disclaimer)}</p>
+      </section>`;
+    const btn = el.querySelector('[data-play]');
+    let started = false;
+    btn.addEventListener('click', () => {
+      if (started) return; // one game per click, never two clocks
+      started = true;
+      ctx.startGame();
+    });
+    // Focus containment: the CTA is the only control, so Tab always stays on it.
+    const trap = (e) => {
+      if (e.key === 'Tab') { e.preventDefault(); btn.focus(); }
+    };
+    el.addEventListener('keydown', trap);
+    cleanup = () => {
+      el.removeEventListener('keydown', trap);
+      el.classList.remove('screen--modal', 'screen--welcome');
+      cleanup = () => {};
+    };
+    // Focused for keyboard users; no focus ring until the keyboard is actually used.
+    btn.focus({ preventScroll: true, focusVisible: false });
   }
 
   // End-of-game modal: the newspaper front page is the main output; the credential
@@ -38,7 +64,6 @@ export function createScreens(el, content, ctx) {
     if (isBest) save('best', summary.score);
     const RU = U.results;
     const RI = R.ui;
-    const stats = Object.entries(RU.stats).map(([k, label]) => `<div><dt>${esc(label)}</dt><dd>${summary.stats[k] ?? 0}</dd></div>`).join('');
     el.hidden = false;
     el.classList.add('screen--modal');
     el.innerHTML = `
@@ -54,12 +79,6 @@ export function createScreens(el, content, ctx) {
           <p class="results__score"><b>${summary.score.toLocaleString('es-PY')}</b> <span>${esc(RU.score)}</span> · ${fmtTime(summary.timeMs)}</p>
           <p class="results__best">${summary.debug ? esc(RU.debugNote) : isBest ? `🏆 ${esc(RU.newBest)}` : `${esc(RU.best)}: ${Math.max(best, summary.score).toLocaleString('es-PY')}`}</p>
         </header>
-        <div class="endgame__actions">
-          <button type="button" class="btn btn--primary" data-download-paper>${esc(RI.downloadPaper)}</button>
-          <button type="button" class="btn" data-download-card>${esc(RI.downloadCard)}</button>
-          <button type="button" class="btn" data-share>${esc(RI.share)}</button>
-          <button type="button" class="btn btn--dark" data-again>${esc(RI.playAgain)}</button>
-        </div>
         <section class="endgame__card" aria-label="${esc(RI.cardTitle)}">
           <img class="results__preview" alt="${esc(RI.cardPreview)}" width="1080" height="1920" data-card-preview hidden>
           <div class="results__share-controls">
@@ -72,7 +91,11 @@ export function createScreens(el, content, ctx) {
             </div>
           </div>
         </section>
-        <dl class="results__stats endgame__stats">${stats}</dl>
+        <div class="endgame__actions">
+          <button type="button" class="btn btn--primary" data-download-paper>${esc(RI.downloadPaper)}</button>
+          <button type="button" class="btn" data-download-card>${esc(RI.downloadCard)}</button>
+          <button type="button" class="btn btn--dark" data-again>${esc(RI.playAgain)}</button>
+        </div>
         <p class="screen__fiction endgame__fiction">${esc(RI.fictionNotice)}</p>
       </div>`;
     const nick = () => el.querySelector('[data-nick]').value.trim().slice(0, 24);
@@ -163,26 +186,6 @@ export function createScreens(el, content, ctx) {
       track('share', { method: 'download_card', score: summary.score });
       const blob = await makeCredential(content, summary, cardOpts());
       if (blob) downloadBlob(blob, `presidencia-simulator-credencial-${summary.score}.png`);
-    }));
-    const shareBtn = el.querySelector('[data-share]');
-    shareBtn.addEventListener('click', busy(shareBtn, async () => {
-      track('share', { method: 'share', score: summary.score });
-      const url = gameUrl(content);
-      const text = RU.shareText.replace('{score}', summary.score).replace('{rank}', summary.rank.title).replace('{url}', url);
-      const blob = await makeShareCard(content, summary);
-      try {
-        const file = blob ? new File([blob], `presidencia-simulator-diario-${summary.score}.png`, { type: 'image/png' }) : null;
-        if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
-        if (navigator.share) { await navigator.share({ text, url }); return; }
-      } catch (e) {
-        if (e?.name === 'AbortError') return;
-      }
-      try {
-        await navigator.clipboard.writeText(text);
-        ctx.toast(RU.copied, 'good');
-      } catch {
-        if (blob) downloadBlob(blob, `presidencia-simulator-diario-${summary.score}.png`);
-      }
     }));
     paperBtn.focus({ preventScroll: true });
   }

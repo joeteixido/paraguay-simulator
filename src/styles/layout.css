@@ -98,3 +98,5 @@ body {
 .link-btn { border: 0; background: none; color: var(--c-accent-dark); text-decoration: underline; padding: 4px; font-size: 12px; }
 
 .boot-error { padding: 24px; font-weight: 700; color: var(--c-bad); }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; pointer-events: auto; }
+.credit a:hover, .credit a:focus-visible { color: #fff; }

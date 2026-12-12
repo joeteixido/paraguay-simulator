@@ -9,8 +9,22 @@
   "spike": { "amount": "+{n} malestar", "spikeLost": "se perdió: {incident}", "spikeStranded": "grupo varado" },
   "tagline": "Te dejaron encargado un ratito nomás.",
   "fictionNotice": "Juego de ficción satírica, no oficial. Sin afiliación con ninguna institución. Diálogos y eventos inventados.",
-  "credit": "Hecho por Jose y Mario",
+  "credit": "Hecho por {handle} y Mario T",
+  "creditHandle": "@joesys",
+  "creditUrl": "https://x.com/joesys",
   "analyticsNotice": "Este sitio usa Google Analytics para contar visitas de forma anónima.",
+  "welcome": {
+    "beta": "BETA",
+    "difficulty": "Dificultad: Paraguay",
+    "slogan": "Todos somos gallos hasta que nos ponemos la banda",
+    "paragraphs": [
+      "El clima nos está arruinando la capital del país.\nEl río sube, tu celular explota.",
+      "Resolvé los problemas asignando los recursos correspondientes, gestioná el malestar ciudadano y controlá la estabilidad."
+    ],
+    "cta": "Asumir el mando",
+    "disclaimer": "Juego de ficción satírica, no oficial. Sin afiliación con ninguna institución.",
+    "heroAlt": "Palacio de López y escudo ficticio del juego"
+  },
   "start": {
     "play": "Asumir el mando",
     "howTo": [

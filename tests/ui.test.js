@@ -323,7 +323,9 @@ test('ui: tray shows chat cards with sender avatar, "typing" countdown, footer c
   eq(s.activeInterruption, null, 'typing card cannot be opened');
   assert(card.querySelector('.portrait'), 'sender avatar');
   assert(card.textContent.includes(content.idx.characters.redes.name), 'sender name');
-  assert(fixture.querySelector('.credit')?.textContent === 'Hecho por Jose y Mario', 'credit');
+  assert(fixture.querySelector('.credit')?.textContent === 'Hecho por @joesys y Mario T', 'credit');
+  const link = fixture.querySelector('.credit a');
+  assert(link?.href === 'https://x.com/joesys' && link.target === '_blank' && link.rel.includes('noopener'), 'credit links to X');
   s.interruptions.incoming = []; s.interruptions.pending = [];
   app.render();
 });
@@ -647,7 +649,7 @@ test('ui: end-game modal shows newspaper (main) and credential; three required b
   assert(screen.classList.contains('screen--modal'), 'overlay over the board');
   const paper = screen.querySelector('[data-paper-preview]');
   const card = screen.querySelector('[data-card-preview]');
-  for (let i = 0; i < 150 && (paper.hidden || card.hidden); i++) await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 750 && (paper.hidden || card.hidden); i++) await new Promise((r) => setTimeout(r, 20));
   assert(!paper.hidden && paper.src.startsWith('blob:'), 'newspaper preview');
   assert(!card.hidden && card.src.startsWith('blob:'), 'credential preview');
   const labels = [...screen.querySelectorAll('.endgame__actions button')].map((b) => b.textContent.trim());
@@ -685,3 +687,85 @@ test('ui: shelters stay above incidents; incidents fade while a group is picked;
   assert(!incEl.classList.contains('is-faded'), 'back to normal');
 });
 
+
+test('ui: welcome modal — real HTML copy, nothing runs until the CTA; Tab stays inside; one game per click; restart keeps one clock', async () => {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;inset:0;opacity:0.01';
+  document.body.append(host);
+  const errors = [];
+  const onErr = (e) => errors.push(e.message || String(e.reason));
+  window.addEventListener('error', onErr);
+  window.addEventListener('unhandledrejection', onErr);
+  // Controlled animation frames: count live clock loops exactly.
+  const realRaf = window.requestAnimationFrame, realCaf = window.cancelAnimationFrame;
+  const frames = new Map();
+  let fid = 0;
+  window.requestAnimationFrame = (f) => { frames.set(++fid, f); return fid; };
+  window.cancelAnimationFrame = (id) => { frames.delete(id); };
+  const flush = (ts) => { const fs = [...frames.values()]; frames.clear(); for (const f of fs) f(ts); };
+  const a = createApp(host, content, { seed: 7 });
+  try {
+    a.showStart();
+    const dlg = host.querySelector('[data-screen] [role="dialog"]');
+    assert(dlg && dlg.getAttribute('aria-modal') === 'true', 'accessible modal dialog');
+    const W = content.ui.welcome;
+    eq(dlg.querySelector('h1').textContent.replace(/\s+/g, ' ').trim(), `Presidencia Simulator ${W.beta}`);
+    eq(dlg.querySelector('.welcome__difficulty').textContent, 'Dificultad: Paraguay');
+    eq(dlg.querySelector('.welcome__slogan').textContent, 'Todos somos gallos hasta que nos ponemos la banda');
+    eq(dlg.querySelectorAll('.welcome__text').length, 2);
+    assert(dlg.querySelector('.welcome__text').innerHTML.includes('<br>'), 'line break kept');
+    eq(dlg.querySelector('.welcome__disclaimer').textContent, 'Juego de ficción satírica, no oficial. Sin afiliación con ninguna institución.');
+    const hero = dlg.querySelector('img.welcome__hero');
+    assert(hero && hero.getAttribute('src').endsWith('assets/ui/welcome-hero.webp') && hero.alt, 'hero image with alt');
+    const buttons = dlg.querySelectorAll('button, a');
+    eq(buttons.length, 1, 'only the CTA');
+    eq(buttons[0].textContent, 'Asumir el mando');
+    assert(!/Hecho por/.test(dlg.textContent), 'no author credit inside the modal');
+    assert(host.querySelector('.credit')?.textContent.includes('Hecho por'), 'credit kept in the footer');
+    const slogan = parseFloat(getComputedStyle(dlg.querySelector('.welcome__slogan')).fontSize);
+    const body = parseFloat(getComputedStyle(dlg.querySelector('.welcome__text')).fontSize);
+    assert(slogan > body && body >= 14, `slogan larger than body; body legible (${slogan}/${body})`);
+    eq(getComputedStyle(dlg).textAlign, 'center');
+    const scr = host.querySelector('[data-screen]');
+    assert(dlg.getBoundingClientRect().right <= window.innerWidth + 0.5 && document.documentElement.scrollWidth <= window.innerWidth, `no horizontal overflow (${window.innerWidth}px)`);
+    scr.scrollTop = scr.scrollHeight;
+    const cta = dlg.querySelector('[data-play]').getBoundingClientRect();
+    assert(cta.bottom <= window.innerHeight + 0.5 && cta.top >= 0, 'CTA reachable by scrolling');
+    scr.scrollTop = 0;
+    // Nothing runs before the CTA.
+    eq(a.state, null, 'no game yet');
+    assert(!a.running, 'clock not running');
+    await sleep(200);
+    eq(a.state, null, 'still no game after waiting');
+    eq(frames.size, 0, 'no clock loop before the CTA');
+    // Focus containment.
+    eq(document.activeElement, buttons[0], 'CTA focused');
+    buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    eq(document.activeElement, buttons[0], 'Tab stays on the CTA');
+    // Start, double click guarded.
+    buttons[0].click();
+    const first = a.state;
+    buttons[0].click();
+    assert(first && a.state === first, 'one game per click');
+    assert(a.running, 'clock running after CTA');
+    assert(host.querySelector('[data-screen]').hidden, 'modal closed');
+    assert(!host.querySelector('[data-screen]').classList.contains('screen--welcome'), 'welcome classes removed');
+    // Restart: one clock, fresh state.
+    eq(frames.size, 1, 'one clock loop after the CTA');
+    const s2 = a.startGame(8);
+    assert(s2 !== first && a.running, 'restart gives a new running game');
+    eq(frames.size, 1, 'still one clock loop after restart');
+    flush(1000); flush(1500);
+    assert(s2.elapsedMs > 0, 'the new game advances');
+    eq(first.elapsedMs, 0, 'the old game is no longer ticking');
+    eq(frames.size, 1, 'one loop keeps running');
+    eq(errors.length, 0, `no console errors: ${errors.join(' | ')}`);
+  } finally {
+    a.stop();
+    window.requestAnimationFrame = realRaf;
+    window.cancelAnimationFrame = realCaf;
+    window.removeEventListener('error', onErr);
+    window.removeEventListener('unhandledrejection', onErr);
+    host.remove();
+  }
+});

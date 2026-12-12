@@ -3,7 +3,7 @@
     "headline": "asume el mando y el río pide otro presidente",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "E'a, ni el chipero te hizo caso.",
-    "image": "assets/newspaper/presidente_i.png",
+    "image": "assets/newspaper/presidente_i.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -13,7 +13,7 @@
     "headline": "descubre que el tereré no arregla columnas",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Te duró más el tereré que la gestión.",
-    "image": "assets/newspaper/nde_tavy.png",
+    "image": "assets/newspaper/nde_tavy.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -23,7 +23,7 @@
     "headline": "convoca reuniones para organizar las reuniones",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Solucionaste poco, pero articulaste muchísimo.",
-    "image": "assets/newspaper/reunion.png",
+    "image": "assets/newspaper/reunion.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -33,7 +33,7 @@
     "headline": "sobrevive al temporal, de milagro",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Al menos no pediste otro feriado.",
-    "image": "assets/newspaper/aguante.png",
+    "image": "assets/newspaper/aguante.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -43,7 +43,7 @@
     "headline": "mantiene la capital en pie, más o menos",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Con dos móviles y una motosierra hiciste lo que pudiste.",
-    "image": "assets/newspaper/hendy.png",
+    "image": "assets/newspaper/hendy.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -53,7 +53,7 @@
     "headline": "le encuentra la vuelta al kilombo",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Hasta la ANDE te devolvió una llamada.",
-    "image": "assets/newspaper/guapo.png",
+    "image": "assets/newspaper/guapo.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -63,7 +63,7 @@
     "headline": "consigue que los tomates vuelvan a la ensalada",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "¡Nde bárbaro! La gente ya guardó sus tomates.",
-    "image": "assets/newspaper/purete.png",
+    "image": "assets/newspaper/purete.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -73,7 +73,7 @@
     "headline": "pone orden hasta en el reino del Pombero",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Hasta el Pombero recuperó la electricidad.",
-    "image": "assets/newspaper/mburuvicha.png",
+    "image": "assets/newspaper/mburuvicha.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -83,7 +83,7 @@
     "headline": "hace que el expediente llegue a destino",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "ESSAP consiguió un generador. Increíble.",
-    "image": "assets/newspaper/karai_guasu.png",
+    "image": "assets/newspaper/karai_guasu.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"
@@ -93,7 +93,27 @@
     "headline": "cierra su gestión con aprobación ciudadana",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
     "quote": "Ni el próximo temporal se anima a venir.",
-    "image": "assets/newspaper/nandejara.png",
+    "image": "assets/newspaper/nandejara.jpg",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "tupa": {
+    "headline": "domina el temporal con un tereré en la mano",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Hasta el rayo pidió permiso para caer.",
+    "image": "assets/newspaper/tupa.jpg",
+    "briefs": [
+      "El río sigue dando trabajo",
+      "La capital hace su balance"
+    ]
+  },
+  "leyenda": {
+    "headline": "ya tiene su estatua, con chipa incluida",
+    "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
+    "quote": "Te pusieron una estatua. Sin bache alrededor, por primera vez.",
+    "image": "assets/newspaper/leyenda.jpg",
     "briefs": [
       "El río sigue dando trabajo",
       "La capital hace su balance"

@@ -698,7 +698,8 @@ test('newspaper: per-rank page from newspaper.json; top ranks reuse the closest 
   eq(approvalOf({ resolved: 87, failed: 13 }), 87);
   eq(approvalOf({ resolved: 0, failed: 0 }), 50);
   for (const r of content.results.ranks) assert(paperEntry(content, r.id)?.headline, `page for ${r.id}`);
-  eq(paperEntry(content, 'leyenda'), content.newspaper.nandejara, 'missing ranks fall back to the closest lower one');
+  eq(paperEntry(content, 'leyenda'), content.newspaper.leyenda, 'top rank has its own page');
+  eq(paperEntry(content, 'nope'), content.newspaper[content.results.ranks[0].id], 'unknown rank falls back to the first page');
   const rank = content.results.ranks.find((r) => r.id === 'purete');
   const p = buildNewspaper(content, { score: 15000, timeMs: 383000, rank, seed: 3, stats: { resolved: 85, prevented: 52, evacuated: 1, meetings: 4 }, journal: [] });
   eq(p.rankTitle, 'Purete');
@@ -730,4 +731,13 @@ test('debug: debugEnd ends the game at once (optionally at a rank); refused with
   assert(s.debugUsed, 'marked as debug (no best score saved)');
   const n = newGame(content, { seed: 3 });
   assert(!runCommand(n, content, { type: 'debugEnd' }).ok && n.status === 'running', 'normal games cannot use it');
+});
+
+test('newspaper: every rank has a cover photo file that exists', async () => {
+  for (const r of content.results.ranks) {
+    const img = content.newspaper[r.id]?.image;
+    assert(img, `photo for ${r.id}`);
+    const res = await fetch(new URL(`../${img}`, location.href), { cache: 'no-store' });
+    assert(res.ok, `${img} exists`);
+  }
 });

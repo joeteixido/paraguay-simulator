@@ -63,18 +63,19 @@ function fitInto(el, text, { maxW, maxLines, minSize, bottom }) {
   const y0 = Number(el.getAttribute('y'));
   const dys = [...el.querySelectorAll('tspan')].map((t) => Number(t.getAttribute('dy'))).filter((d) => d > 0);
   const ratio = dys.length ? dys[0] / size0 : 1.16;
-  const opts = { weight, style, family: SANS };
+  const family = el.getAttribute('font-family') || SANS;
+  const opts = { weight, style, family };
   let size = size0;
   let lines = wrapLines(text, size, maxW, opts);
   const tooTall = (s, n) => bottom && y0 - size0 * 0.8 + s * 0.8 + Math.round(s * ratio) * (n - 1) > bottom;
-  while ((lines.length > maxLines || lines.some((l) => textWidth(l, size, weight, style, SANS) > maxW) || tooTall(size, lines.length)) && size > minSize) {
+  while ((lines.length > maxLines || lines.some((l) => textWidth(l, size, weight, style, family) > maxW) || tooTall(size, lines.length)) && size > minSize) {
     size -= 1;
     lines = wrapLines(text, size, maxW, opts);
   }
   if (lines.length > maxLines) {
     lines = lines.slice(0, maxLines);
     let last = lines[maxLines - 1];
-    while (last.length > 1 && textWidth(`${last}…`, size, weight, style, SANS) > maxW) last = last.slice(0, -1);
+    while (last.length > 1 && textWidth(`${last}…`, size, weight, style, family) > maxW) last = last.slice(0, -1);
     lines[maxLines - 1] = `${last.trimEnd()}…`;
   }
   const first = Math.round(y0 - size0 * 0.8 + size * 0.8);
@@ -87,7 +88,7 @@ function fitInto(el, text, { maxW, maxLines, minSize, bottom }) {
     t.setAttribute('x', x);
     if (i) t.setAttribute('dy', step); else t.setAttribute('y', first);
     t.textContent = l;
-    if (textWidth(l, size, weight, style, SANS) > maxW) {
+    if (textWidth(l, size, weight, style, family) > maxW) {
       t.setAttribute('textLength', maxW);
       t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     }
