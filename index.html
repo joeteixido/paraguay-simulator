@@ -22,6 +22,12 @@
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
       d.head.appendChild(s);
+      // GoatCounter (privacy-friendly, no cookies), under the same guard.
+      var g = d.createElement('script');
+      g.async = true;
+      g.src = '//gc.zgo.at/count.js';
+      g.setAttribute('data-goatcounter', 'https://joesys.goatcounter.com/count');
+      d.head.appendChild(g);
     })(window, document, 'G-C8QVQV1B1C');
   </script>
 </head>
