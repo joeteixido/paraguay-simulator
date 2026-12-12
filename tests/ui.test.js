@@ -919,3 +919,35 @@ test('ui: footer guide opens a scrollable modal that pauses the game; closing re
     host.remove();
   }
 });
+
+test('ui: an incident caused by Massivo Bro shows his photo on the map and in the sector info', () => {
+  const s = quiet();
+  const inc = spawnIncident(s, content, 'pombero_mishap', 'centro', { ignoreCap: true });
+  app.ctx.openInfo('centro');
+  app.render();
+  const face = fixture.querySelector(`[data-incident="${inc.id}"] > img.sprite--face`);
+  assert(face?.getAttribute('src').endsWith('assets/portraits/massivo_bro.jpg'), 'photo on the map marker');
+  assert(fixture.querySelector('[data-info] img.sprite--face'), 'photo in the info panel');
+  app.ctx.openInfo(null);
+});
+
+test('ui: the unit taken by Jasy Jatere leaves his photo on the map until it is back', () => {
+  const s = quiet();
+  app.ctx.command({ type: 'debugInterrupt', defId: 'jasy_jatere' });
+  app.tick(1);
+  app.render();
+  const gone = s.units.filter((u) => u.state === 'unavailable');
+  eq(gone.length, 1, 'one unit gone');
+  const marker = () => fixture.querySelector('.incident.is-taken');
+  assert(marker()?.querySelector(':scope > img').getAttribute('src').endsWith('assets/portraits/jasy_jatere.jpg'), 'his photo');
+  assert(marker().querySelector('.incident__slots img').getAttribute('src').endsWith(`assets/vehicles/${gone[0].type}.png`), 'shows which vehicle');
+  app.tick(105);
+  app.render();
+  eq(gone[0].state, 'available', 'unit back');
+  eq(marker(), null, 'photo removed');
+  // Units lent by the player (Sole) are not "taken": no photo.
+  applyFx(s, [{ type: 'reserveUnits', resource: 'sen', count: 2, durationMs: 5000 }]);
+  app.render();
+  eq(marker(), null);
+  app.tick(60);
+});

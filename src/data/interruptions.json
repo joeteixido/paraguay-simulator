@@ -228,7 +228,7 @@
         "Siesta + Jasy Jatere = cuadrilla perdida en el monte.",
         "El Jasy Jatere se subió a la camioneta y no quiere bajar. Le gusta la sirena."
       ],
-      "onStart": [ { "type": "reserveUnits", "resource": "random", "count": 1, "durationMs": 10000 } ],
+      "onStart": [ { "type": "reserveUnits", "resource": "random", "count": 1, "durationMs": 10000, "by": "jasy_jatere" } ],
       "lockMs": 2500, "timeoutMs": 6000, "defaultChoice": "search",
       "choices": [ { "id": "search", "label": "¡Despierten, che!", "effects": [] } ] },
 

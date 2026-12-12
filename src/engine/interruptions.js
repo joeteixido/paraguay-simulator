@@ -226,7 +226,7 @@ export function applyEffects(state, content, effects, cause = '') {
         break;
       case 'reserveUnits': {
         const type = e.resource === 'random' ? pick(state, content.resources.resources.map((r) => r.id)) : e.resource;
-        reserveUnits(state, content, type, e.count, e.durationMs);
+        reserveUnits(state, content, type, e.count, e.durationMs, e.by);
         break;
       }
       case 'addUnits': addTemporaryUnits(state, content, e.resource, e.count, e.durationMs); break;

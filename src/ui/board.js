@@ -54,7 +54,7 @@ export function createBoard(el, content) {
   const cellEls = Object.fromEntries([...el.querySelectorAll('[data-sector]')].map((n) => [n.dataset.sector, n]));
   const tagEls = Object.fromEntries([...el.querySelectorAll('[data-tag]')].map((n) => [n.dataset.tag, n]));
   const floodEls = Object.fromEntries([...el.querySelectorAll('[data-zone]')].map((n) => [n.dataset.zone, n]));
-  const pools = { incident: new Map(), unit: new Map(), group: new Map(), shelter: new Map() };
+  const pools = { incident: new Map(), unit: new Map(), group: new Map(), shelter: new Map(), taken: new Map() };
 
   function fit() {
     const scale = el.clientWidth / W || 0.0001;
@@ -184,6 +184,7 @@ export function createBoard(el, content) {
       renderSectors(state, source, selectedSector);
       renderIncidents(state, source);
       renderUnits(state, source);
+      renderTaken(state, source);
       renderGroups(state, source);
       renderShelters(state, source, hoverShelter);
       rain.classList.toggle('is-active', state.storm.active);
@@ -297,6 +298,22 @@ export function createBoard(el, content) {
       const cls = `marker vehicle vehicle--${u.type} is-${u.state}${carrying ? ' is-carrying' : ''}${u.temporary ? ' is-temporary' : ''}${n._left ? ' is-left' : ''}${source?.kind === 'group' ? ' is-faded' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       place(n, u.x, u.y);
+    });
+  }
+
+  // Units taken by a character (Jasy Jatere): the photo stands at the unit's base until it is back.
+  function renderTaken(state, source) {
+    sync(pools.taken, state.units.filter((u) => u.state === 'unavailable' && u.takenBy), (u) => u.id, (u) => {
+      const n = document.createElement('div');
+      n.dataset.takenBy = u.takenBy;
+      n.innerHTML = `<i class="incident__ring"></i>${assetHTML(content, content.idx.characters[u.takenBy].asset)}<span class="incident__slots"><b class="is-missing">${assetHTML(content, content.idx.resources[u.type].asset)}</b></span>`;
+      return n;
+    }, (n, u) => {
+      const cls = `marker incident is-taken${source?.kind === 'group' ? ' is-faded' : ''}`;
+      if (n._cls !== cls) { n._cls = cls; n.className = cls; }
+      place(n, u.x, u.y);
+      const pr = (u.remainingMs / u.totalMs).toFixed(2);
+      if (n._p !== pr) { n._p = pr; n.style.setProperty('--p', pr); }
     });
   }
 

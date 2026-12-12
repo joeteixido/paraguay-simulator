@@ -11,6 +11,8 @@ export function fmtTime(ms) {
 export function assetHTML(content, id, cls = '') {
   const a = content.idx.assets[id];
   const glyph = a?.placeholder?.glyph ?? '?';
+  // A portrait used as a map icon (a character causing the incident) is shown as a round photo.
+  if (a?.category === 'portrait') cls += ' sprite--face';
   if (a?.path) return `<img class="sprite ${cls}" src="${esc(assetUrl(content, a.path))}" alt="" draggable="false" data-fallback="${esc(glyph)}">`;
   return `<span class="glyph ${cls}" aria-hidden="true">${esc(glyph)}</span>`;
 }

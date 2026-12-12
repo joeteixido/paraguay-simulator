@@ -78,7 +78,7 @@
       "required": [["police"]], "workMs": 3500, "deadlineMs": 45000, "escalateEveryMs": 15000,
       "affects": [], "discontentPerSec": 0.3, "failStability": 2 },
 
-    { "id": "pombero_mishap", "label": "Travesura de Massivo Bro", "asset": "incident.pombero_mishap", "folklore": true,
+    { "id": "pombero_mishap", "label": "Travesura de Massivo Bro", "asset": "portrait.massivo_bro", "folklore": true,
       "required": [["ande"], ["fire"]], "workMs": 5000, "deadlineMs": 45000, "escalateEveryMs": 15000,
       "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 3 },
 

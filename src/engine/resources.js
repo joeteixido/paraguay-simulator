@@ -91,12 +91,14 @@ export function recall(state, content, incidentId) {
   return ok();
 }
 
-export function reserveUnits(state, content, type, count, durationMs) {
+// `by`: character who took the units; shown on the map while they are gone.
+export function reserveUnits(state, content, type, count, durationMs, by = null) {
   let n = 0;
   for (const u of state.units) {
     if (n >= count) break;
     if (u.type === type && u.state === 'available') {
       u.state = 'unavailable';
+      u.takenBy = by;
       u.remainingMs = durationMs;
       u.totalMs = durationMs;
       n++;
@@ -140,7 +142,7 @@ export function updateUnits(state, content, dt) {
   for (const u of state.units) {
     if (u.state === 'unavailable') {
       u.remainingMs -= dt;
-      if (u.remainingMs <= 0) { u.state = 'available'; u.remainingMs = 0; }
+      if (u.remainingMs <= 0) { u.state = 'available'; u.remainingMs = 0; u.takenBy = null; }
       continue;
     }
     if (u.state === 'available' || u.remainingMs <= 0) continue;
