@@ -66,7 +66,7 @@
 .screen__fiction { font-size: 11px; color: var(--c-ink-soft); margin-top: 12px; }
 .results h1 { color: var(--c-accent); font-size: clamp(36px, 12vw, 56px); }
 .results__rank { font-size: 24px; font-weight: 900; }
-.results__msg { font-style: italic; color: var(--c-ink-soft); margin: 4px 0 8px; }
+.results__msg { font-style: italic; font-weight: 800; color: var(--c-ink); line-height: 1.35; margin: 4px 0 8px; }
 .results__score b { font-size: 46px; color: var(--c-accent); font-variant-numeric: tabular-nums; }
 .results__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 4px; margin: 8px 0; }
 .results__stats div { background: var(--c-paper); border-radius: 10px; padding: 6px; }

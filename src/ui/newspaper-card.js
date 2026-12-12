@@ -142,7 +142,7 @@ export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = 
   const [top, name] = content.results.newspaper.masthead || [];
   if (top) put('masthead-top', top);
   if (name) put('masthead-name', name);
-  put('rank-title', paper.rankTitle);
+  put('rank-title', paper.rankTitle.toLocaleUpperCase('es'));
   put('headline', paper.headline);
   put('deck', paper.deck);
   paper.works.forEach((w, i) => put(`work-${i + 1}`, w));

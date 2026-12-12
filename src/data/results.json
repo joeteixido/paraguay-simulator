@@ -8,9 +8,9 @@
       "minScore": 0,
       "title": "Presidente'i",
       "messages": [
-        "E'a, ni el chipero te hizo caso.",
-        "El tutorial solicita una reunión urgente.",
-        "Nde, recién empezamos."
+        "E'a, ni el chipero te hizo caso. Y eso que le compraste dos chipas y le dijiste «presidente».",
+        "El tutorial solicita una reunión urgente. Quiere saber en qué parte de las instrucciones te perdiste.",
+        "Nde, recién empezamos. El sillón presidencial todavía estaba tibio cuando ya te levantaste."
       ]
     },
     {
@@ -18,9 +18,9 @@
       "minScore": 1000,
       "title": "Nde tavy",
       "messages": [
-        "Te duró más el tereré que la gestión.",
-        "La motosierra pide vacaciones.",
-        "Hendy, che ra'a."
+        "Te duró más el tereré que la gestión. Y el termo todavía estaba lleno de hielo.",
+        "La motosierra pide vacaciones. Dice que trabajó más ella que todo tu gabinete junto.",
+        "Hendy, che ra'a. Prendiste la linterna, pero la ciudad sigue esperando que aparezca la luz."
       ]
     },
     {
@@ -28,9 +28,9 @@
       "minScore": 2500,
       "title": "Presidente de reunión",
       "messages": [
-        "Solucionaste poco, pero articulaste muchísimo.",
-        "Se conformó una mesa para buscar otra mesa.",
-        "Tu expediente tiene expediente."
+        "Solucionaste poco, pero articulaste muchísimo. El acta de la reunión ya tiene tres tomos.",
+        "Se conformó una mesa para buscar otra mesa. La segunda mesa ya pidió presupuesto para sillas.",
+        "Tu expediente tiene expediente. Y el expediente del expediente ya pidió un sello más."
       ]
     },
     {
@@ -38,9 +38,9 @@
       "minScore": 4500,
       "title": "Mediocre pero con aguante",
       "messages": [
-        "Al menos no pediste otro feriado.",
-        "El tomate ya es parte del uniforme.",
-        "Iporã, por lo menos atendiste el teléfono."
+        "Al menos no pediste otro feriado. Aunque el calendario ya tenía la fecha marcada en rojo, por las dudas.",
+        "El tomate ya es parte del uniforme. Los vecinos lo tiran con cariño y vos lo atajás con estilo.",
+        "Iporã, por lo menos atendiste el teléfono. Del otro lado nadie lo podía creer y cortaron de la emoción."
       ]
     },
     {
@@ -48,9 +48,9 @@
       "minScore": 7000,
       "title": "Hendy pero oiko",
       "messages": [
-        "Con dos móviles y una motosierra hiciste lo que pudiste.",
-        "La vaca llegó a destino antes que el expediente.",
-        "Oiko gua'u. Falta poquito."
+        "Con dos móviles y una motosierra hiciste lo que pudiste. Y lo que no pudiste, lo anotaste para mañana.",
+        "La vaca llegó a destino antes que el expediente. Ahora la vaca está pidiendo un cargo en el ministerio.",
+        "Oiko gua'u. Falta poquito. Un temporal más y ya te sale hasta la foto oficial sonriendo."
       ]
     },
     {
@@ -58,9 +58,9 @@
       "minScore": 10000,
       "title": "Presidente guapo",
       "messages": [
-        "Hasta la ANDE te devolvió una llamada.",
-        "El chipero te fía una chipa.",
-        "¡Jaha! Todavía queda tereré."
+        "Hasta la ANDE te devolvió una llamada. La operadora dijo que era la primera vez en el año.",
+        "El chipero te fía una chipa. En el barrio dicen que eso vale más que una condecoración.",
+        "¡Jaha! Todavía queda tereré. Y queda gente con ganas de seguir laburando a tu lado."
       ]
     },
     {
@@ -68,9 +68,9 @@
       "minScore": 14000,
       "title": "Purete",
       "messages": [
-        "¡Nde bárbaro! La gente ya guardó sus tomates.",
-        "Massivo Bro te mandó un pulgar arriba.",
-        "Una reunión terminó a horario. Milagro."
+        "¡Nde bárbaro! La gente ya guardó sus tomates. Algunos hasta los usaron para hacer una ensalada.",
+        "Massivo Bro te mandó un pulgar arriba. Y lo vio medio Paraguay en una historia de diez segundos.",
+        "Una reunión terminó a horario. Milagro. Los asistentes salieron confundidos, sin saber qué hacer con la tarde libre."
       ]
     },
     {
@@ -78,9 +78,9 @@
       "minScore": 19000,
       "title": "Mburuvicha nivel pro",
       "messages": [
-        "Hasta Massivo Bro recuperó la electricidad.",
-        "La ambulancia esquivó todos los baches.",
-        "¡Purete, che ra'a! Hasta sobra una cuadrilla."
+        "Hasta Massivo Bro recuperó la electricidad. Ya cargó el celular y transmitió en vivo para agradecerte.",
+        "La ambulancia esquivó todos los baches. El chofer dice que fue el viaje más tranquilo de su carrera.",
+        "¡Purete, che ra'a! Hasta sobra una cuadrilla. Están tomando tereré a la sombra, esperando instrucciones."
       ]
     },
     {
@@ -88,9 +88,9 @@
       "minScore": 25000,
       "title": "Karai Guasu",
       "messages": [
-        "ESSAP consiguió un generador. Increíble.",
-        "El río pidió permiso antes de subir.",
-        "El expediente llegó sin pasar por otra oficina."
+        "ESSAP consiguió un generador. Increíble. Y encima funcionó a la primera, sin llamar a nadie.",
+        "El río pidió permiso antes de subir. Vos le dijiste que esperara turno, y esperó.",
+        "El expediente llegó sin pasar por otra oficina. Los funcionarios se reunieron para entender cómo pasó."
       ]
     },
     {
@@ -98,9 +98,9 @@
       "minScore": 32000,
       "title": "Ñandejára Simulator",
       "messages": [
-        "Ni el próximo temporal se anima a venir.",
-        "Massivo Bro te pide consejos de gestión.",
-        "Paraguay dejó de estar en modo beta. Por cinco segundos."
+        "Ni el próximo temporal se anima a venir. El pronóstico dice «soleado, por respeto al presidente».",
+        "Massivo Bro te pide consejos de gestión. Quiere hacer un video con vos explicando cómo se hace.",
+        "Paraguay dejó de estar en modo beta. Por cinco segundos. Pero fueron los mejores cinco segundos de la historia."
       ]
     },
     {
@@ -108,9 +108,9 @@
       "minScore": 40000,
       "title": "Tupã Simulator",
       "messages": [
-        "Hasta el río te pidió permiso para crecer.",
-        "Monseñor ahora te llama a vos para rezar.",
-        "La ANDE te quiere de gerente. Dijiste que no."
+        "Hasta el río te pidió permiso para crecer. Le dijiste que mañana, y se quedó tranquilo en su cauce.",
+        "Monseñor ahora te llama a vos para rezar. Dice que tus oraciones llegan más rápido que las suyas.",
+        "La ANDE te quiere de gerente. Dijiste que no. Igual te mandaron una tarjeta de agradecimiento con luz incluida."
       ]
     },
     {
@@ -118,9 +118,9 @@
       "minScore": 50000,
       "title": "Leyenda del Palacio de López",
       "messages": [
-        "Te van a poner una estatua. Sin bache alrededor, por primera vez.",
-        "El chipero te regaló la chipa. Gratis. Histórico.",
-        "Los 12 concejales votaron a favor. Unanimidad. Nadie lo puede creer."
+        "Te van a poner una estatua. Sin bache alrededor, por primera vez. Y con una chipa de bronce en la mano.",
+        "El chipero te regaló la chipa. Gratis. Histórico. Ya hay una placa conmemorativa en su canasta.",
+        "Los 12 concejales votaron a favor. Unanimidad. Nadie lo puede creer. Ni siquiera los 12 concejales."
       ]
     }
   ],

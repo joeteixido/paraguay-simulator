@@ -479,7 +479,8 @@ test('result card: SVG master fills real stats, rank and message; texts set safe
   assert($('score-caption').textContent.includes('06:23'), 'time in caption');
   eq($('player-name').textContent, '<b>Che</b>');
   eq(svg.querySelectorAll('b').length, 0, 'nickname never parsed as markup');
-  assert($('rank-message').textContent.includes(base.message), 'rank message');
+  const msgText = [...$('rank-message').querySelectorAll('tspan')].map((s) => s.textContent).join(' ');
+  assert(msgText.includes(base.message), `rank message: ${msgText}`);
   eq($('game-url').textContent, content.results.shareCard.displayUrl || 'example.test/juego');
   eq($('brand-line-1').textContent, 'PRESIDENCIA');
   eq($('player-photo').getAttribute('visibility'), 'hidden', 'no photo by default');
@@ -622,7 +623,7 @@ test('newspaper: exported PNG is 1080×1920; long texts stay inside the master b
     m.done();
   }
   const $ = (id) => svg.querySelector(`[id="${id}"]`);
-  eq($('rank-title').textContent, rank.title);
+  eq($('rank-title').textContent, rank.title.toLocaleUpperCase('es'));
   eq(`${$('masthead-top').textContent} ${$('masthead-name').textContent}`, 'DIARIO CARDENAL');
   eq(svg.querySelectorAll('image[id="abz-logo"]').length, 0, 'no third-party logo');
   assert($('work-1').textContent.includes((123456).toLocaleString('es-PY')), 'real stats in works');
@@ -767,5 +768,17 @@ test('ui: welcome modal — real HTML copy, nothing runs until the CTA; Tab stay
     window.removeEventListener('error', onErr);
     window.removeEventListener('unhandledrejection', onErr);
     host.remove();
+  }
+});
+
+test('results: every rank message fits the credential without being cut', async () => {
+  const sc = await import('../src/ui/sharecard.js');
+  const tpl = await sc.loadCardTemplate(content);
+  for (const rank of content.results.ranks) {
+    for (const message of rank.messages) {
+      const svg = sc.buildCard(tpl, content, { score: rank.minScore, timeMs: 60000, rank, message, seed: 1, stats: { resolved: 1, prevented: 1, evacuated: 1, meetings: 1 } }, {});
+      const txt = [...svg.querySelector('[id="rank-message"]').querySelectorAll('tspan')].map((s) => s.textContent).join(' ');
+      eq(txt, `«${message}»`, 'full message, not cut');
+    }
   }
 });
