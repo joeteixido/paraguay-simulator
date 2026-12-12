@@ -58,6 +58,7 @@
     { "id": "portrait.radio", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "ui.result_card", "category": "ui", "path": "assets/ui/result-card.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" },
     { "id": "ui.welcome_hero", "category": "ui", "path": "assets/ui/welcome-hero.webp", "width": 760, "height": 247, "source": "project", "license": "proprietary" },
+    { "id": "font.heavy", "category": "font", "path": "assets/fonts/ArchivoBlack-Regular.ttf", "family": "Archivo Black", "source": "Archivo Black (Omnibus-Type)", "license": "SIL OFL 1.1 (assets/fonts/ArchivoBlack-OFL.txt)" },
     { "id": "ui.newspaper", "category": "ui", "path": "assets/ui/newspaper.svg", "width": 1080, "height": 1920, "source": "project", "license": "proprietary" }
   ]
 }

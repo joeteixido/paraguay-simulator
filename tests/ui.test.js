@@ -627,7 +627,7 @@ test('newspaper: exported PNG is 1080×1920; long texts stay inside the master b
   eq(svg.querySelectorAll('image[id="abz-logo"]').length, 0, 'no third-party logo');
   assert($('work-1').textContent.includes((123456).toLocaleString('es-PY')), 'real stats in works');
   assert($('brief-2').textContent.includes('vaca'), 'feat from the journal');
-  eq($('public-url').textContent, 'presidencia.webrecce.com');
+  eq($('public-url').textContent, 'Jugá en: presidencia.webrecce.com');
   eq($('photo-placeholder').getAttribute('visibility'), null, 'placeholder while the rank photo is missing');
   assert($('disclaimer').textContent.includes('Ficción'), 'fiction disclaimer kept');
   const png = await sc.renderCardPng(svg);

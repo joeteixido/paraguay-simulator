@@ -33,6 +33,28 @@ const FIELDS = {
 
 export const loadNewspaperTemplate = (content) => loadSvgTemplate(content, 'ui.newspaper');
 
+// Heavy display face (Archivo Black, SIL OFL) for the masthead and the rank title.
+// Registered in the page (so text is measured with it) and embedded in the SVG as
+// a data URL (an SVG drawn as an image cannot load external fonts).
+let heavyFont = null;
+export function loadHeavyFont(content) {
+  const a = content.idx.assets['font.heavy'];
+  if (!a) return Promise.resolve(null);
+  heavyFont ??= fetch(assetUrl(content, a.path))
+    .then((r) => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); })
+    .then(async (buf) => {
+      const face = new FontFace(a.family, buf, { weight: '100 900' });
+      await face.load();
+      document.fonts.add(face);
+      let bin = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return `@font-face { font-family: '${a.family}'; font-weight: 100 900; src: url(data:font/ttf;base64,${btoa(bin)}) format('truetype'); }`;
+    })
+    .catch(() => { heavyFont = null; return null; });
+  return heavyFont;
+}
+
 const photoCache = new Map();
 // Cover photo for the rank (newspaper.json "image") as a data URL; null if missing.
 export function loadCoverPhoto(content, path) {
@@ -106,9 +128,14 @@ function longDate(now) {
 }
 
 // Returns a filled clone of the newspaper master.
-export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = null, now = new Date() } = {}) {
+export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = null, fontCss = null, now = new Date() } = {}) {
   const paper = buildNewspaper(content, summary);
   const svg = templateDoc.documentElement.cloneNode(true);
+  if (fontCss) {
+    const style = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = fontCss;
+    svg.insertBefore(style, svg.firstChild);
+  }
   const $ = (id) => svg.querySelector(`[id="${id}"]`);
   const put = (id, text) => fitInto($(id), text, FIELDS[id]);
   put('edition-date', longDate(now));
@@ -127,7 +154,8 @@ export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = 
   put('brief-2', paper.briefs[1]);
   put('duration', paper.duration);
   const url = content.results.shareCard.displayUrl;
-  if (url) put('public-url', url);
+  const playAt = content.results.newspaper.playAt;
+  if (url) put('public-url', playAt ? playAt.replace('{url}', url) : url);
   const img = $('cover-photo');
   if (coverPhoto && img) {
     img.setAttribute('href', coverPhoto);
@@ -142,6 +170,6 @@ export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = 
 
 export async function newspaperSvgFor(content, summary, opts = {}) {
   const entryImage = buildNewspaper(content, summary).image;
-  const [tpl, coverPhoto] = await Promise.all([loadNewspaperTemplate(content), loadCoverPhoto(content, entryImage)]);
-  return buildNewspaperSvg(tpl, content, summary, { ...opts, coverPhoto });
+  const [tpl, coverPhoto, fontCss] = await Promise.all([loadNewspaperTemplate(content), loadCoverPhoto(content, entryImage), loadHeavyFont(content)]);
+  return buildNewspaperSvg(tpl, content, summary, { ...opts, coverPhoto, fontCss });
 }

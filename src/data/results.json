@@ -204,6 +204,7 @@
       "titleDefault": "Resolvió un caso de «{incident}» en {sector}"
     },
     "duration": "Tiempo al mando: {time}",
+    "playAt": "Jugá en: {url}",
     "masthead": [
       "DIARIO",
       "CARDENAL"

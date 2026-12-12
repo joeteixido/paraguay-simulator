@@ -357,7 +357,12 @@ test('assets: every manifest path exists and is a real image', async () => {
   for (const a of withPath) {
     const r = await fetch(assetUrl(content, a.path), { cache: 'no-store' });
     assert(r.ok, `${a.id}: ${a.path} → HTTP ${r.status}`);
-    assert(/^image\//.test(r.headers.get('content-type') || ''), `${a.id}: not an image`);
+    if (a.category === 'font') {
+      const head = new Uint8Array(await r.arrayBuffer()).subarray(0, 4);
+      assert(head[0] === 0 && head[1] === 1 && head[2] === 0 && head[3] === 0, `${a.id}: not a TrueType font`);
+    } else {
+      assert(/^image\//.test(r.headers.get('content-type') || ''), `${a.id}: not an image`);
+    }
   }
 });
 
