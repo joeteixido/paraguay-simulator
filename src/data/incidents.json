@@ -3,7 +3,7 @@
   "notes": "required: list of slots; each slot lists the resource types that can fill it. All numbers provisional.",
   "templates": [
     { "id": "fallen_tree", "label": "Árbol caído", "asset": "incident.fallen_tree",
-      "required": [["muni"]], "workMs": 4000, "deadlineMs": 50000, "escalateEveryMs": 16000,
+      "required": [["army"]], "workMs": 4000, "deadlineMs": 50000, "escalateEveryMs": 16000,
       "affects": ["access"], "discontentPerSec": 0.25, "failStability": 3,
       "spawnWeight": { "base": 4, "storm": 8 },
       "propagation": [ { "to": "live_cable", "where": "same", "chance": 0.3 }, { "to": "outage", "where": "same", "chance": 0.25 } ] },
@@ -57,7 +57,7 @@
       "propagation": [ { "to": "fire", "where": "neighbor", "chance": 0.35, "requireTag": "urban" }, { "to": "accident", "where": "same", "chance": 0.15 } ] },
 
     { "id": "blocked_road", "label": "Calle bloqueada", "asset": "incident.blocked_road",
-      "required": [["muni", "police"]], "workMs": 3500, "deadlineMs": 60000, "escalateEveryMs": 20000,
+      "required": [["army", "police"]], "workMs": 3500, "deadlineMs": 60000, "escalateEveryMs": 20000,
       "affects": ["access"], "discontentPerSec": 0.2, "failStability": 2,
       "spawnWeight": { "base": 2, "storm": 2 },
       "propagation": [ { "to": "accident", "where": "same", "chance": 0.15 } ] },
@@ -83,7 +83,7 @@
       "affects": ["electricity"], "discontentPerSec": 0.3, "failStability": 3 },
 
     { "id": "cow_crossing", "label": "Vaca en la ruta", "asset": "incident.cow_crossing", "folklore": true,
-      "required": [["police", "muni"]], "workMs": 3000, "deadlineMs": 50000, "escalateEveryMs": 20000,
+      "required": [["police", "army"]], "workMs": 3000, "deadlineMs": 50000, "escalateEveryMs": 20000,
       "affects": ["access"], "discontentPerSec": 0.15, "failStability": 1 }
   ]
 }

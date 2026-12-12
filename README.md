@@ -13,7 +13,7 @@ Version `0.1.0-alpha`. Fully playable, with placeholder art.
 ## Features
 
 - **One continuous simulation.** Incidents worsen, spread to neighbouring sectors and knock out dependent services (no power → no water → no signal).
-- **Seven response fleets:** ANDE, ESSAP, Bomberos, Ambulancia, Municipalidad, Policía and SEN. Units travel, work and return; some incidents need more than one fleet.
+- **Seven response fleets:** ANDE, ESSAP, Bomberos, Ambulancia, Ejército, Policía and SEN. Units travel, work and return; some incidents need more than one fleet.
 - **River and floods:** the Paraguay River rises, storms speed it up, low-lying neighbourhoods flood, and families must be evacuated to shelters with limited space and supplies.
 - **Interruptions that never pause the game:** cabinet meetings, urgent calls and requests block your orders while the city keeps running underneath.
 - **Discontent and protests:** neglected sectors protest. Tomatoes may land on your screen (tap to clean).

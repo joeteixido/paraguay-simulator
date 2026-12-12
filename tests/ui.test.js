@@ -76,12 +76,12 @@ test('ui: tap resource, then tap incident → dispatch (tap/tap fallback)', () =
   const s = quiet();
   const inc = spawnIncident(s, content, 'fallen_tree', 'centro', { ignoreCap: true });
   app.render();
-  tap(btn('resource:muni'));
-  eq(app.input.selection?.type, 'muni', 'selected');
+  tap(btn('resource:army'));
+  eq(app.input.selection?.type, 'army', 'selected');
   tap(boardEl(), screenOf(inc));
   assert(inc.slots[0].unitId, 'unit assigned');
   eq(app.input.selection, null, 'selection cleared after success');
-  eq(avail(s, 'muni'), 2);
+  eq(avail(s, 'army'), 2);
 });
 
 test('ui: drag resource from toolbar and drop on incident → dispatch; ghost shown then hidden', () => {
@@ -104,7 +104,7 @@ test('ui: invalid drop (wrong type / empty sector / outside board) consumes noth
   assert(/ESSAP/.test(toastText()), `toast explains: ${toastText()}`);
   drag(btn('resource:ande'), screenOf(s.sectors.nemby));
   assert(/ANDE/.test(toastText()), 'toast for empty sector');
-  drag(btn('resource:muni'), { x: 5, y: 630 });
+  drag(btn('resource:army'), { x: 5, y: 630 });
   eq(toastText(), content.ui.reasons.drop_outside);
   eq(s.units.map((u) => u.state).join(), before, 'no unit consumed');
   eq(inc.slots[0].unitId, null);
@@ -123,7 +123,7 @@ test('ui: blocking interruption cancels an in-progress drag and selection; drop 
   const s = quiet();
   const inc = spawnIncident(s, content, 'outage', 'mercado4', { ignoreCap: true });
   app.render();
-  tap(btn('resource:muni'));
+  tap(btn('resource:army'));
   assert(app.input.selection, 'selection set');
   const id = ++pid;
   const a = center(btn('resource:ande'));
@@ -153,7 +153,7 @@ test('ui: simulation advances while the phone chat is open; a reply resolves it 
   const s = quiet();
   const inc = spawnIncident(s, content, 'fallen_tree', 'villa_morra', { ignoreCap: true });
   app.render();
-  drag(btn('resource:muni'), screenOf(inc));
+  drag(btn('resource:army'), screenOf(inc));
   app.ctx.command({ type: 'debugInterrupt', defId: 'police_request' });
   app.render();
   const t0 = s.elapsedMs;

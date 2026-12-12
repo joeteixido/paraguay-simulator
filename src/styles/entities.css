@@ -105,7 +105,7 @@
 .vehicle--ande { border-color: #b98a0e; }
 .vehicle--essap { border-color: #2f93b8; }
 .vehicle--fire, .vehicle--medical { border-color: var(--c-bad); }
-.vehicle--muni { border-color: var(--c-good); }
+.vehicle--army { border-color: #5b6236; }
 .vehicle--police { border-color: #2f4b8a; }
 .vehicle--sen { border-color: #e07b2a; }
 

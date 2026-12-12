@@ -82,9 +82,9 @@ test('restart: a new game with the same seed starts from an identical clean stat
   assert(s2.units.every((u) => u.state === 'available'), 'all units available after restart');
 });
 
-test('resolution: tree (muni), outage (ande), fire (bomberos), accident (ambulancia), water (essap)', () => {
+test('resolution: tree (army), outage (ande), fire (bomberos), accident (ambulancia), water (essap)', () => {
   const s = quietGame();
-  resolveWith(s, 'fallen_tree', 'centro', ['muni']);
+  resolveWith(s, 'fallen_tree', 'centro', ['army']);
   resolveWith(s, 'outage', 'luque', ['ande']);
   resolveWith(s, 'fire', 'san_lorenzo', ['fire']);
   resolveWith(s, 'accident', 'fdm', ['medical']);
@@ -140,7 +140,7 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
   s.storm.nextStormAt = 0; // storm burst during the modal
   s.nextSpawnAt = 0; // spawns during the modal
   const tree = spawnIncident(s, content, 'fallen_tree', 'centro', { ignoreCap: true });
-  assert(runCommand(s, content, { type: 'dispatch', unitType: 'muni', incidentId: tree.id }).ok);
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'army', incidentId: tree.id }).ok);
   const unit = s.units.find((u) => u.state === 'en_route');
   const remainingBefore = unit.remainingMs;
   const g = { id: 999, sectorId: 'banado_sur', zoneId: 'zone_banado_sur', size: 10, status: 'waiting', waitMs: 0, deadlineMs: 1e9, x: 300, y: 600, shelterId: null, unitId: null, returnAt: null };
@@ -156,7 +156,7 @@ test('INTERRUPTION INVARIANT: sim keeps running, every operational command rejec
   const incidents0 = s.nextIds.incident;
   const cmds = {
     dispatch: { unitType: 'ande', incidentId: tree.id },
-    dispatchToSector: { unitType: 'muni', sectorId: 'centro' },
+    dispatchToSector: { unitType: 'army', sectorId: 'centro' },
     recall: { incidentId: tree.id },
     evacuate: { groupId: 999, shelterId: 'shelter_mra' },
     evacuateToSector: { groupId: 999, sectorId: 'sajonia' },
@@ -661,7 +661,7 @@ test('scoring: an untouched city earns no passive points; playing does', () => {
   eq(idle.score, 0, 'no points without playing');
   const s = quietGame();
   const inc = spawnIncident(s, content, 'fallen_tree', 'recoleta', { ignoreCap: true });
-  assert(runCommand(s, content, { type: 'dispatch', unitType: 'muni', incidentId: inc.id }).ok);
+  assert(runCommand(s, content, { type: 'dispatch', unitType: 'army', incidentId: inc.id }).ok);
   const before = s.score;
   ticks(s, 20000);
   assert(s.score > before, 'passive points while active');

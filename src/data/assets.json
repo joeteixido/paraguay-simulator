@@ -9,7 +9,7 @@
     { "id": "vehicle.essap", "category": "vehicle", "path": "assets/vehicles/essap.png", "placeholder": { "glyph": "💧", "color": "#3aa0c8" }, "source": "project", "license": "proprietary" },
     { "id": "vehicle.fire", "category": "vehicle", "path": "assets/vehicles/fire.png", "placeholder": { "glyph": "🚒", "color": "#d64b2a" }, "source": "project", "license": "proprietary" },
     { "id": "vehicle.medical", "category": "vehicle", "path": "assets/vehicles/medical.png", "placeholder": { "glyph": "🚑", "color": "#f4f1ea" }, "source": "project", "license": "proprietary" },
-    { "id": "vehicle.muni", "category": "vehicle", "path": "assets/vehicles/muni.png", "placeholder": { "glyph": "🚜", "color": "#5a8f4e" }, "source": "project", "license": "proprietary" },
+    { "id": "vehicle.army", "category": "vehicle", "path": "assets/vehicles/army.png", "placeholder": { "glyph": "🚛", "color": "#5b6236" }, "source": "project", "license": "proprietary" },
     { "id": "vehicle.police", "category": "vehicle", "path": "assets/vehicles/police.png", "placeholder": { "glyph": "🚓", "color": "#2f4b8a" }, "source": "project", "license": "proprietary" },
     { "id": "vehicle.sen", "category": "vehicle", "path": "assets/vehicles/sen.png", "placeholder": { "glyph": "🛟", "color": "#e07b2a" }, "source": "project", "license": "proprietary" },
     { "id": "item.inspection", "category": "item", "path": "assets/items/inspection.png", "placeholder": { "glyph": "🚶", "color": "#8a5aa8" }, "source": "project", "license": "proprietary" },
