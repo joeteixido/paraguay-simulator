@@ -64,6 +64,11 @@ export function createBoard(el, content) {
   new ResizeObserver(fit).observe(el);
   fit();
 
+  // Minimum finger-friendly radii, in screen pixels whatever the board size.
+  const GRAB_PX = 24;
+  const DROP_PX = 52;
+  const pxToWorld = (px) => (px * W) / (el.clientWidth || W);
+
   const api = {
     el,
     world,
@@ -97,11 +102,28 @@ export function createBoard(el, content) {
     },
     hitGroup(state, p) {
       let best = null;
-      let bestD = (cw * 0.3) ** 2;
+      let bestD = Math.max(cw * 0.3, pxToWorld(GRAB_PX)) ** 2;
       for (const g of state.evacuationGroups) {
         if (g.status !== 'waiting') continue;
         const d = (g.x - p.x) ** 2 + (g.y - p.y) ** 2;
         if (d < bestD) { bestD = d; best = g; }
+      }
+      return best;
+    },
+    // Where a dragged family would land: the nearest shelter within a generous radius
+    // (the tent is drawn off-centre, so its sector alone is not a fair target).
+    // Close to the family's own marker it means "put it back", not "evacuate".
+    hitShelter(state, p, groupId) {
+      const own = state.shelters.find((sh) => sh.sectorId === api.sectorAt(state, p));
+      if (own) return own;
+      const g = state.evacuationGroups.find((x) => x.id === groupId);
+      let best = null;
+      let bestD = Math.max(cw * 0.75, pxToWorld(DROP_PX)) ** 2;
+      if (g) bestD = Math.min(bestD, (g.x - p.x) ** 2 + (g.y - p.y) ** 2);
+      for (const sh of state.shelters) {
+        const pos = shelterPosition(state, content, sh);
+        const d = (pos.x - p.x) ** 2 + (pos.y - p.y) ** 2;
+        if (d < bestD) { bestD = d; best = sh; }
       }
       return best;
     },
@@ -158,12 +180,12 @@ export function createBoard(el, content) {
         setTimeout(() => n.remove(), 3500);
       }
     },
-    render(state, source, selectedSector) {
+    render(state, source, selectedSector, hoverShelter = null) {
       renderSectors(state, source, selectedSector);
       renderIncidents(state, source);
-      renderUnits(state);
+      renderUnits(state, source);
       renderGroups(state, source);
-      renderShelters(state, source);
+      renderShelters(state, source, hoverShelter);
       rain.classList.toggle('is-active', state.storm.active);
       lightning.classList.toggle('is-active', state.storm.active);
       state.floodZones.forEach((z) => floodEls[z.id].classList.toggle('is-active', z.flooded));
@@ -263,7 +285,7 @@ export function createBoard(el, content) {
     });
   }
 
-  function renderUnits(state) {
+  function renderUnits(state, source) {
     sync(pools.unit, state.units.filter((u) => u.state !== 'available' && u.state !== 'unavailable'), (u) => u.id, (u) => {
       const n = document.createElement('div');
       n.innerHTML = assetHTML(content, content.idx.resources[u.type].asset);
@@ -272,7 +294,7 @@ export function createBoard(el, content) {
       const carrying = u.target?.kind === 'evacuation' && u.target.phase === 'transport';
       if (n._x != null && Math.abs(u.x - n._x) > 0.5) n._left = u.x < n._x;
       n._x = u.x;
-      const cls = `marker vehicle vehicle--${u.type} is-${u.state}${carrying ? ' is-carrying' : ''}${u.temporary ? ' is-temporary' : ''}${n._left ? ' is-left' : ''}`;
+      const cls = `marker vehicle vehicle--${u.type} is-${u.state}${carrying ? ' is-carrying' : ''}${u.temporary ? ' is-temporary' : ''}${n._left ? ' is-left' : ''}${source?.kind === 'group' ? ' is-faded' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       place(n, u.x, u.y);
     });
@@ -294,7 +316,7 @@ export function createBoard(el, content) {
     });
   }
 
-  function renderShelters(state, source) {
+  function renderShelters(state, source, hoverShelter) {
     const targets = source?.kind === 'group' ? targetSectors(state, source) : null;
     sync(pools.shelter, state.shelters, (s) => s.id, () => {
       const n = document.createElement('div');
@@ -304,7 +326,7 @@ export function createBoard(el, content) {
       const pos = shelterPosition(state, content, sh);
       place(n, pos.x, pos.y);
       const low = sh.supplies < content.difficulty.tuning.shelter.aidThreshold;
-      const cls = `marker shelter${low ? ' is-low' : ''}${targets ? ' is-dropzone' : ''}${targets?.has(sh.sectorId) ? ' is-target' : ''}${targets && !targets.has(sh.sectorId) ? ' is-invalid' : ''}`;
+      const cls = `marker shelter${low ? ' is-low' : ''}${targets ? ' is-dropzone' : ''}${targets?.has(sh.sectorId) ? ' is-target' : ''}${targets && !targets.has(sh.sectorId) ? ' is-invalid' : ''}${targets && hoverShelter === sh.id ? ' is-hover' : ''}`;
       if (n._cls !== cls) { n._cls = cls; n.className = cls; }
       n.children[1].firstChild.style.width = `${Math.min(100, ((sh.occupancy + sh.reserved) / sh.capacity) * 100)}%`;
       // Shows the places still free: sending a group subtracts its size right away (on the way counts too).

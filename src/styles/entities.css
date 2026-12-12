@@ -150,9 +150,15 @@
 .shelter.is-target { box-shadow: 0 0 0 10px var(--c-good); }
 /* Shelters are evacuation targets: always above incidents, vehicles and groups. */
 .shelter { z-index: 6; }
-.shelter.is-dropzone { z-index: 8; }
+/* While a family is picked the shelters grow, so a finger can find them. */
+.shelter.is-dropzone { z-index: 8; --w-shelter: 176px; }
+.shelter.is-dropzone > .glyph { font-size: 100px; }
+.board:has(.shelter.is-dropzone) .cell-tag { opacity: 0.3; }
+.shelter.is-dropzone .shelter__count { font-size: 34px; line-height: 1; }
+.shelter.is-dropzone .shelter__bar { bottom: 40px; }
+.shelter.is-hover.is-target { background: #d9f0d3; box-shadow: 0 0 0 22px var(--c-good); }
 /* While a family group is picked, incidents step back so the shelters stay visible. */
-.incident.is-faded { opacity: 0.3; }
+.incident.is-faded, .vehicle.is-faded { opacity: 0.3; }
 .shelter.is-invalid { opacity: 0.45; }
 
 .float-text {

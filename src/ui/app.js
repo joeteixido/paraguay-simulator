@@ -214,7 +214,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
     const blocked = !canOperate(state);
     root.classList.toggle('is-blocked', blocked);
     const source = input.activeSource;
-    board.render(state, source, info.sectorId);
+    board.render(state, source, info.sectorId, input.hoverShelter);
     hud.render(state);
     toolbar.render(state, input.selection, blocked);
     log.render(state);

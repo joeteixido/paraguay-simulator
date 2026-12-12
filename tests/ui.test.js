@@ -202,6 +202,45 @@ test('ui: evacuation by dragging the group marker to a shelter sector', () => {
   eq(avail(s, 'sen'), 1);
 });
 
+test('ui: shelters are forgiving drop targets: past the sector edge, a near miss, and back to its place', () => {
+  const s = quiet();
+  for (const sh of s.shelters) {
+    const el = [...fixture.querySelectorAll('.marker.shelter')][s.shelters.indexOf(sh)];
+    for (const side of ['right edge of the tent', 'near miss']) {
+      s.evacuationGroups = [];
+      for (const u of s.units) u.state = 'available';
+      const g = spawnGroup(s, content, 'banado_sur', 'zone_banado_sur');
+      app.render();
+      const r = el.getBoundingClientRect();
+      const px = app.board.toScreen(100, 0).x - app.board.toScreen(0, 0).x; // half a sector
+      const to = { x: side === 'near miss' ? r.right + px * 0.4 : r.right - 1, y: r.top + r.height / 2 };
+      eq(app.board.sectorAt(s, app.board.toWorld(to.x, to.y)) === sh.sectorId, false, `${sh.id}: ${side} is outside the sector`);
+      const a = screenOf(g);
+      const id = ++pid;
+      pe('pointerdown', boardEl(), a.x, a.y, id);
+      pe('pointermove', boardEl(), to.x, to.y, id);
+      app.render();
+      assert(el.classList.contains('is-hover'), `${sh.id}: highlighted before dropping`);
+      pe('pointerup', boardEl(), to.x, to.y, id);
+      eq(g.status, 'assigned', `${sh.id}: ${side}`);
+      eq(g.shelterId, sh.id);
+    }
+  }
+  // Dropped back near its own place: nothing happens.
+  for (const u of s.units) u.state = 'available';
+  s.evacuationGroups = [];
+  const g = spawnGroup(s, content, 'chacarita', 'zone_chacarita');
+  app.render();
+  const a = screenOf(g);
+  const id = ++pid;
+  pe('pointerdown', boardEl(), a.x, a.y, id);
+  pe('pointermove', boardEl(), a.x + 30, a.y, id);
+  pe('pointermove', boardEl(), a.x + 5, a.y, id);
+  pe('pointerup', boardEl(), a.x + 5, a.y, id);
+  eq(g.status, 'waiting', 'put back, not evacuated');
+  eq(avail(s, 'sen'), 2);
+});
+
 test('ui: invalid evacuation target (not a shelter) is rejected, SEN not consumed', () => {
   const s = quiet();
   const g = spawnGroup(s, content, 'chacarita', 'zone_chacarita');

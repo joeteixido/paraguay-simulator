@@ -11,6 +11,7 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
   let selection = null;
   let drag = null;
   let hoverSector = null;
+  let hoverShelter = null; // shelter that would receive the dragged family
   const content = ctx.content;
 
   const sourceFromEl = (el) => {
@@ -28,11 +29,12 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
     return content.resources.communique.asset;
   }
   function showGhost(source) {
+    ghostEl.classList.toggle('drag-ghost--group', source.kind === 'group');
     ghostEl.innerHTML = assetHTML(content, ghostAsset(source));
     ghostEl.hidden = false;
   }
   function moveGhost(x, y) { ghostEl.style.transform = `translate(${x}px, ${y}px)`; }
-  function hideGhost() { ghostEl.hidden = true; hoverSector = null; }
+  function hideGhost() { ghostEl.hidden = true; hoverSector = null; hoverShelter = null; }
 
   function release(d) {
     try { if (d.el.hasPointerCapture?.(d.pointerId)) d.el.releasePointerCapture(d.pointerId); } catch { /* ignore */ }
@@ -67,7 +69,10 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
       if (sid) return ctx.command({ type: 'dispatchToSector', unitType: source.type, sectorId: sid });
       return ctx.reject('invalid_target');
     }
-    if (source.kind === 'group') return sid ? ctx.command({ type: 'evacuateToSector', groupId: source.id, sectorId: sid }) : ctx.reject('invalid_shelter');
+    if (source.kind === 'group') {
+      const sh = board.hitShelter(st, p, source.id);
+      return sh ? ctx.command({ type: 'evacuate', groupId: source.id, shelterId: sh.id }) : ctx.reject('invalid_shelter');
+    }
     if (source.kind === 'communique') return sid ? ctx.command({ type: 'communique', sectorId: sid }) : ctx.reject('invalid_target');
     return ctx.reject('invalid_target');
   }
@@ -99,6 +104,7 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
     moveGhost(e.clientX, e.clientY);
     const inside = board.containsClient(e.clientX, e.clientY);
     const hs = inside ? board.sectorAt(ctx.state, board.toWorld(e.clientX, e.clientY)) : null;
+    hoverShelter = inside && drag.source.kind === 'group' ? board.hitShelter(ctx.state, board.toWorld(e.clientX, e.clientY), drag.source.id)?.id ?? null : null;
     if (hs !== hoverSector) { hoverSector = hs; onChange?.(); }
   }
   function onUp(e) {
@@ -157,6 +163,7 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
     get dragging() { return !!drag?.active; },
     get activeSource() { return drag?.active ? drag.source : selection; },
     get hoverSector() { return hoverSector; },
+    get hoverShelter() { return hoverShelter; },
     select,
     cancelAll,
     destroy() {
