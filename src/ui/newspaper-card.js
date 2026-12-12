@@ -7,6 +7,7 @@ import { buildNewspaper } from '../engine/newspaper.js';
 import { loadSvgTemplate, wrapLines, textWidth } from './sharecard.js';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
+const HEADLINE_BOTTOM = 712; // last headline baseline, clear of the deck (deck baseline 771)
 const SANS = "'Liberation Sans', Arial, Helvetica, sans-serif";
 
 // Text boxes of the master (x from the SVG; width up to the column edge).
@@ -16,6 +17,7 @@ const FIELDS = {
   'masthead-name': { maxW: 560, maxLines: 1, minSize: 48 },
   'rank-title': { maxW: 975, maxLines: 1, minSize: 40 },
   headline: { maxW: 975, maxLines: 2, minSize: 44 },
+  // (rank title + headline flow together; see fitHeadlineBlock)
   deck: { maxW: 985, maxLines: 2, minSize: 22 },
   'work-1': { maxW: 300, maxLines: 2, minSize: 18 },
   'work-2': { maxW: 300, maxLines: 2, minSize: 18 },
@@ -76,7 +78,7 @@ export function loadCoverPhoto(content, path) {
 
 // Wraps `text` into the element's own box: same x, same first baseline (top-aligned),
 // same line spacing ratio as the master; shrinks the font only if needed.
-function fitInto(el, text, { maxW, maxLines, minSize, bottom }) {
+function fitInto(el, text, { maxW, maxLines, minSize, bottom, startSize, lineRatio }) {
   if (!el) return;
   const size0 = Number(el.getAttribute('font-size')) || 30;
   const weight = el.getAttribute('font-weight') || 'normal';
@@ -84,10 +86,10 @@ function fitInto(el, text, { maxW, maxLines, minSize, bottom }) {
   const x = el.getAttribute('x');
   const y0 = Number(el.getAttribute('y'));
   const dys = [...el.querySelectorAll('tspan')].map((t) => Number(t.getAttribute('dy'))).filter((d) => d > 0);
-  const ratio = dys.length ? dys[0] / size0 : 1.16;
+  const ratio = lineRatio ?? (dys.length ? dys[0] / size0 : 1.16);
   const family = el.getAttribute('font-family') || SANS;
   const opts = { weight, style, family };
-  let size = size0;
+  let size = Math.min(startSize ?? size0, size0);
   let lines = wrapLines(text, size, maxW, opts);
   const tooTall = (s, n) => bottom && y0 - size0 * 0.8 + s * 0.8 + Math.round(s * ratio) * (n - 1) > bottom;
   while ((lines.length > maxLines || lines.some((l) => textWidth(l, size, weight, style, family) > maxW) || tooTall(size, lines.length)) && size > minSize) {
@@ -118,6 +120,16 @@ function fitInto(el, text, { maxW, maxLines, minSize, bottom }) {
   });
 }
 
+// Rank title + headline are one text in capitals: it flows over up to 3 lines from the
+// rank title's position, with one size and one line step (the master's headline step).
+function fitHeadlineBlock(rankEl, headEl, rankText, headText) {
+  if (!rankEl || !headEl) return;
+  const head0 = Number(headEl.getAttribute('font-size'));
+  const dy0 = Number([...headEl.querySelectorAll('tspan')].map((t) => t.getAttribute('dy')).find((d) => Number(d) > 0)) || Math.round(head0 * 1.2);
+  fitInto(rankEl, `${rankText} ${headText}`, { ...FIELDS.headline, maxLines: 3, bottom: HEADLINE_BOTTOM, lineRatio: dy0 / head0 });
+  headEl.textContent = '';
+}
+
 function longDate(now) {
   try {
     return new Intl.DateTimeFormat('es-PY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -142,8 +154,7 @@ export function buildNewspaperSvg(templateDoc, content, summary, { coverPhoto = 
   const [top, name] = content.results.newspaper.masthead || [];
   if (top) put('masthead-top', top);
   if (name) put('masthead-name', name);
-  put('rank-title', paper.rankTitle.toLocaleUpperCase('es'));
-  put('headline', paper.headline);
+  fitHeadlineBlock($('rank-title'), $('headline'), paper.rankTitle.toLocaleUpperCase('es'), paper.headline.toLocaleUpperCase('es'));
   put('deck', paper.deck);
   paper.works.forEach((w, i) => put(`work-${i + 1}`, w));
   put('score', paper.score.toLocaleString('es-PY'));

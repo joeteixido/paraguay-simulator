@@ -609,9 +609,8 @@ test('newspaper: exported PNG is 1080×1920; long texts stay inside the master b
       const b = m.box(id);
       assert(b.x >= x0 - 1 && b.x + b.width <= x1 + 1 && b.y >= y0 - 1 && b.y + b.height <= y1 + 1, `${id} in box (${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}×${Math.round(b.height)})`);
     };
-    inside('rank-title', 40, 1042, 410, 520);
-    inside('headline', 40, 1042, 510, 700);
-    inside('deck', 40, 1042, 700, 830);
+    inside('rank-title', 40, 1042, 430, 735);
+    inside('deck', 40, 1042, 720, 830);
     for (let i = 1; i <= 4; i++) inside(`work-${i}`, 735, 1040, 880 + (i - 1) * 86, 980 + (i - 1) * 86);
     inside('score', 40, 538, 1330, 1454);
     inside('quote', 560, 1042, 1290, 1454);
@@ -623,7 +622,10 @@ test('newspaper: exported PNG is 1080×1920; long texts stay inside the master b
     m.done();
   }
   const $ = (id) => svg.querySelector(`[id="${id}"]`);
-  eq($('rank-title').textContent, rank.title.toLocaleUpperCase('es'));
+  const block = [...$('rank-title').querySelectorAll('tspan')].map((t) => t.textContent).join(' ');
+  eq(block, `${rank.title} ${content.newspaper[rank.id].headline}`.toLocaleUpperCase('es'), 'rank title + headline: one text in capitals');
+  assert($('rank-title').querySelectorAll('tspan').length <= 3, 'at most 3 lines');
+  eq($('headline').textContent, '', 'headline flows inside the same text');
   eq(`${$('masthead-top').textContent} ${$('masthead-name').textContent}`, 'DIARIO CARDENAL');
   eq(svg.querySelectorAll('image[id="abz-logo"]').length, 0, 'no third-party logo');
   assert($('work-1').textContent.includes((123456).toLocaleString('es-PY')), 'real stats in works');
