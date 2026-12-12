@@ -13,6 +13,7 @@ import { createHud, createToolbar, createLog, createInfo } from './panels.js';
 import { createPhone } from './phone.js';
 import { createEffects } from './effects.js';
 import { createScreens } from './results.js';
+import { createGuide } from './guide.js';
 import { createAudio } from './audio.js';
 import { track } from './analytics.js';
 import { createDebug } from './debug.js';
@@ -35,13 +36,14 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
       </div>
       <nav class="toolbar" data-toolbar aria-label="${U.toolbar.label}"></nav>
     </main>
-    <footer class="footer"><p class="credit">${U.creditHandle ? esc(U.credit).replace('{handle}', `<a href="${esc(U.creditUrl)}" target="_blank" rel="noopener noreferrer">${esc(U.creditHandle)}</a>`) : esc(U.credit)}</p><p class="fiction-notice">${U.fictionNotice} ${U.analyticsNotice || ''}</p></footer>
+    <footer class="footer"><button type="button" class="guide-link" data-guide-open>${esc(U.guide.title)}</button><p class="credit">${U.creditHandle ? esc(U.credit).replace('{handle}', `<a href="${esc(U.creditUrl)}" target="_blank" rel="noopener noreferrer">${esc(U.creditHandle)}</a>`) : esc(U.credit)}</p><p class="fiction-notice">${U.fictionNotice} ${U.analyticsNotice || ''}</p></footer>
     </div>
     <div class="effects-layer" data-effects></div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>
     <div class="drag-ghost" data-ghost hidden></div>
     <div class="modal-root phone-root" data-modal hidden></div>
     <div class="screen" data-screen hidden></div>
+    <dialog class="guide" data-guide aria-labelledby="guide-title"></dialog>
     <div class="pause-banner" data-pause hidden>⏸ ${U.hud.paused}</div>
     ${debug ? '<div class="debug" data-debug></div>' : ''}`;
   const $ = (s) => root.querySelector(s);
@@ -55,6 +57,7 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   const ctx = {
     content,
     get state() { return state; },
+    get paused() { return guide.isOpen; },
     get muted() { return audio.muted; },
     toggleMute: () => audio.toggleMute(),
     command(cmd) {
@@ -90,6 +93,27 @@ export function createApp(root, content, { debug = false, seed = null, manual = 
   const effects = createEffects($('[data-effects]'), $('[data-toast]'), content);
   const screens = createScreens($('[data-screen]'), content, ctx);
   const input = createInput({ ctx, board, toolbarEl: $('[data-toolbar]'), ghostEl: $('[data-ghost]'), onChange: () => {} });
+  // The guide is the player's own pause. It cannot be opened during a mandatory
+  // interruption: those never pause the city.
+  let resumeAfterGuide = false;
+  const guide = createGuide($('[data-guide]'), content, {
+    onOpen: () => {
+      input.cancelAll();
+      resumeAfterGuide = clock.running;
+      clock.stop();
+    },
+    onClose: () => {
+      const resume = resumeAfterGuide && state?.status === 'running';
+      resumeAfterGuide = false;
+      if (!resume) return;
+      if (document.hidden) pausedByVisibility = true; // the tab handler resumes it
+      else clock.start();
+    },
+  });
+  $('[data-guide-open]').addEventListener('click', () => {
+    if (state?.status === 'running' && !canOperate(state)) ctx.reject('blocked');
+    else guide.open();
+  });
   if (debug) createDebug($('[data-debug]'), content, ctx);
 
   const clock = createClock({

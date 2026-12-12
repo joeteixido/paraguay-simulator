@@ -818,3 +818,65 @@ test('ui: end-game modal — no rank/message lines under the title; credential c
   const title = screen.querySelector('.endgame__card-title').getBoundingClientRect().top;
   assert(Math.abs(title - top) <= 4, `"Tu credencial" aligned with the preview top (${Math.round(title)} vs ${Math.round(top)})`);
 });
+
+test('ui: footer guide opens a scrollable modal that pauses the game; closing resumes it', async () => {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;inset:0;opacity:0.01';
+  document.body.append(host);
+  const realRaf = window.requestAnimationFrame, realCaf = window.cancelAnimationFrame;
+  const frames = new Map();
+  let fid = 0;
+  window.requestAnimationFrame = (f) => { frames.set(++fid, f); return fid; };
+  window.cancelAnimationFrame = (id) => { frames.delete(id); };
+  const flush = (ts) => { const fs = [...frames.values()]; frames.clear(); for (const f of fs) f(ts); };
+  const a = createApp(host, content, { seed: 7, debug: true });
+  try {
+    const s = a.startGame(7);
+    const link = host.querySelector('.footer [data-guide-open]');
+    const dlg = host.querySelector('[data-guide]');
+    flush(1000); flush(1500);
+    const before = s.elapsedMs;
+    assert(before > 0 && a.running, 'game advancing');
+
+    a.input.select({ kind: 'resource', type: 'army' });
+    link.click();
+    assert(dlg.open && dlg.matches(':modal'), 'modal open');
+    assert(!a.running, 'clock stopped');
+    eq(a.input.selection, null, 'selection cleared');
+    flush(2000); flush(9000);
+    eq(s.elapsedMs, before, 'no simulation time passes');
+    dlg.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    eq(a.input.selection, null, 'hotkeys ignored while paused');
+
+    const body = dlg.querySelector('.guide__body');
+    const r = dlg.getBoundingClientRect();
+    assert(r.top >= 0 && r.bottom <= window.innerHeight + 0.5 && r.right <= window.innerWidth + 0.5, 'fits the viewport');
+    assert(body.scrollWidth <= body.clientWidth, 'no horizontal overflow');
+    if (window.innerHeight <= 700) assert(body.scrollHeight > body.clientHeight, 'content scrolls');
+    body.scrollTop = body.scrollHeight;
+    const last = body.querySelector('.guide__note:last-child').getBoundingClientRect();
+    assert(last.bottom <= body.getBoundingClientRect().bottom + 0.5, 'last line reachable by scrolling');
+    const close = dlg.querySelector('[data-guide-close]');
+    assert(close.getBoundingClientRect().top >= 0, 'close button always visible');
+    eq(dlg.querySelectorAll('[data-unit]').length, content.resources.resources.length, 'every fleet listed');
+    eq(dlg.querySelectorAll('[data-unit="army"] [data-incident]').length, 3, 'army incidents');
+
+    close.click();
+    await sleep(30); // the dialog "close" event is asynchronous
+    assert(!dlg.open && a.running, 'closing resumes the clock');
+    eq(frames.size, 1, 'one clock loop');
+    flush(20000); flush(20250);
+    assert(s.elapsedMs > before && s.elapsedMs - before <= 200, `resumes without jumping (${s.elapsedMs - before} ms)`);
+
+    // Mandatory interruptions never pause: the guide stays closed.
+    a.ctx.command({ type: 'debugInterrupt', defId: 'council_session' });
+    link.click();
+    assert(!dlg.open && a.running, 'guide unavailable during an interruption');
+  } finally {
+    host.querySelector('[data-guide]').close();
+    a.stop();
+    window.requestAnimationFrame = realRaf;
+    window.cancelAnimationFrame = realCaf;
+    host.remove();
+  }
+});

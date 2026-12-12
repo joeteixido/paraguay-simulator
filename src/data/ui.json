@@ -13,6 +13,24 @@
   "creditHandle": "@joesys",
   "creditUrl": "https://x.com/joesys",
   "analyticsNotice": "Este sitio usa Google Analytics para contar visitas de forma anónima.",
+  "guide": {
+    "title": "¿Cómo se juega?",
+    "close": "Cerrar y seguir",
+    "chat": { "them": "Presidente, necesito dos móviles de la SEN más, dale na.", "you": "Ahora no, Sole" },
+    "steps": [
+      { "scene": "dispatch", "title": "Mandá ayuda", "text": "Arrastrá un móvil hasta el problema. O tocá el móvil y después el problema. Si tardás, empeora y contagia." },
+      { "scene": "evacuate", "title": "Si sube el río, evacuá", "text": "Arrastrá a la familia hasta un albergue con lugar. La SEN la lleva, si tiene un móvil libre." },
+      { "scene": "phone", "title": "Atendé el celular", "text": "Mientras contestás no podés dar órdenes, y la ciudad sigue andando. Cada respuesta tiene su efecto." },
+      { "scene": "stability", "title": "Que no llegue a cero", "text": "El malestar de los barrios baja la estabilidad. En cero, ¡opáma! Inspeccionar en persona calma un barrio, pero no arregla nada." }
+    ],
+    "whoTitle": "¿A quién mando?",
+    "families": "Familias",
+    "notes": [
+      "* Necesita las dos flotas: ANDE y Bomberos.",
+      "En calle bloqueada y vaca alcanza con Ejército o Policía. Un accidente muy grave también pide Policía.",
+      "¿Dudás? Tocá el barrio en el mapa y te dice qué necesita."
+    ]
+  },
   "welcome": {
     "beta": "BETA",
     "difficulty": "Dificultad: Paraguay",

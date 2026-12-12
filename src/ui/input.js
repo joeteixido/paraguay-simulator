@@ -132,6 +132,7 @@ export function createInput({ ctx, board, toolbarEl, ghostEl, onChange }) {
     if (drag && e.pointerId === drag.pointerId) cancelDrag();
   }
   function onKey(e) {
+    if (ctx.paused) return;
     if (e.target.closest?.('input, textarea, button.modal__choice')) return;
     if (e.key === 'Escape') { cancelAll(); ctx.openInfo(null); return; }
     const order = content.resources.resources.map((r) => r.id);

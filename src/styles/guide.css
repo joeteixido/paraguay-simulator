@@ -1,0 +1,89 @@
+/* "¿Cómo se juega?" modal. Native <dialog>: top layer, focus containment and Escape. */
+@font-face { font-family: "Archivo Black"; src: url("../../assets/fonts/ArchivoBlack-Regular.ttf") format("truetype"); font-display: swap; }
+
+.guide {
+  width: min(1080px, calc(100vw - 16px));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100dvh - 16px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--c-ink);
+  background: var(--c-paper-2);
+  border: 3px solid var(--c-ink);
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.guide[open] { display: flex; flex-direction: column; }
+.guide::backdrop { background: rgba(24, 16, 9, 0.72); }
+.guide h2, .guide h3 { margin: 0; font-family: "Archivo Black", var(--font); font-weight: 400; line-height: 1.1; }
+.guide h2 { font-size: 24px; }
+.guide h3 { font-size: 17px; margin-bottom: 3px; }
+.guide__head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 2px solid var(--c-ink); }
+.guide__close { width: 44px; height: 44px; border: 2px solid var(--c-ink); border-radius: 50%; background: var(--c-accent); color: #fff; font-size: 18px; font-weight: 800; }
+.guide__close:hover { background: var(--c-accent-dark); }
+.guide__close:focus-visible, .guide__body:focus-visible { outline: 3px solid var(--c-river); outline-offset: -3px; }
+.guide__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+  padding: 14px 16px 18px;
+}
+.guide__steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+.guide__scene {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  min-height: 100px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius);
+  background: #efe2c8 url("../../assets/map/map.svg") 62% 55% / 900px;
+}
+.guide__scene--river { background-position: 12% 45%; }
+.guide__scene svg { flex: 1 1 60px; min-width: 40px; max-width: 190px; height: 48px; }
+.guide__scene path { fill: none; stroke: var(--c-accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.guide__dash { stroke-dasharray: 2 11; animation: guideDash 1s linear infinite; }
+@keyframes guideDash { to { stroke-dashoffset: -13; } }
+.guide__car, .guide__spot, .guide__tent { flex: none; display: grid; place-items: center; background: var(--c-paper-2); border: 3px solid var(--c-ink); }
+.guide__car { width: 100px; height: 58px; border-radius: 12px; }
+.guide__car img { width: 86px; }
+.guide__spot { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 5px var(--c-warn); }
+.guide__spot img { width: 60px; }
+.guide__tent { width: 70px; height: 70px; border-radius: 12px; border-color: #e07b2a; font: 38px/1 var(--font-emoji); }
+.guide__scene--chat { justify-content: flex-start; gap: 12px; background: #10201f; }
+.guide__scene--chat > .portrait { flex: none; width: 70px; height: 70px; }
+.guide__chat { display: grid; gap: 6px; font-size: 13px; line-height: 1.25; }
+.guide__chat span { justify-self: start; padding: 6px 10px; border-radius: 4px 12px 12px 12px; background: #24363a; color: #fff; }
+.guide__chat span + span { justify-self: end; border-radius: 12px 4px 12px 12px; background: #0b6b57; }
+.guide__scene--bar { background: var(--c-paper); }
+.guide__scene--bar > img { flex: none; width: 112px; }
+.guide__bar { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.guide__bar i { display: block; height: 16px; margin-top: 4px; border: 2px solid var(--c-ink); border-radius: 999px; background: linear-gradient(90deg, var(--c-bad) 28%, #fff 28%); }
+
+.guide__who { padding: 10px 12px; border: 2px solid var(--c-ink); border-radius: var(--radius); background: var(--c-paper); }
+.guide__fleet { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--c-line); }
+.guide__fleet > b { font-size: 13px; line-height: 1.2; text-align: center; }
+.guide__fleet > b img { width: 76px; margin: 0 auto; }
+.guide__fleet ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px 3px; }
+.guide__fleet li { font-size: 12px; line-height: 1.15; text-align: center; }
+.guide__fleet li img { width: 42px; height: 42px; margin: 0 auto 1px; }
+.guide__note { padding: 7px 0; border-top: 1px solid var(--c-line); font-size: 13px; }
+.guide__note:last-child { padding-bottom: 0; }
+
+@media (min-width: 860px) {
+  .guide__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .guide__dash { animation: none; } }
