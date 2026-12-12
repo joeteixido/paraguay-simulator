@@ -43,7 +43,7 @@
     { "id": "portrait.president", "category": "portrait", "path": null, "source": "placeholder", "license": "n/a" },
     { "id": "portrait.sole", "category": "portrait", "path": "assets/portraits/sole.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.ande_head", "category": "portrait", "path": "assets/portraits/ande_head.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
-    { "id": "portrait.essap_head", "category": "portrait", "path": "assets/portraits/essap_head.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
+    { "id": "portrait.essap_head", "category": "portrait", "path": "assets/portraits/essap_head.png", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.police_chief", "category": "portrait", "path": "assets/portraits/police_chief.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.sen_head", "category": "portrait", "path": "assets/portraits/sen_head.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
     { "id": "portrait.health_minister", "category": "portrait", "path": "assets/portraits/health_minister.jpg", "placeholder": null, "source": "project", "license": "proprietary" },
