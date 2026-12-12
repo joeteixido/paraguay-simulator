@@ -105,7 +105,7 @@
       ],
       "lockMs": 1500, "timeoutMs": 10000, "defaultChoice": "aid",
       "choices": [
-        { "id": "aid", "label": "Ayuda humanitaria (10 s, −20% malestar)", "holdMs": 10000, "holdLabel": "Repartiendo ayuda…", "effects": [ { "type": "shelterSupplies", "amount": 50 }, { "type": "discontent", "scope": "all", "amount": -20 } ] },
+        { "id": "aid", "label": "Ayuda humanitaria (10 s, −20% malestar, +100 lugares por albergue)", "holdMs": 10000, "holdLabel": "Repartiendo ayuda…", "effects": [ { "type": "shelterSupplies", "amount": 50 }, { "type": "shelterCapacity", "scope": "all", "amount": 100 }, { "type": "discontent", "scope": "all", "amount": -20 } ] },
         { "id": "space", "label": "Habilitar más lugar", "effects": [ { "type": "shelterCapacity", "amount": 120 } ] }
       ] },
 

@@ -245,9 +245,12 @@ export function applyEffects(state, content, effects, cause = '') {
       case 'stability': state.stability = clamp(state.stability + e.amount, 0, 100); break;
       case 'shelterSupplies': for (const sh of state.shelters) sh.supplies = Math.min(100, sh.supplies + e.amount); break;
       case 'shelterCapacity': {
-        const sh = [...state.shelters].sort((a, b) => (a.capacity - a.occupancy - a.reserved) - (b.capacity - b.occupancy - b.reserved))[0];
-        sh.capacity += e.amount;
-        addLog(state, content, 'shelter_capacity', { shelter: sh.label, amount: e.amount }, 'good');
+        // scope "all": every shelter; otherwise only the one with the least room left.
+        const tightest = [...state.shelters].sort((a, b) => (a.capacity - a.occupancy - a.reserved) - (b.capacity - b.occupancy - b.reserved))[0];
+        for (const sh of e.scope === 'all' ? state.shelters : [tightest]) {
+          sh.capacity += e.amount;
+          addLog(state, content, 'shelter_capacity', { shelter: sh.label, amount: e.amount }, 'good');
+        }
         break;
       }
       case 'extendDeadlines':

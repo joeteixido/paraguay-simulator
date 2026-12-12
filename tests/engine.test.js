@@ -531,7 +531,7 @@ test('interruptions: Sole asks for SEN or police; accepting lends them and lower
   }
 });
 
-test('interruptions: humanitarian aid takes 10 s and lowers discontent 20 everywhere', () => {
+test('interruptions: humanitarian aid takes 10 s, lowers discontent 20 everywhere and adds 100 places to each shelter', () => {
   const s = quietGame();
   for (const id of s.sectorOrder) s.sectors[id].discontent = 60;
   s.interruptions.queue.push({ uid: 901, defId: 'sen_request', line: 'x', lineIdx: 0 });
@@ -539,9 +539,11 @@ test('interruptions: humanitarian aid takes 10 s and lowers discontent 20 everyw
   assert(runCommand(s, content, { type: 'chooseInterruption', choiceId: 'aid' }).ok);
   ticks(s, 9000);
   assert(s.activeInterruption, 'still busy before 10 s');
+  eq(s.shelters.map((x) => x.capacity).join(), '150,150', 'capacity unchanged until the aid is delivered');
   ticks(s, 1100);
   assert(!s.activeInterruption, 'done after 10 s');
   assert(s.sectorOrder.every((id) => s.sectors[id].discontent < 42), 'every sector ~40');
+  eq(s.shelters.map((x) => x.capacity).join(), '250,250', '+100 places in each shelter');
 });
 
 test('interruptions: council lines rotate, never repeat back to back, with random councilor numbers', () => {
