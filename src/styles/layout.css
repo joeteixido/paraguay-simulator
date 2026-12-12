@@ -69,16 +69,23 @@ body {
 }
 .shell > .stage { flex: 1; min-height: 0; }
 .footer { text-align: center; padding: 0 6px 3px; }
+/* Compact pill: same height as the old text link, but clearly a button. */
 .guide-link {
-  padding: 5px 12px;
-  border: 0;
-  background: none;
+  height: 27px;
+  padding: 0 12px;
+  margin: 0 6px 2px 0;
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  background: var(--c-warn);
+  color: var(--c-ink);
   font-size: 13px;
   font-weight: 800;
-  text-decoration: underline;
-  color: var(--c-paper-2);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow: var(--shadow);
 }
+.guide-link:hover { background: #f2b632; }
+.guide-link:focus-visible { outline: 3px solid var(--c-river); outline-offset: 2px; }
 .footer .credit { display: inline-block; }
 .credit {
   font-size: 11px;
