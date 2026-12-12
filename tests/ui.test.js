@@ -782,3 +782,19 @@ test('results: every rank message fits the credential without being cut', async 
     }
   }
 });
+
+test('newspaper: every rank quote fits the front page uncut, inside the score panel', async () => {
+  const nc = await import('../src/ui/newspaper-card.js');
+  const tpl = await nc.loadNewspaperTemplate(content);
+  await nc.loadHeavyFont(content);
+  for (const rank of content.results.ranks) {
+    const svg = nc.buildNewspaperSvg(tpl, content, { score: rank.minScore, timeMs: 60000, rank, seed: 1, stats: { resolved: 1, prevented: 1, evacuated: 1, meetings: 1 }, journal: [] });
+    const q = svg.querySelector('[id="quote"]');
+    const txt = [...q.querySelectorAll('tspan')].map((s) => s.textContent).join(' ');
+    eq(txt, `«${content.newspaper[rank.id].quote}»`, `${rank.id}: full quote`);
+    const n = q.querySelectorAll('tspan').length;
+    const size = Number(q.getAttribute('font-size'));
+    const lastBaseline = Number(q.getAttribute('y')) + (n - 1) * Number(q.querySelectorAll('tspan')[1]?.getAttribute('dy') || 0);
+    assert(n <= 4 && lastBaseline + size * 0.25 <= 1454, `${rank.id}: inside the panel (${n} lines, ${size}px, last ${lastBaseline})`);
+  }
+});

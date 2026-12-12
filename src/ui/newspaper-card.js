@@ -22,7 +22,7 @@ const FIELDS = {
   'work-3': { maxW: 300, maxLines: 2, minSize: 18 },
   'work-4': { maxW: 300, maxLines: 2, minSize: 18 },
   score: { maxW: 470, maxLines: 1, minSize: 40 },
-  quote: { maxW: 455, maxLines: 3, minSize: 20 },
+  quote: { maxW: 455, maxLines: 4, minSize: 20, bottom: 1444 },
   'brief-label-1': { maxW: 470, maxLines: 1, minSize: 14 },
   'brief-label-2': { maxW: 470, maxLines: 1, minSize: 14 },
   'brief-1': { maxW: 470, maxLines: 3, minSize: 24, bottom: 1645 },

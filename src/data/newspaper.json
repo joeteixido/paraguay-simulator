@@ -2,7 +2,7 @@
   "presidente_i": {
     "headline": "asume el mando y el río pide otro presidente",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "E'a, ni el chipero te hizo caso.",
+    "quote": "E'a, ni el chipero te hizo caso. Y eso que le compraste dos chipas y lo saludaste de lejos.",
     "image": "assets/newspaper/presidente_i.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -12,7 +12,7 @@
   "nde_tavy": {
     "headline": "descubre que el tereré no arregla columnas",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Te duró más el tereré que la gestión.",
+    "quote": "Te duró más el tereré que la gestión. Y el termo todavía tenía hielo cuando te fuiste.",
     "image": "assets/newspaper/nde_tavy.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -22,7 +22,7 @@
   "reunion": {
     "headline": "convoca reuniones para organizar las reuniones",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Solucionaste poco, pero articulaste muchísimo.",
+    "quote": "Solucionaste poco, pero articulaste muchísimo. El acta de la reunión ya tiene tres tomos.",
     "image": "assets/newspaper/reunion.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -32,7 +32,7 @@
   "aguante": {
     "headline": "sobrevive al temporal, de milagro",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Al menos no pediste otro feriado.",
+    "quote": "Al menos no pediste otro feriado. Aunque el calendario ya lo tenía marcado en rojo, por las dudas.",
     "image": "assets/newspaper/aguante.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -42,7 +42,7 @@
   "hendy": {
     "headline": "mantiene la capital en pie, más o menos",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Con dos móviles y una motosierra hiciste lo que pudiste.",
+    "quote": "Con dos móviles y una motosierra hiciste lo que pudiste. Lo que no pudiste, lo anotaste para mañana.",
     "image": "assets/newspaper/hendy.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -52,7 +52,7 @@
   "guapo": {
     "headline": "le encuentra la vuelta al kilombo",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Hasta la ANDE te devolvió una llamada.",
+    "quote": "Hasta la ANDE te devolvió una llamada. La operadora dijo que era la primera vez en el año.",
     "image": "assets/newspaper/guapo.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -62,7 +62,7 @@
   "purete": {
     "headline": "consigue que los tomates vuelvan a la ensalada",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "¡Nde bárbaro! La gente ya guardó sus tomates.",
+    "quote": "¡Nde bárbaro! La gente ya guardó sus tomates. Algunos hasta los usaron para hacer ensalada.",
     "image": "assets/newspaper/purete.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -72,7 +72,7 @@
   "mburuvicha": {
     "headline": "pone orden hasta en el reino del Pombero",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Hasta el Pombero recuperó la electricidad.",
+    "quote": "Hasta el Pombero recuperó la electricidad. Ahora silba a la siesta con el ventilador prendido.",
     "image": "assets/newspaper/mburuvicha.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -82,7 +82,7 @@
   "karai_guasu": {
     "headline": "hace que el expediente llegue a destino",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "ESSAP consiguió un generador. Increíble.",
+    "quote": "ESSAP consiguió un generador. Increíble. Y encima funcionó a la primera, sin llamar a nadie.",
     "image": "assets/newspaper/karai_guasu.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -92,7 +92,7 @@
   "nandejara": {
     "headline": "cierra su gestión con aprobación ciudadana",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Ni el próximo temporal se anima a venir.",
+    "quote": "Ni el próximo temporal se anima a venir. El pronóstico dice “soleado, por respeto al presidente”.",
     "image": "assets/newspaper/nandejara.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -102,7 +102,7 @@
   "tupa": {
     "headline": "domina el temporal con un tereré en la mano",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Hasta el rayo pidió permiso para caer.",
+    "quote": "Hasta el rayo pidió permiso para caer. Le dijiste que mañana, y se quedó quieto en la nube.",
     "image": "assets/newspaper/tupa.jpg",
     "briefs": [
       "El río sigue dando trabajo",
@@ -112,7 +112,7 @@
   "leyenda": {
     "headline": "ya tiene su estatua, con chipa incluida",
     "deck": "Balance de una jornada de crisis en Presidencia Simulator.",
-    "quote": "Te pusieron una estatua. Sin bache alrededor, por primera vez.",
+    "quote": "Te pusieron una estatua. Sin bache alrededor, por primera vez. Y con una chipa de bronce en la mano.",
     "image": "assets/newspaper/leyenda.jpg",
     "briefs": [
       "El río sigue dando trabajo",

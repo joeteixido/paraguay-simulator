@@ -33,7 +33,7 @@
 <rect x="39" y="1280" width="1002" height="174" rx="10" fill="#fae5a9"/><path d="M540 1297V1437" stroke="#65533a" stroke-width="2"/>
 <text id="score-label" x="289" y="1321" font-size="34" font-weight="700" fill="#c91918" text-anchor="middle"><tspan x="289" dy="0">PUNTAJE FINAL</tspan></text>
 <text id="score" x="289" y="1423" font-size="100" font-weight="900" fill="#181512" text-anchor="middle" font-style="italic"><tspan x="289" dy="0">12.586</tspan></text>
-<text id="quote" x="574" y="1327" font-size="30" font-weight="400" fill="#181512" text-anchor="start" font-style="italic"><tspan x="574" dy="0">«No fue fácil, pero el país</tspan><tspan x="574" dy="39">sigue en pie. O, al menos,</tspan><tspan x="574" dy="39">no se hundió del todo.»</tspan></text>
+<text id="quote" x="574" y="1325" font-size="28" font-weight="800" fill="#181512" text-anchor="start" font-style="italic"><tspan x="574" dy="0">«No fue fácil, pero el país</tspan><tspan x="574" dy="39">sigue en pie. O, al menos,</tspan><tspan x="574" dy="39">no se hundió del todo.»</tspan></text>
 <path d="M38 1480H1042" stroke="#332c25" stroke-width="2"/>
 <text id="brief-label-1" x="43" y="1520" font-size="25" font-weight="700" fill="#b91c18" text-anchor="start"><tspan x="43" dy="0">■  RÍO, LLUVIA Y CAOS</tspan></text>
 <text id="brief-label-2" x="562" y="1520" font-size="25" font-weight="700" fill="#b91c18" text-anchor="start"><tspan x="562" dy="0">■  RECURSOS EN TIEMPO RÉCORD</tspan></text>
