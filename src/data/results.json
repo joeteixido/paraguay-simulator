@@ -14,9 +14,9 @@
       ]
     },
     {
-      "id": "nde_tavy",
+      "id": "tavycidente",
       "minScore": 1000,
-      "title": "Nde tavy",
+      "title": "Tavycidente",
       "messages": [
         "Te duró más el tereré que la gestión. Y el termo todavía estaba lleno de hielo.",
         "La motosierra pide vacaciones. Dice que trabajó más ella que todo tu gabinete junto.",
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "id": "hendy",
+      "id": "hendycident",
       "minScore": 7000,
       "title": "Hendy pero oiko",
       "messages": [
@@ -125,7 +125,7 @@
     }
   ],
   "ui": {
-    "title": "¡OPÁMA!",
+    "title": "SUPER SAYADENTE!",
     "saveScore": "Guardar mi récord",
     "share": "Compartir",
     "playAgain": "Otro round, che ra'a",
@@ -139,7 +139,7 @@
     "photoRemove": "Quitar foto",
     "photoNote": "Opcional. Tu foto queda solo en este dispositivo: no se sube ni se guarda.",
     "photoInvalid": "Esa imagen no sirve. Probá con otra foto (máx. 15 MB).",
-    "endTitle": "¡OPÁMA!",
+    "endTitle": "SUPER SAYADENTE!",
     "downloadPaper": "Descargar diario",
     "downloadCard": "Descargar credencial",
     "paperPreview": "Tapa del diario con tu resultado",
